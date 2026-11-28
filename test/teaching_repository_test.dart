@@ -62,7 +62,7 @@ void main() {
   }
 
   test(
-    'adds schema v2 while preserving identifiers, demo records and settings',
+    'adds the current schema while preserving identifiers, demo records and settings',
     () async {
       final groupId = await catalog.saveGroup(name: '10 Б');
       final subjectId = await catalog.saveSubject(
@@ -80,7 +80,7 @@ void main() {
       await catalog.addDemo();
       await upgrade();
       final data = await catalog.read();
-      expect(await database.getVersion(), 2);
+      expect(await database.getVersion(), journalSchemaVersion);
       expect(data.settings.language, 'tg');
       expect(data.hasDemo, isTrue);
       expect(data.rosters[groupId]!.students.single.id, studentId);

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../data/database.dart';
 import '../data/journal_repository.dart';
 import '../data/models.dart';
+import '../data/record_management.dart';
 import '../data/teaching_repository.dart';
 
 class JournalViewModel extends ChangeNotifier {
@@ -17,6 +18,10 @@ class JournalViewModel extends ChangeNotifier {
   int _teachingRevision = 0;
 
   JournalData? get data => _data;
+  RecordManagement get management => _repository!.management;
+  Future<bool> updateRecords(Future<void> Function(RecordManagement) action) =>
+      _change((repository) => action(repository.management));
+
   TeachingRepository get teaching => _repository!.teaching;
   bool get loadFailed => _loadFailed;
   bool get busy => _busy;
@@ -69,7 +74,7 @@ class JournalViewModel extends ChangeNotifier {
   Future<bool> saveSubject(String name, {int? id, int? groupId}) =>
       _change((db) => db.saveSubject(name: name, id: id, groupId: groupId));
 
-  Future<bool> saveStudent(int groupId, List<String> values, {int? id}) =>
+  Future<bool> saveStudent(int? groupId, List<String> values, {int? id}) =>
       _change(
         (db) => db.saveStudent(
           groupId: groupId,

@@ -1154,6 +1154,180 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Учебные периоды пока не заданы'**
   String get noPeriods;
+
+  /// No description provided for @recordActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с записью'**
+  String get recordActions;
+
+  /// No description provided for @archiveRecord.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архив'**
+  String get archiveRecord;
+
+  /// No description provided for @archivedRecord.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архиве'**
+  String get archivedRecord;
+
+  /// No description provided for @deleteForever.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить навсегда'**
+  String get deleteForever;
+
+  /// No description provided for @historyArchiveHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть история занятий или оценок. Архив сохраняет её.'**
+  String get historyArchiveHint;
+
+  /// No description provided for @deleteGroupDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Будут удалены группа, её состав, расписание и записи журнала этой группы. Карточки учеников, предметы и история других групп сохранятся.'**
+  String get deleteGroupDetails;
+
+  /// No description provided for @deleteStudentDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Будут удалены карточка, фото, членство во всех группах, оценки и записи этого ученика.'**
+  String get deleteStudentDetails;
+
+  /// No description provided for @deleteSubjectDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предмет будет удалён из всех групп. Его расписание, занятия, оценки и заметки будут удалены.'**
+  String get deleteSubjectDetails;
+
+  /// No description provided for @deleteRuleDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Будут удалены все версии этого повторения, его занятия, оценки и заметки. Другие повторения сохранятся.'**
+  String get deleteRuleDetails;
+
+  /// No description provided for @deleteLessonDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Будет удалено только это занятие вместе с его оценками и заметками. Остальные занятия сохранятся.'**
+  String get deleteLessonDetails;
+
+  /// No description provided for @removeStudentFromGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исключить из группы'**
+  String get removeStudentFromGroup;
+
+  /// No description provided for @removeStudentDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ученик будет исключён из текущего состава. Карточка, фото, прошлые оценки и история сохранятся.'**
+  String get removeStudentDetails;
+
+  /// No description provided for @formerStudent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбыл из группы'**
+  String get formerStudent;
+
+  /// No description provided for @studentDirectory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справочник учеников'**
+  String get studentDirectory;
+
+  /// No description provided for @assignSchedule.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назначить уроки'**
+  String get assignSchedule;
+
+  /// No description provided for @groupSchedule.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расписание группы'**
+  String get groupSchedule;
+
+  /// No description provided for @stopRule.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прекратить будущие повторения'**
+  String get stopRule;
+
+  /// No description provided for @stopRuleDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начиная с выбранной даты, будущие запланированные уроки исчезнут. Прошлые занятия, записи журнала и отмены сохранятся.'**
+  String get stopRuleDetails;
+
+  /// No description provided for @archiveLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архивировать занятие'**
+  String get archiveLesson;
+
+  /// No description provided for @restoreArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть из архива'**
+  String get restoreArchive;
+
+  /// No description provided for @photo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото ученика'**
+  String get photo;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить фото'**
+  String get addPhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменить фото'**
+  String get changePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить фото'**
+  String get removePhoto;
+
+  /// No description provided for @removePhotoDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото будет удалено из карточки ученика.'**
+  String get removePhotoDetails;
+
+  /// No description provided for @photoError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось обработать фото. Выберите другое изображение.'**
+  String get photoError;
+
+  /// No description provided for @multiWeekdays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дни недели'**
+  String get multiWeekdays;
+
+  /// No description provided for @selectWeekday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите хотя бы один день недели.'**
+  String get selectWeekday;
+
+  /// No description provided for @editOneOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать разовый урок'**
+  String get editOneOff;
 }
 
 class _AppLocalizationsDelegate

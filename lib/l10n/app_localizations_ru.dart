@@ -565,4 +565,100 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noPeriods => 'Учебные периоды пока не заданы';
+
+  @override
+  String get recordActions => 'Действия с записью';
+
+  @override
+  String get archiveRecord => 'В архив';
+
+  @override
+  String get archivedRecord => 'В архиве';
+
+  @override
+  String get deleteForever => 'Удалить навсегда';
+
+  @override
+  String get historyArchiveHint =>
+      'Есть история занятий или оценок. Архив сохраняет её.';
+
+  @override
+  String get deleteGroupDetails =>
+      'Будут удалены группа, её состав, расписание и записи журнала этой группы. Карточки учеников, предметы и история других групп сохранятся.';
+
+  @override
+  String get deleteStudentDetails =>
+      'Будут удалены карточка, фото, членство во всех группах, оценки и записи этого ученика.';
+
+  @override
+  String get deleteSubjectDetails =>
+      'Предмет будет удалён из всех групп. Его расписание, занятия, оценки и заметки будут удалены.';
+
+  @override
+  String get deleteRuleDetails =>
+      'Будут удалены все версии этого повторения, его занятия, оценки и заметки. Другие повторения сохранятся.';
+
+  @override
+  String get deleteLessonDetails =>
+      'Будет удалено только это занятие вместе с его оценками и заметками. Остальные занятия сохранятся.';
+
+  @override
+  String get removeStudentFromGroup => 'Исключить из группы';
+
+  @override
+  String get removeStudentDetails =>
+      'Ученик будет исключён из текущего состава. Карточка, фото, прошлые оценки и история сохранятся.';
+
+  @override
+  String get formerStudent => 'Выбыл из группы';
+
+  @override
+  String get studentDirectory => 'Справочник учеников';
+
+  @override
+  String get assignSchedule => 'Назначить уроки';
+
+  @override
+  String get groupSchedule => 'Расписание группы';
+
+  @override
+  String get stopRule => 'Прекратить будущие повторения';
+
+  @override
+  String get stopRuleDetails =>
+      'Начиная с выбранной даты, будущие запланированные уроки исчезнут. Прошлые занятия, записи журнала и отмены сохранятся.';
+
+  @override
+  String get archiveLesson => 'Архивировать занятие';
+
+  @override
+  String get restoreArchive => 'Вернуть из архива';
+
+  @override
+  String get photo => 'Фото ученика';
+
+  @override
+  String get addPhoto => 'Добавить фото';
+
+  @override
+  String get changePhoto => 'Заменить фото';
+
+  @override
+  String get removePhoto => 'Удалить фото';
+
+  @override
+  String get removePhotoDetails => 'Фото будет удалено из карточки ученика.';
+
+  @override
+  String get photoError =>
+      'Не удалось обработать фото. Выберите другое изображение.';
+
+  @override
+  String get multiWeekdays => 'Дни недели';
+
+  @override
+  String get selectWeekday => 'Выберите хотя бы один день недели.';
+
+  @override
+  String get editOneOff => 'Редактировать разовый урок';
 }

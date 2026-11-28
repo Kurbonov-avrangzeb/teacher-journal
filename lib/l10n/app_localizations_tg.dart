@@ -551,4 +551,99 @@ class AppLocalizationsTg extends AppLocalizations {
 
   @override
   String get noPeriods => 'Давраҳои таҳсил ҳоло муайян нашудаанд';
+
+  @override
+  String get recordActions => 'Амалҳо бо сабт';
+
+  @override
+  String get archiveRecord => 'Ба бойгонӣ';
+
+  @override
+  String get archivedRecord => 'Дар бойгонӣ';
+
+  @override
+  String get deleteForever => 'Ҳамеша ҳазф кардан';
+
+  @override
+  String get historyArchiveHint =>
+      'Таърихи дарсҳо ё баҳоҳо мавҷуд аст. Бойгонӣ онро нигоҳ медорад.';
+
+  @override
+  String get deleteGroupDetails =>
+      'Гурӯҳ, аъзогӣ, ҷадвал ва сабтҳои дафтари ин гурӯҳ ҳазф мешаванд. Варақаҳои хонандагон, фанҳо ва таърихи гурӯҳҳои дигар мемонанд.';
+
+  @override
+  String get deleteStudentDetails =>
+      'Варақа, акс, аъзогӣ дар ҳамаи гурӯҳҳо, баҳоҳо ва сабтҳои ин хонанда ҳазф мешаванд.';
+
+  @override
+  String get deleteSubjectDetails =>
+      'Фан аз ҳамаи гурӯҳҳо ҳазф мешавад. Ҷадвал, дарсҳо, баҳоҳо ва ёддоштҳои он ҳазф мешаванд.';
+
+  @override
+  String get deleteRuleDetails =>
+      'Ҳамаи нусхаҳои ин такрор, дарсҳо, баҳоҳо ва ёддоштҳояш ҳазф мешаванд. Такрорҳои дигар мемонанд.';
+
+  @override
+  String get deleteLessonDetails =>
+      'Танҳо ин дарс бо баҳоҳо ва ёддоштҳояш ҳазф мешавад. Дарсҳои дигар мемонанд.';
+
+  @override
+  String get removeStudentFromGroup => 'Хориҷ кардан аз гурӯҳ';
+
+  @override
+  String get removeStudentDetails =>
+      'Хонанда аз ҳайати ҷорӣ хориҷ мешавад. Варақа, акс, баҳоҳои гузашта ва таърих мемонанд.';
+
+  @override
+  String get formerStudent => 'Аз гурӯҳ баромадааст';
+
+  @override
+  String get studentDirectory => 'Феҳристи хонандагон';
+
+  @override
+  String get assignSchedule => 'Таъйини дарсҳо';
+
+  @override
+  String get groupSchedule => 'Ҷадвали гурӯҳ';
+
+  @override
+  String get stopRule => 'Қатъи такрорҳои оянда';
+
+  @override
+  String get stopRuleDetails =>
+      'Аз санаи интихобшуда дарсҳои ояндаи банақшагирифташуда нест мешаванд. Дарсҳои гузашта, сабтҳо ва бекоркуниҳо мемонанд.';
+
+  @override
+  String get archiveLesson => 'Ба бойгонӣ бурдани дарс';
+
+  @override
+  String get restoreArchive => 'Баргардондан аз бойгонӣ';
+
+  @override
+  String get photo => 'Акси хонанда';
+
+  @override
+  String get addPhoto => 'Иловаи акс';
+
+  @override
+  String get changePhoto => 'Иваз кардани акс';
+
+  @override
+  String get removePhoto => 'Ҳазфи акс';
+
+  @override
+  String get removePhotoDetails => 'Акс аз варақаи хонанда ҳазф мешавад.';
+
+  @override
+  String get photoError => 'Акс коркард нашуд. Акси дигарро интихоб кунед.';
+
+  @override
+  String get multiWeekdays => 'Рӯзҳои ҳафта';
+
+  @override
+  String get selectWeekday => 'Ақаллан як рӯзи ҳафтаро интихоб кунед.';
+
+  @override
+  String get editOneOff => 'Таҳрири дарси якдафъаина';
 }

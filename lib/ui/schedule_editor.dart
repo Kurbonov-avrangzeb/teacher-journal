@@ -15,6 +15,7 @@ class LessonDraft {
     this.time,
     this.room,
     this.groupIds,
+    this.additionalWeekdays,
   );
 
   final DateRange range;
@@ -22,6 +23,7 @@ class LessonDraft {
   final LessonTime time;
   final String room;
   final Set<int> groupIds;
+  final Set<int> additionalWeekdays;
 }
 
 class ScheduleEditor extends StatefulWidget {
@@ -40,6 +42,7 @@ class ScheduleEditor extends StatefulWidget {
     this.workDays = const {1, 2, 3, 4, 5, 6, 7},
     this.lockNumber = false,
     this.editingRule = false,
+    this.earliestDate,
   });
 
   final String title;
@@ -55,6 +58,7 @@ class ScheduleEditor extends StatefulWidget {
   final Set<int> workDays;
   final bool lockNumber;
   final bool editingRule;
+  final DateTime? earliestDate;
 
   @override
   State<ScheduleEditor> createState() => _ScheduleEditorState();
@@ -73,12 +77,14 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
       (widget.workDays.contains(_date.weekday)
           ? _date.weekday
           : widget.workDays.first);
+  late final Set<int> _days = {_weekday};
   late int _startMinute = widget.initialTime.start;
   late int _endMinute = widget.initialTime.end;
   late final _selected = {...widget.initialGroups};
   String? _error;
 
   bool get _recurring => widget.mode == ScheduleEditMode.recurring;
+  bool get _multipleDays => _recurring && !widget.editingRule;
   bool get _bell => widget.mode == ScheduleEditMode.bell;
   bool get _pickGroups => _recurring || widget.mode == ScheduleEditMode.oneTime;
 
@@ -107,7 +113,11 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
   }
 
   Future<void> _setDate(bool start) async {
-    final date = await pickDay(context, start ? _date : _end);
+    final date = await pickDay(
+      context,
+      start ? _date : _end,
+      earliest: widget.earliestDate,
+    );
     if (date == null || !mounted) return;
     setState(() {
       if (start) {
@@ -126,6 +136,8 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
         ? s.invalidTimes
         : _recurring && _end.isBefore(_date)
         ? s.invalidDates
+        : _multipleDays && _days.isEmpty
+        ? s.selectWeekday
         : _pickGroups && _selected.isEmpty
         ? s.emptySelection
         : null;
@@ -137,10 +149,11 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
       context,
       LessonDraft(
         DateRange(_date, _recurring ? _end : _date),
-        _weekday,
+        _multipleDays ? _days.first : _weekday,
         LessonTime(int.parse(_number.text), _startMinute, _endMinute),
         _room.text.trim(),
         {..._selected},
+        _multipleDays ? _days.skip(1).toSet() : const {},
       ),
     );
   }
@@ -184,7 +197,26 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                       ),
                   ],
                 ),
-                if (_recurring)
+                if (_multipleDays) ...[
+                  Text(s.multiWeekdays),
+                  Wrap(
+                    spacing: 6,
+                    children: [
+                      for (final day in weekdays)
+                        FilterChip(
+                          label: Text(dayNames(context)[day - 1]),
+                          selected: _days.contains(day),
+                          onSelected: (selected) => setState(() {
+                            if (selected) {
+                              _days.add(day);
+                            } else {
+                              _days.remove(day);
+                            }
+                          }),
+                        ),
+                    ],
+                  ),
+                ] else if (_recurring)
                   DropdownButtonFormField<int>(
                     initialValue: _weekday,
                     isExpanded: true,

@@ -9,6 +9,7 @@ import 'components.dart';
 import 'entry_editor.dart';
 import 'journal_view_model.dart';
 import 'overview.dart';
+import 'student_photo_card.dart';
 import 'teaching_content.dart';
 
 class JournalPage extends StatefulWidget {
@@ -380,6 +381,7 @@ class _JournalPageState extends State<JournalPage> {
     final wasPlanned = lesson.status == LessonStatus.planned;
     final readOnly =
         lesson.canceled ||
+        lesson.archived ||
         !member.includes(lesson.date) ||
         lesson.date.isAfter(dayOnly(schoolNow()));
     final entry = await showDialog<JournalEntry>(
@@ -660,6 +662,7 @@ class _JournalGridState extends State<_JournalGrid> {
               final eligible =
                   member.includes(lesson.date) &&
                   !lesson.canceled &&
+                  !lesson.archived &&
                   !lesson.date.isAfter(dayOnly(schoolNow()));
               final hasComment = entry.hasComment;
               final focused =
@@ -816,6 +819,8 @@ class _StudentCardPageState extends State<StudentCardPage> {
                 ),
                 const SizedBox(height: 6),
                 Text(widget.groupName),
+                const SizedBox(height: 12),
+                StudentPhotoCard(model, member.studentId),
                 if (member.note.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),

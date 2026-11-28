@@ -9,6 +9,7 @@ import 'components.dart';
 import 'journal_page.dart';
 import 'journal_view_model.dart';
 import 'schedule_editor.dart';
+import 'schedule_management.dart';
 import 'teaching_content.dart';
 
 class TodayPage extends StatelessWidget {
@@ -166,12 +167,22 @@ class _WeekPageState extends State<WeekPage> {
           runSpacing: 4,
           children: [
             FilledButton.icon(
-              onPressed: () => _editSchedule(context, start, recurring: true),
+              onPressed: () => editSchedule(
+                context,
+                model,
+                _offset == 0 ? dayOnly(now) : start,
+                recurring: true,
+              ),
               icon: const Icon(Icons.add),
               label: Text(s.newRule),
             ),
             OutlinedButton(
-              onPressed: () => _editSchedule(context, start, recurring: false),
+              onPressed: () => editSchedule(
+                context,
+                model,
+                _offset == 0 ? dayOnly(now) : start,
+                recurring: false,
+              ),
               child: Text(s.oneOff),
             ),
             OutlinedButton(
@@ -212,123 +223,13 @@ class _WeekPageState extends State<WeekPage> {
                 const SizedBox(height: 20),
                 SectionTitle(s.rules),
                 if (rules.isEmpty) Text(s.noRules),
-                for (final rule in rules)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Card(
-                      child: ListTile(
-                        title: Text(
-                          rule.groups
-                              .map((item) => item.subjectName)
-                              .toSet()
-                              .join(', '),
-                        ),
-                        subtitle: Text(
-                          [
-                            '${dayNames(context)[rule.weekday - 1]} · ${rule.time.label}',
-                            rule.groups
-                                .map((item) => item.groupName)
-                                .join(', '),
-                            '${fullDate(rule.range.start)} — ${fullDate(rule.range.end)}',
-                          ].join('\n'),
-                        ),
-                        trailing: IconButton(
-                          tooltip: s.editRule,
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () => _editSchedule(
-                            context,
-                            start,
-                            recurring: true,
-                            rule: rule,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                for (final rule in rules) RuleCard(model, rule),
               ],
             );
           },
         ),
       ],
     );
-  }
-
-  Future<void> _editSchedule(
-    BuildContext context,
-    DateTime weekStart, {
-    required bool recurring,
-    ScheduleRule? rule,
-  }) async {
-    final model = widget.model;
-    final anchor = _offset == 0 ? dayOnly(widget.now) : weekStart;
-    final config = await model.teaching.calendar(anchor);
-    final available = await model.teaching.availableGroups();
-    if (!context.mounted) return;
-    final s = context.strings;
-    if (available.isEmpty && rule == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.groupSubjectsRequired)));
-      return;
-    }
-    var start = anchor;
-    if (rule != null) {
-      if (anchor.isBefore(rule.range.start)) start = rule.range.start;
-      if (anchor.isAfter(rule.range.end)) start = shiftDay(rule.range.end, 1);
-    }
-    final end = rule == null
-        ? config.year.end
-        : (rule.range.end.isBefore(start) ? config.year.end : rule.range.end);
-    final groups = {
-      for (final group in available) group.id: group,
-      for (final group in rule?.groups ?? <TeachingGroup>[]) group.id: group,
-    }.values.toList();
-    final draft = await showDialog<LessonDraft>(
-      context: context,
-      builder: (_) => ScheduleEditor(
-        title: !recurring
-            ? s.oneOff
-            : rule == null
-            ? s.newRule
-            : s.editRule,
-        mode: recurring ? ScheduleEditMode.recurring : ScheduleEditMode.oneTime,
-        defaultDate: start,
-        endDate: end.isBefore(start) ? start : end,
-        initialTime:
-            rule?.time ??
-            config.bells.firstOrNull ??
-            const LessonTime(1, 480, 525),
-        weekday: rule?.weekday,
-        room: rule?.room ?? '',
-        groups: groups,
-        initialGroups:
-            rule?.groups.map((group) => group.id).toSet() ?? const {},
-        bells: config.bells,
-        workDays: config.days,
-        editingRule: rule != null,
-      ),
-    );
-    if (draft == null || !context.mounted) return;
-    final success = await model.updateTeaching((db) async {
-      if (recurring) {
-        await db.saveRule(
-          weekday: draft.weekday,
-          range: draft.range,
-          time: draft.time,
-          room: draft.room,
-          groupSubjects: draft.groupIds,
-          previousId: rule?.id,
-        );
-      } else {
-        await db.addLesson(
-          draft.range.start,
-          draft.time,
-          draft.room,
-          draft.groupIds,
-        );
-      }
-    });
-    if (!success && context.mounted) showSaveError(context);
   }
 }
 
@@ -525,6 +426,8 @@ Future<void> showLesson(
   Lesson lesson,
 ) async {
   final s = context.strings;
+  final history = await model.teaching.lessonHasHistory(lesson.id);
+  if (!context.mounted) return;
   final action = await showDialog<(String, TeachingGroup?)>(
     context: context,
     builder: (context) => SimpleDialog(
@@ -546,27 +449,51 @@ Future<void> showLesson(
             onPressed: () => Navigator.pop(context, ('journal', group)),
             child: Text('${s.openJournal} · ${group.groupName}'),
           ),
-        if (!lesson.canceled &&
+        if (!lesson.archived &&
+            !lesson.canceled &&
             lesson.status == LessonStatus.planned &&
             !lesson.date.isAfter(dayOnly(schoolNow())))
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, ('held', null)),
             child: Text(s.markHeld),
           ),
-        SimpleDialogOption(
-          onPressed: () => Navigator.pop(context, ('move', null)),
-          child: Text(s.moveLesson),
-        ),
-        if (lesson.status == LessonStatus.canceled)
+        if (lesson.ruleId == null && !history && !lesson.archived)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, ('edit', null)),
+            child: Text(s.editOneOff),
+          ),
+        if (!lesson.archived)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, ('move', null)),
+            child: Text(s.moveLesson),
+          ),
+        if (!lesson.archived && lesson.status == LessonStatus.canceled)
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, ('restore', null)),
             child: Text(s.restoreLesson),
           )
-        else if (!lesson.canceled)
+        else if (!lesson.archived && !lesson.canceled)
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, ('cancel', null)),
             child: Text(s.cancelLesson),
           ),
+        if (history && !lesson.archived)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, ('archive', null)),
+            child: Text(s.archiveLesson),
+          ),
+        if (lesson.archived)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, ('unarchive', null)),
+            child: Text(s.restoreArchive),
+          ),
+        SimpleDialogOption(
+          onPressed: () => Navigator.pop(context, ('delete', null)),
+          child: Text(
+            s.deleteForever,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ),
       ],
     ),
   );
@@ -586,6 +513,37 @@ Future<void> showLesson(
           ),
         ),
       );
+    case 'edit':
+      final groups = await model.teaching.availableGroups();
+      if (!context.mounted) return;
+      final activeIds = groups.map((group) => group.id).toSet();
+      final draft = await showDialog<LessonDraft>(
+        context: context,
+        builder: (_) => ScheduleEditor(
+          title: s.editOneOff,
+          mode: ScheduleEditMode.oneTime,
+          defaultDate: lesson.date,
+          initialTime: lesson.time,
+          room: lesson.room,
+          groups: groups,
+          initialGroups: lesson.groups
+              .map((group) => group.id)
+              .toSet()
+              .intersection(activeIds),
+        ),
+      );
+      if (draft == null || !context.mounted) return;
+      if (!await model.updateTeaching(
+            (db) => db.editOneOff(
+              lesson.id,
+              draft.range.start,
+              draft.time,
+              draft.room,
+              draft.groupIds,
+            ),
+          ) &&
+          context.mounted)
+        showSaveError(context);
     case 'move':
       final draft = await showDialog<LessonDraft>(
         context: context,
@@ -611,6 +569,22 @@ Future<void> showLesson(
           context.mounted) {
         showSaveError(context);
       }
+    case 'archive':
+    case 'unarchive':
+    case 'delete':
+      if (action.$1 == 'delete' &&
+          (!await confirmAction(context, s.deleteLessonDetails) ||
+              !context.mounted))
+        return;
+      if (!await model.updateTeaching(
+            (db) => switch (action.$1) {
+              'archive' => db.archiveLesson(lesson.id),
+              'unarchive' => db.unarchiveLesson(lesson.id),
+              _ => db.deleteLesson(lesson.id),
+            },
+          ) &&
+          context.mounted)
+        showSaveError(context);
     default:
       final status = switch (action.$1) {
         'held' => LessonStatus.held,

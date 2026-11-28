@@ -76,6 +76,7 @@ class TeachingGroup {
     required this.subjectName,
     required this.scale,
     required this.isDemo,
+    this.isActive = true,
   });
 
   final int id;
@@ -85,6 +86,7 @@ class TeachingGroup {
   final String subjectName;
   final int scale;
   final bool isDemo;
+  final bool isActive;
 }
 
 class ScheduleRule {
@@ -122,6 +124,7 @@ class Lesson {
     required this.groups,
     this.ruleId,
     this.holiday,
+    this.archived = false,
   });
 
   final int id;
@@ -133,6 +136,7 @@ class Lesson {
   final LessonStatus status;
   final List<TeachingGroup> groups;
   final String? holiday;
+  final bool archived;
 
   bool get canceled => status == LessonStatus.canceled || holiday != null;
   String get subjects =>

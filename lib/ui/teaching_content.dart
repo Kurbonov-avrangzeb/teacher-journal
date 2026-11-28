@@ -24,6 +24,7 @@ List<String> dayNames(BuildContext context) {
 
 String statusLabel(BuildContext context, Lesson lesson) {
   final s = context.strings;
+  if (lesson.archived) return s.archivedRecord;
   if (lesson.holiday != null) {
     return lesson.holiday!.isEmpty ? s.nonWorking : lesson.holiday!;
   }
@@ -34,13 +35,16 @@ String statusLabel(BuildContext context, Lesson lesson) {
   };
 }
 
-Future<DateTime?> pickDay(BuildContext context, DateTime date) =>
-    showDatePicker(
-      context: context,
-      initialDate: dayOnly(date),
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2200),
-    );
+Future<DateTime?> pickDay(
+  BuildContext context,
+  DateTime date, {
+  DateTime? earliest,
+}) => showDatePicker(
+  context: context,
+  initialDate: dayOnly(date),
+  firstDate: earliest ?? DateTime(1900),
+  lastDate: DateTime(2200),
+);
 
 Future<DateRange?> pickRange(BuildContext context, DateRange range) async {
   final result = await showDateRangePicker(

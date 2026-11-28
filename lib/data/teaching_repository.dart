@@ -155,11 +155,12 @@ class TeachingRepository {
     final rows = await db.rawQuery(
       '''
       SELECT gs.id, gs.group_id, gs.subject_id, gs.default_grade_scale,
-             g.name AS group_name, s.name AS subject_name, g.is_demo
+             g.name AS group_name, s.name AS subject_name, g.is_demo,
+             (gs.active = 1 AND g.archived_on IS NULL AND s.archived_on IS NULL) AS is_active
       FROM group_subjects gs JOIN groups g ON g.id = gs.group_id
       JOIN subjects s ON s.id = gs.subject_id
       WHERE 1 = 1
-      ${activeOnly ? 'AND gs.active = 1 AND g.archived_on IS NULL' : ''}
+      ${activeOnly ? 'AND gs.active = 1 AND g.archived_on IS NULL AND s.archived_on IS NULL' : ''}
       ${groupId != null ? 'AND gs.group_id = ?' : ''}
       ORDER BY g.name COLLATE NOCASE, s.name COLLATE NOCASE
     ''',
@@ -175,6 +176,7 @@ class TeachingRepository {
             subjectName: row['subject_name'] as String,
             scale: row['default_grade_scale'] as int,
             isDemo: row['is_demo'] == 1,
+            isActive: row['is_active'] == 1,
           ),
         )
         .toList();
@@ -187,7 +189,11 @@ class TeachingRepository {
     whereArgs: [groupSubjectId],
   );
 
-  Future<List<ScheduleRule>> rules(DateRange range) async {
+  Future<List<ScheduleRule>> rules(
+    DateRange range, {
+    int? groupId,
+    int? subjectId,
+  }) async {
     final rows = await _db.query(
       'schedule_rules',
       where: 'starts_on <= ? AND ends_on >= ? AND ends_on >= starts_on',
@@ -196,20 +202,29 @@ class TeachingRepository {
     );
     final bindings = await _db.query('schedule_groups');
     final groups = {for (final group in await _groups(_db)) group.id: group};
-    return rows.map((row) {
-      final id = row['id'] as int;
-      return ScheduleRule(
-        id,
-        row['weekday'] as int,
-        _range(row),
-        _time(row),
-        row['room'] as String,
-        [
-          for (final bind in bindings)
-            if (bind['rule_id'] == id) groups[bind['group_subject_id']]!,
-        ],
-      );
-    }).toList();
+    return rows
+        .map((row) {
+          final id = row['id'] as int;
+          return ScheduleRule(
+            id,
+            row['weekday'] as int,
+            _range(row),
+            _time(row),
+            row['room'] as String,
+            [
+              for (final bind in bindings)
+                if (bind['rule_id'] == id) groups[bind['group_subject_id']]!,
+            ],
+          );
+        })
+        .where(
+          (rule) => rule.groups.any(
+            (group) =>
+                (groupId == null || group.groupId == groupId) &&
+                (subjectId == null || group.subjectId == subjectId),
+          ),
+        )
+        .toList();
   }
 
   Future<void> saveRule({
@@ -219,6 +234,7 @@ class TeachingRepository {
     required String room,
     required Set<int> groupSubjects,
     int? previousId,
+    Set<int> additionalWeekdays = const {},
   }) => _db.transaction((db) async {
     _validateRange(range);
     await _requireCompatibleGroups(db, groupSubjects);
@@ -264,21 +280,141 @@ class TeachingRepository {
         [previousId, start],
       );
     }
-    final id = await db.insert('schedule_rules', {
-      'series_id': series,
-      'weekday': weekday,
-      ..._rangeValues(range),
-      ..._timeValues(time),
-      'room': room.trim(),
-    });
-    final batch = db.batch();
-    for (final group in groupSubjects) {
-      batch.insert('schedule_groups', {
-        'rule_id': id,
-        'group_subject_id': group,
-      });
+    if (previousId != null && additionalWeekdays.isNotEmpty) {
+      throw ArgumentError('Edit one existing weekday at a time');
     }
-    await batch.commit(noResult: true);
+    for (final day in {weekday, ...additionalWeekdays}) {
+      final id = await db.insert('schedule_rules', {
+        'series_id': series,
+        'weekday': day,
+        ..._rangeValues(range),
+        ..._timeValues(time),
+        'room': room.trim(),
+      });
+      final batch = db.batch();
+      for (final group in groupSubjects) {
+        batch.insert('schedule_groups', {
+          'rule_id': id,
+          'group_subject_id': group,
+        });
+      }
+      await batch.commit(noResult: true);
+    }
+  });
+
+  Future<int> _series(DatabaseExecutor db, int rule) async {
+    final row = (await db.query(
+      'schedule_rules',
+      where: 'id = ?',
+      whereArgs: [rule],
+    )).single;
+    return (row['series_id'] as int?) ?? rule;
+  }
+
+  static const _seriesLessons = '''
+    SELECT l.id FROM lessons l JOIN schedule_rules r ON r.id = l.rule_id
+    WHERE COALESCE(r.series_id, r.id) = ?
+  ''';
+
+  Future<bool> ruleHasHistory(int rule) async {
+    final root = await _series(_db, rule);
+    return _hasLessonHistory('l.id IN ($_seriesLessons)', root);
+  }
+
+  Future<bool> lessonHasHistory(int id) => _hasLessonHistory('l.id = ?', id);
+
+  Future<bool> _hasLessonHistory(String selector, int id) async =>
+      (await _db.rawQuery(
+        '''
+        SELECT 1 FROM lessons l WHERE $selector AND (
+          l.lesson_date < ? OR l.original_date < ? OR l.status <> 'planned' OR l.archived_on IS NOT NULL
+          OR EXISTS (SELECT 1 FROM journal_entries e WHERE e.lesson_id = l.id)
+        ) LIMIT 1
+      ''',
+        [id, dateKey(schoolNow()), dateKey(schoolNow())],
+      )).isNotEmpty;
+
+  Future<void> stopRule(int rule, DateTime effective) =>
+      _db.transaction((db) async {
+        if (dayOnly(effective).isBefore(dayOnly(schoolNow()))) {
+          throw ArgumentError('The stop date must be today or later');
+        }
+        final root = await _series(db, rule);
+        final day = dateKey(effective);
+        await db.rawUpdate(
+          '''
+      UPDATE schedule_rules SET ends_on = ?
+      WHERE COALESCE(series_id, id) = ? AND ends_on >= ?
+    ''',
+          [dateKey(shiftDay(effective, -1)), root, day],
+        );
+        await db.rawDelete(
+          '''
+      DELETE FROM lessons WHERE id IN ($_seriesLessons)
+      AND original_date >= ? AND lesson_date >= ? AND status = 'planned'
+      AND archived_on IS NULL
+      AND NOT EXISTS (SELECT 1 FROM journal_entries WHERE lesson_id = lessons.id)
+    ''',
+          [root, day, day],
+        );
+      });
+
+  Future<void> deleteRule(int rule) => _db.transaction((db) async {
+    final root = await _series(db, rule);
+    await db.rawDelete(
+      'DELETE FROM journal_entries WHERE lesson_id IN ($_seriesLessons)',
+      [root],
+    );
+    await db.rawDelete('DELETE FROM lessons WHERE id IN ($_seriesLessons)', [
+      root,
+    ]);
+    await db.rawDelete(
+      '''
+      DELETE FROM schedule_groups WHERE rule_id IN (
+        SELECT id FROM schedule_rules WHERE COALESCE(series_id, id) = ?
+      )
+    ''',
+      [root],
+    );
+    await db.rawDelete(
+      'DELETE FROM schedule_rules WHERE COALESCE(series_id, id) = ?',
+      [root],
+    );
+  });
+
+  Future<void> archiveLesson(int id) async {
+    await _db.update(
+      'lessons',
+      {'archived_on': dateKey(schoolNow())},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<void> unarchiveLesson(int id) async {
+    await _db.update(
+      'lessons',
+      {'archived_on': null},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<void> deleteLesson(int id) => _db.transaction((db) async {
+    final row = (await db.query(
+      'lessons',
+      where: 'id = ?',
+      whereArgs: [id],
+    )).single;
+    final rule = row['rule_id'] as int?;
+    if (rule != null) {
+      await db.insert('skipped_occurrences', {
+        'series_id': await _series(db, rule),
+        'original_date': row['original_date'],
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
+    await db.delete('journal_entries', where: 'lesson_id = ?', whereArgs: [id]);
+    await db.delete('lessons', where: 'id = ?', whereArgs: [id]);
   });
 
   Future<int> addLesson(
@@ -299,13 +435,53 @@ class TeachingRepository {
     return id;
   });
 
+  Future<void> editOneOff(
+    int id,
+    DateTime date,
+    LessonTime time,
+    String room,
+    Set<int> groupSubjects,
+  ) => _db.transaction((db) async {
+    final row = (await db.query(
+      'lessons',
+      where: 'id = ?',
+      whereArgs: [id],
+    )).single;
+    final entries = await db.query(
+      'journal_entries',
+      columns: ['lesson_id'],
+      where: 'lesson_id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (row['rule_id'] != null ||
+        row['status'] != 'planned' ||
+        row['archived_on'] != null ||
+        (row['lesson_date'] as String).compareTo(dateKey(schoolNow())) < 0 ||
+        entries.isNotEmpty) {
+      throw StateError('Only an upcoming one-time lesson can be reassigned');
+    }
+    await _requireCompatibleGroups(db, groupSubjects);
+    await _updateLesson(db, id, date, time, room);
+    await db.delete('lesson_groups', where: 'lesson_id = ?', whereArgs: [id]);
+    await _bindLesson(db, id, groupSubjects);
+  });
+
   Future<void> moveLesson(
     int id,
     DateTime date,
     LessonTime time,
     String room,
+  ) => _updateLesson(_db, id, date, time, room);
+
+  Future<void> _updateLesson(
+    DatabaseExecutor db,
+    int id,
+    DateTime date,
+    LessonTime time,
+    String room,
   ) async {
-    await _db.update(
+    await db.update(
       'lessons',
       {
         ..._timeValues(time),
@@ -362,6 +538,7 @@ class TeachingRepository {
               (lesson) =>
                   lesson.status == LessonStatus.planned &&
                   !lesson.canceled &&
+                  !lesson.archived &&
                   lesson.time.end > minutes,
             )
             .firstOrNull;
@@ -410,7 +587,16 @@ class TeachingRepository {
       where: 'starts_on <= ? AND ends_on >= ? AND ends_on >= starts_on',
       whereArgs: [end, start],
     );
-    final bindings = await db.query('schedule_groups');
+    final bindings = await db.rawQuery('''
+      SELECT sg.*, g.archived_on AS group_archived, s.archived_on AS subject_archived
+      FROM schedule_groups sg JOIN group_subjects gs ON gs.id = sg.group_subject_id
+      JOIN groups g ON g.id = gs.group_id JOIN subjects s ON s.id = gs.subject_id
+    ''');
+    final skipped = await db.query(
+      'skipped_occurrences',
+      where: 'original_date BETWEEN ? AND ?',
+      whereArgs: [start, end],
+    );
     final existing = await db.rawQuery(
       '''
       SELECT COALESCE(r.series_id, r.id) AS series, l.original_date
@@ -421,6 +607,7 @@ class TeachingRepository {
     );
     final known = {
       for (final row in existing) (row['series'], row['original_date']),
+      for (final row in skipped) (row['series_id'], row['original_date']),
     };
     for (final row in rows) {
       final rule = row['id'] as int;
@@ -433,17 +620,23 @@ class TeachingRepository {
           ? validity.end
           : dayOnly(range.end);
       final offset = ((row['weekday'] as int) - first.weekday + 7) % 7;
-      final groups = bindings
-          .where((bind) => bind['rule_id'] == rule)
-          .map((bind) => bind['group_subject_id'] as int)
-          .toSet();
       for (
         var day = shiftDay(first, offset);
         !day.isAfter(last);
         day = shiftDay(day, 7)
       ) {
         final date = dateKey(day);
-        if (!known.add((series, date))) continue;
+        final groups = bindings
+            .where(
+              (bind) =>
+                  bind['rule_id'] == rule &&
+                  [bind['group_archived'], bind['subject_archived']]
+                      .whereType<String>()
+                      .every((archived) => date.compareTo(archived) < 0),
+            )
+            .map((bind) => bind['group_subject_id'] as int)
+            .toSet();
+        if (groups.isEmpty || !known.add((series, date))) continue;
         final id = await db.insert('lessons', {
           ..._timeValues(_time(row)),
           'rule_id': rule,
@@ -488,7 +681,13 @@ class TeachingRepository {
     final links = await db.rawQuery(
       '''
       SELECT lg.* FROM lesson_groups lg JOIN lessons l ON l.id = lg.lesson_id
+      JOIN group_subjects gs ON gs.id = lg.group_subject_id
+      JOIN groups g ON g.id = gs.group_id JOIN subjects s ON s.id = gs.subject_id
       WHERE l.lesson_date BETWEEN ? AND ?
+        AND (l.status <> 'planned' OR l.archived_on IS NOT NULL
+          OR EXISTS (SELECT 1 FROM journal_entries e WHERE e.lesson_id = l.id)
+          OR ((g.archived_on IS NULL OR l.lesson_date < g.archived_on)
+            AND (s.archived_on IS NULL OR l.lesson_date < s.archived_on)))
     ''',
       [from, to],
     );
@@ -497,23 +696,33 @@ class TeachingRepository {
           .putIfAbsent(row['lesson_id'] as int, () => [])
           .add(groupById[row['group_subject_id']]!);
     }
-    return rows.map((row) {
-      final date = DateTime.parse(row['lesson_date'] as String);
-      final status = LessonStatus.values.byName(row['status'] as String);
-      return Lesson(
-        id: row['id'] as int,
-        ruleId: row['rule_id'] as int?,
-        originalDate: DateTime.parse(row['original_date'] as String),
-        date: date,
-        time: _time(row),
-        room: row['room'] as String,
-        status: status,
-        groups: byLesson[row['id']] ?? const [],
-        holiday: status == LessonStatus.planned && row['overridden'] == 0
-            ? _holiday(date, config)
-            : null,
-      );
-    }).toList();
+    return rows
+        .map((row) {
+          final date = DateTime.parse(row['lesson_date'] as String);
+          final status = LessonStatus.values.byName(row['status'] as String);
+          return Lesson(
+            id: row['id'] as int,
+            ruleId: row['rule_id'] as int?,
+            originalDate: DateTime.parse(row['original_date'] as String),
+            date: date,
+            time: _time(row),
+            room: row['room'] as String,
+            status: status,
+            archived: row['archived_on'] != null,
+            groups: byLesson[row['id']] ?? const [],
+            holiday: status == LessonStatus.planned && row['overridden'] == 0
+                ? _holiday(date, config)
+                : null,
+          );
+        })
+        .where(
+          (lesson) => lesson.groups.any(
+            (group) =>
+                (groupId == null || group.groupId == groupId) &&
+                (subjectId == null || group.subjectId == subjectId),
+          ),
+        )
+        .toList();
   }
 
   String? _holiday(DateTime date, CalendarConfig config) {
@@ -572,6 +781,7 @@ class TeachingRepository {
         .where(
           (lesson) =>
               !lesson.canceled &&
+              !lesson.archived &&
               lesson.status == LessonStatus.planned &&
               !lesson.date.isBefore(dayOnly(anchor)),
         )
@@ -610,16 +820,15 @@ class TeachingRepository {
   });
 
   Future<JournalMember?> memberForStudent(int groupId, int studentId) async =>
-      (await _members(_db, groupId))
-          .where(
-            (member) => member.studentId == studentId && member.left == null,
-          )
-          .firstOrNull;
+      (await _members(
+        _db,
+        groupId,
+      )).where((member) => member.studentId == studentId).lastOrNull;
 
   Future<List<JournalMember>> _members(DatabaseExecutor db, int groupId) async {
     final rows = await db.rawQuery(
       '''
-      SELECT m.id AS membership_id, m.joined_on, m.left_on, s.*
+      SELECT m.id AS membership_id, m.joined_on, m.left_on, s.id, s.last_name, s.first_name, s.middle_name, s.note
       FROM memberships m JOIN students s ON s.id = m.student_id
       WHERE m.group_id = ?
       ORDER BY s.last_name, s.first_name, m.id
@@ -705,7 +914,7 @@ class TeachingRepository {
           SELECT l.status, l.lesson_date, l.overridden FROM lessons l JOIN lesson_groups lg ON lg.lesson_id = l.id
           JOIN group_subjects gs ON gs.id = lg.group_subject_id
           JOIN memberships m ON m.group_id = gs.group_id
-          WHERE l.id = ? AND m.id = ? AND l.status <> 'canceled'
+          WHERE l.id = ? AND m.id = ? AND l.status <> 'canceled' AND l.archived_on IS NULL
             AND (m.joined_on IS NULL OR m.joined_on <= l.lesson_date)
             AND (m.left_on IS NULL OR m.left_on >= l.lesson_date)
         ''',
@@ -791,6 +1000,7 @@ class TeachingRepository {
   ) async {
     final groups = (await _groups(
       db,
+      activeOnly: true,
     )).where((group) => ids.contains(group.id)).toList();
     if (ids.isEmpty ||
         groups.length != ids.length ||

@@ -3,11 +3,15 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../data/record_management.dart';
 import '../data/teaching_models.dart';
 import 'components.dart';
 import 'editors.dart';
 import 'journal_page.dart';
 import 'journal_view_model.dart';
+import 'record_actions.dart';
+import 'schedule_management.dart';
+import 'student_photo_card.dart';
 
 class GroupsPage extends StatefulWidget {
   const GroupsPage(this.model, {super.key});
@@ -71,6 +75,15 @@ class _GroupsPageState extends State<GroupsPage> {
                           icon: const Icon(Icons.menu_book_outlined),
                           label: Text(s.subjectCatalog),
                         ),
+                        OutlinedButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => StudentsPage(model),
+                            ),
+                          ),
+                          icon: const Icon(Icons.person_outline),
+                          label: Text(s.studentDirectory),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 20),
@@ -116,7 +129,8 @@ class _GroupsPageState extends State<GroupsPage> {
                           padding: const EdgeInsets.only(top: 5),
                           child: Text(
                             [
-                              '${s.studentCount(roster.students.length)} · ${s.subjectCount(roster.subjectIds.length)}',
+                              '${s.studentCount(roster.students.where((student) => !student.left && !student.archived).length)} · ${s.subjectCount(roster.subjectIds.length)}',
+                              if (group.archived) s.archivedRecord,
                               if (subjects.isNotEmpty)
                                 subjects.map((item) => item.name).join(', '),
                             ].join('\n'),
@@ -153,13 +167,18 @@ class GroupPage extends StatelessWidget {
     builder: (context, _) {
       final s = context.strings;
       final data = model.data!;
-      final group = data.groups.firstWhere((item) => item.id == groupId);
+      final group = data.groups.where((item) => item.id == groupId).firstOrNull;
+      if (group == null)
+        return Scaffold(
+          appBar: AppBar(),
+          body: Center(child: Text(s.noGroups)),
+        );
       final roster = data.rosters[groupId]!;
       final subjects = data.subjects.where(
         (item) => roster.subjectIds.contains(item.id),
       );
       final assignable = data.subjects
-          .where((item) => item.isDemo == group.isDemo)
+          .where((item) => item.isDemo == group.isDemo && !item.archived)
           .toList();
       return Scaffold(
         appBar: AppBar(
@@ -173,6 +192,26 @@ class GroupPage extends StatelessWidget {
                   ? null
                   : () => editGroup(context, model, group),
               icon: const Icon(Icons.edit_outlined),
+            ),
+            IconButton(
+              tooltip: s.recordActions,
+              icon: const Icon(Icons.more_vert),
+              onPressed: model.busy
+                  ? null
+                  : () async {
+                      await manageCatalogRecord(
+                        context,
+                        model,
+                        CatalogRecord.group,
+                        group.id,
+                        group.name,
+                        archived: group.archived,
+                      );
+                      if (context.mounted &&
+                          !model.data!.rosters.containsKey(groupId)) {
+                        Navigator.of(context).pop();
+                      }
+                    },
             ),
             const SizedBox(width: 8),
           ],
@@ -198,6 +237,24 @@ class GroupPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              if (group.archived) Text(s.archivedRecord),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => GroupSchedulePage(
+                        model,
+                        groupId,
+                        s.groupSchedule,
+                        archived: group.archived,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  label: Text(s.groupSchedule),
+                ),
+              ),
               SectionTitle(s.subjects),
               if (subjects.isEmpty)
                 Padding(
@@ -208,22 +265,45 @@ class GroupPage extends StatelessWidget {
                 _RecordCard(
                   icon: Icons.menu_book_outlined,
                   name: subject.name,
+                  detail: subject.archived
+                      ? s.archivedRecord
+                      : s.assignSchedule,
                   editLabel: s.editSubject,
+                  open: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => GroupSchedulePage(
+                        model,
+                        groupId,
+                        subject.name,
+                        subjectId: subject.id,
+                        archived: group.archived || subject.archived,
+                      ),
+                    ),
+                  ),
                   edit: () => editSubject(context, model, subject: subject),
+                  manage: () => manageCatalogRecord(
+                    context,
+                    model,
+                    CatalogRecord.subject,
+                    subject.id,
+                    subject.name,
+                    archived: subject.archived,
+                  ),
                 ),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: model.busy || assignable.isEmpty
+                    onPressed:
+                        model.busy || group.archived || assignable.isEmpty
                         ? null
                         : () => _chooseSubjects(context, assignable, roster),
                     icon: const Icon(Icons.checklist),
                     label: Text(s.assignSubjects),
                   ),
                   OutlinedButton.icon(
-                    onPressed: model.busy
+                    onPressed: model.busy || group.archived
                         ? null
                         : () => editSubject(context, model, groupId: groupId),
                     icon: const Icon(Icons.add),
@@ -239,7 +319,22 @@ class GroupPage extends StatelessWidget {
                 _RecordCard(
                   icon: Icons.person_outline,
                   name: student.fullName,
-                  detail: student.note.isEmpty ? null : student.note,
+                  detail: [
+                    if (student.archived)
+                      s.archivedRecord
+                    else if (student.left)
+                      s.formerStudent,
+                    if (student.note.isNotEmpty) student.note,
+                  ].join(' · '),
+                  manage: () => manageCatalogRecord(
+                    context,
+                    model,
+                    CatalogRecord.student,
+                    student.id,
+                    student.fullName,
+                    archived: student.archived,
+                    currentGroup: student.left ? null : groupId,
+                  ),
                   editLabel: s.editStudent,
                   open: () async {
                     final member = await model.teaching.memberForStudent(
@@ -282,7 +377,7 @@ class GroupPage extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.icon(
-                  onPressed: model.busy
+                  onPressed: model.busy || group.archived
                       ? null
                       : () => editStudent(context, model, groupId),
                   icon: const Icon(Icons.person_add_outlined),
@@ -353,7 +448,121 @@ class SubjectsPage extends StatelessWidget {
                       ? '${subject.name} · ${s.demoLabel}'
                       : subject.name,
                   editLabel: s.editSubject,
+                  detail: subject.archived ? s.archivedRecord : null,
+                  manage: () => manageCatalogRecord(
+                    context,
+                    model,
+                    CatalogRecord.subject,
+                    subject.id,
+                    subject.name,
+                    archived: subject.archived,
+                  ),
+                  open: () => showDialog<void>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: Text(subject.name),
+                      content: Text(
+                        model.data!.groups
+                            .where(
+                              (group) => model
+                                  .data!
+                                  .rosters[group.id]!
+                                  .subjectIds
+                                  .contains(subject.id),
+                            )
+                            .map((group) => group.name)
+                            .join(', '),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text(s.close),
+                        ),
+                      ],
+                    ),
+                  ),
                   edit: () => editSubject(context, model, subject: subject),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class StudentsPage extends StatelessWidget {
+  const StudentsPage(this.model, {super.key});
+  final JournalViewModel model;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: model,
+    builder: (context, _) {
+      final s = context.strings;
+      final data = model.data!;
+      return Scaffold(
+        appBar: AppBar(title: Text(s.studentDirectory)),
+        body: SafeArea(
+          child: PageList(
+            children: [
+              if (data.students.isEmpty) Text(s.noStudents),
+              for (final student in data.students)
+                _RecordCard(
+                  icon: Icons.person_outline,
+                  name: student.fullName,
+                  detail: student.archived ? s.archivedRecord : null,
+                  editLabel: s.editStudent,
+                  edit: () => editStudent(context, model, null, student),
+                  manage: () => manageCatalogRecord(
+                    context,
+                    model,
+                    CatalogRecord.student,
+                    student.id,
+                    student.fullName,
+                    archived: student.archived,
+                  ),
+                  open: () {
+                    final navigator = Navigator.of(context);
+                    showDialog<void>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        scrollable: true,
+                        title: Text(student.fullName),
+                        content: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            StudentPhotoCard(model, student.id),
+                            if (student.note.isNotEmpty) Text(student.note),
+                            for (final group in data.groups.where(
+                              (group) => data.rosters[group.id]!.students.any(
+                                (item) => item.id == student.id,
+                              ),
+                            ))
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                  navigator.push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          GroupPage(model, group.id),
+                                    ),
+                                  );
+                                },
+                                child: Text(group.name),
+                              ),
+                          ],
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: Text(s.close),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
             ],
           ),
@@ -371,6 +580,7 @@ class _RecordCard extends StatelessWidget {
     required this.editLabel,
     required this.edit,
     this.open,
+    this.manage,
   });
 
   final IconData icon;
@@ -379,6 +589,7 @@ class _RecordCard extends StatelessWidget {
   final String editLabel;
   final VoidCallback edit;
   final VoidCallback? open;
+  final VoidCallback? manage;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -389,10 +600,21 @@ class _RecordCard extends StatelessWidget {
         leading: Icon(icon),
         title: Text(name),
         subtitle: detail == null ? null : Text(detail!),
-        trailing: IconButton(
-          tooltip: editLabel,
-          onPressed: edit,
-          icon: const Icon(Icons.edit_outlined),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: editLabel,
+              onPressed: edit,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+            if (manage != null)
+              IconButton(
+                tooltip: context.strings.recordActions,
+                onPressed: manage,
+                icon: const Icon(Icons.more_vert),
+              ),
+          ],
         ),
         onTap: open ?? edit,
       ),

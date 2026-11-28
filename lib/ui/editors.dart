@@ -45,7 +45,7 @@ Future<void> editSubject(
 Future<void> editStudent(
   BuildContext context,
   JournalViewModel model,
-  int groupId, [
+  int? groupId, [
   Student? student,
 ]) {
   final s = context.strings;

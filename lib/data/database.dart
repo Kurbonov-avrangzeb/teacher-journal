@@ -15,15 +15,17 @@ Future<Database> openJournalDatabase({
       onCreate: (db, version) async {
         await _executeSchema(db, _schema);
         if (version >= 2) await _executeSchema(db, _teachingSchema);
+        if (version >= 3) await _executeSchema(db, _managementSchema);
       },
       onUpgrade: (db, from, to) async {
         if (from < 2 && to >= 2) await _executeSchema(db, _teachingSchema);
+        if (from < 3 && to >= 3) await _executeSchema(db, _managementSchema);
       },
     ),
   );
 }
 
-const journalSchemaVersion = 2;
+const journalSchemaVersion = 3;
 
 Future<void> _executeSchema(Database db, List<String> statements) async {
   final batch = db.batch();
@@ -173,5 +175,16 @@ const _teachingSchema = [
     subject_filter INTEGER NOT NULL,
     lesson_limit INTEGER CHECK(lesson_limit IS NULL OR lesson_limit > 0),
     PRIMARY KEY(group_id, subject_filter)
+  )''',
+];
+
+const _managementSchema = [
+  'ALTER TABLE subjects ADD COLUMN archived_on TEXT',
+  'ALTER TABLE students ADD COLUMN photo BLOB',
+  'ALTER TABLE lessons ADD COLUMN archived_on TEXT',
+  '''CREATE TABLE skipped_occurrences (
+    series_id INTEGER NOT NULL REFERENCES schedule_rules(id) ON DELETE CASCADE,
+    original_date TEXT NOT NULL,
+    PRIMARY KEY(series_id, original_date)
   )''',
 ];

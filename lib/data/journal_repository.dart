@@ -1,22 +1,25 @@
 import 'package:sqflite/sqflite.dart';
 
 import 'models.dart';
+import 'record_management.dart';
 import 'teaching_repository.dart';
 
 class JournalRepository {
   JournalRepository(this._database);
 
   final Database _database;
+  late final management = RecordManagement(_database);
   late final teaching = TeachingRepository(_database);
 
   Future<JournalData> read() => _database.transaction((db) async {
     final groups =
-        (await db.query('groups', where: 'archived_on IS NULL'))
+        (await db.query('groups'))
             .map(
               (row) => JournalGroup(
                 row['id'] as int,
                 row['name'] as String,
                 isDemo: row['is_demo'] == 1,
+                archived: row['archived_on'] != null,
               ),
             )
             .toList()
@@ -28,30 +31,40 @@ class JournalRepository {
                 row['id'] as int,
                 row['name'] as String,
                 isDemo: row['is_demo'] == 1,
+                archived: row['archived_on'] != null,
               ),
             )
             .toList()
           ..sort((a, b) => _compare(a.name, b.name));
 
+    final students = (await db.query(
+      'students',
+      columns: [
+        'id',
+        'last_name',
+        'first_name',
+        'middle_name',
+        'note',
+        'archived_on',
+      ],
+    )).map(_student).toList()..sort((a, b) => _compare(a.fullName, b.fullName));
+
     final studentsByGroup = <int, List<Student>>{};
     final idsByGroup = <int, Set<int>>{};
     final members = await db.rawQuery('''
-      SELECT m.group_id, s.* FROM memberships m
-      JOIN students s ON s.id = m.student_id
-      WHERE m.left_on IS NULL AND s.archived_on IS NULL
+      SELECT m.group_id, m.left_on, s.id, s.last_name, s.first_name,
+             s.middle_name, s.note, s.archived_on
+      FROM memberships m JOIN students s ON s.id = m.student_id
+      WHERE NOT EXISTS (
+        SELECT 1 FROM memberships newer
+        WHERE newer.group_id = m.group_id AND newer.student_id = m.student_id
+          AND newer.id > m.id
+      )
     ''');
     for (final row in members) {
       studentsByGroup
           .putIfAbsent(row['group_id'] as int, () => [])
-          .add(
-            Student(
-              row['id'] as int,
-              row['last_name'] as String,
-              row['first_name'] as String,
-              row['middle_name'] as String,
-              row['note'] as String,
-            ),
-          );
+          .add(_student(row));
     }
     for (final row in await db.query('group_subjects', where: 'active = 1')) {
       idsByGroup
@@ -65,6 +78,7 @@ class JournalRepository {
     return JournalData(
       groups: groups,
       subjects: subjects,
+      students: students,
       rosters: {
         for (final group in groups)
           group.id: GroupRoster(
@@ -83,6 +97,16 @@ class JournalRepository {
       hasDemo: values['demo_added'] == '1',
     );
   });
+
+  static Student _student(Map<String, Object?> row) => Student(
+    row['id'] as int,
+    row['last_name'] as String,
+    row['first_name'] as String,
+    row['middle_name'] as String,
+    row['note'] as String,
+    archived: row['archived_on'] != null,
+    left: row['left_on'] != null,
+  );
 
   static int _compare(String first, String second) =>
       first.toLowerCase().compareTo(second.toLowerCase());
@@ -113,7 +137,7 @@ class JournalRepository {
       });
 
   Future<int> saveStudent({
-    required int groupId,
+    int? groupId,
     int? id,
     required String lastName,
     required String firstName,
@@ -127,6 +151,7 @@ class JournalRepository {
       'note': note.trim(),
     });
     if (id == null) {
+      if (groupId == null) throw ArgumentError('New students require a group');
       await db.insert('memberships', {
         'group_id': groupId,
         'student_id': studentId,
