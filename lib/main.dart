@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'data/models.dart';
+import 'data/teaching_models.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/components.dart';
 import 'ui/groups.dart';
@@ -146,7 +147,7 @@ class _JournalHomeState extends State<_JournalHome> {
       (s.groups, Icons.groups_outlined, Icons.groups),
       (s.settings, Icons.settings_outlined, Icons.settings),
     ];
-    final now = DateTime.now();
+    final now = schoolNow();
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide =
@@ -154,8 +155,8 @@ class _JournalHomeState extends State<_JournalHome> {
         final body = IndexedStack(
           index: _section,
           children: [
-            TodayPage(now: now, openWeek: () => _select(1)),
-            WeekPage(now: now),
+            TodayPage(model: model, now: now, openWeek: () => _select(1)),
+            WeekPage(model: model, now: now),
             GroupsPage(model),
             SettingsPage(model),
           ],

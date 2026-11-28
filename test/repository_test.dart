@@ -31,7 +31,7 @@ void main() {
 
   test('one roster and four subjects survive renaming and reopening', () async {
     expect((await repository.read()).groups, isEmpty);
-    expect(await database.getVersion(), 1);
+    expect(await database.getVersion(), journalSchemaVersion);
     final groupId = await repository.saveGroup(name: '10 А');
     final studentId = await repository.saveStudent(
       groupId: groupId,

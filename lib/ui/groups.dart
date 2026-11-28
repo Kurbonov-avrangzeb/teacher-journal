@@ -3,8 +3,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../data/teaching_models.dart';
 import 'components.dart';
 import 'editors.dart';
+import 'journal_page.dart';
 import 'journal_view_model.dart';
 
 class GroupsPage extends StatefulWidget {
@@ -179,6 +181,23 @@ class GroupPage extends StatelessWidget {
           top: false,
           child: PageList(
             children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => JournalPage(
+                        model: model,
+                        groupId: groupId,
+                        groupName: group.name,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.table_chart_outlined),
+                  label: Text(s.openJournal),
+                ),
+              ),
+              const SizedBox(height: 16),
               SectionTitle(s.subjects),
               if (subjects.isEmpty)
                 Padding(
@@ -222,6 +241,41 @@ class GroupPage extends StatelessWidget {
                   name: student.fullName,
                   detail: student.note.isEmpty ? null : student.note,
                   editLabel: s.editStudent,
+                  open: () async {
+                    final member = await model.teaching.memberForStudent(
+                      groupId,
+                      student.id,
+                    );
+                    if (member == null || !context.mounted) return;
+                    final lesson = await Navigator.of(context).push<Lesson>(
+                      MaterialPageRoute(
+                        builder: (_) => StudentCardPage(
+                          model: model,
+                          member: member,
+                          groupId: groupId,
+                          groupName: group.name,
+                          anchor: dayOnly(schoolNow()),
+                        ),
+                      ),
+                    );
+                    if (lesson == null || !context.mounted) return;
+                    final subject = lesson.groups.firstWhere(
+                      (item) => item.groupId == groupId,
+                    );
+                    await Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => JournalPage(
+                          model: model,
+                          groupId: groupId,
+                          groupName: group.name,
+                          subject: subject.subjectId,
+                          focusLessonId: lesson.id,
+                          focusMemberId: member.id,
+                          focusDate: lesson.date,
+                        ),
+                      ),
+                    );
+                  },
                   edit: () => editStudent(context, model, groupId, student),
                 ),
               const SizedBox(height: 12),
@@ -316,6 +370,7 @@ class _RecordCard extends StatelessWidget {
     this.detail,
     required this.editLabel,
     required this.edit,
+    this.open,
   });
 
   final IconData icon;
@@ -323,6 +378,7 @@ class _RecordCard extends StatelessWidget {
   final String? detail;
   final String editLabel;
   final VoidCallback edit;
+  final VoidCallback? open;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -338,7 +394,7 @@ class _RecordCard extends StatelessWidget {
           onPressed: edit,
           icon: const Icon(Icons.edit_outlined),
         ),
-        onTap: edit,
+        onTap: open ?? edit,
       ),
     ),
   );

@@ -240,4 +240,315 @@ class AppLocalizationsTg extends AppLocalizations {
   String subjectCount(int count) {
     return '$count фан';
   }
+
+  @override
+  String get calendar => 'Тақвими таҳсил';
+
+  @override
+  String get schoolYear => 'Соли таҳсил';
+
+  @override
+  String get workingDays => 'Рӯзҳои дарсии ҳафта';
+
+  @override
+  String get holidays => 'Идҳо ва таътил';
+
+  @override
+  String get newHoliday => 'Иловаи рӯзҳои ғайридарсӣ';
+
+  @override
+  String get holidayName => 'Номи давра';
+
+  @override
+  String get editHoliday => 'Тағйири рӯзҳои ғайридарсӣ';
+
+  @override
+  String get removeHoliday => 'Ҳазфи истисно';
+
+  @override
+  String get noHolidays => 'Рӯзҳои ғайридарсӣ илова нашудаанд';
+
+  @override
+  String get bells => 'Ҷадвали зангҳо';
+
+  @override
+  String get setBell => 'Танзими занг';
+
+  @override
+  String get lessonNumber => 'Рақами дарс';
+
+  @override
+  String get startTime => 'Оғоз';
+
+  @override
+  String get endTime => 'Анҷом';
+
+  @override
+  String get dateFrom => 'Аз';
+
+  @override
+  String get dateTo => 'То';
+
+  @override
+  String get dayDate => 'Сана';
+
+  @override
+  String get newRule => 'Илова ба ҷадвал';
+
+  @override
+  String get editRule => 'Тағйири ҷадвали мунтазам';
+
+  @override
+  String get rules => 'Дарсҳои мунтазам';
+
+  @override
+  String get oneOff => 'Иловаи дарси якдафъаина';
+
+  @override
+  String get room => 'Синфхона';
+
+  @override
+  String get weekday => 'Рӯзи ҳафта';
+
+  @override
+  String get groupSubjectsRequired => 'Аввал фанро ба гурӯҳ таъйин кунед.';
+
+  @override
+  String get selectGroupSubjects => 'Гурӯҳҳо ва фан';
+
+  @override
+  String get emptySelection => 'Ақаллан як гурӯҳ интихоб кунед.';
+
+  @override
+  String get ruleHistory =>
+      'Тағйир аз санаи интихобшуда амал мекунад. Дарсҳои гузаронидашуда ва кӯчонидашуда нигоҳ дошта мешаванд.';
+
+  @override
+  String get nextLesson => 'Дарси наздиктарин';
+
+  @override
+  String get noUpcoming => 'Ҳоло дарси дарпешистода нест';
+
+  @override
+  String get lessonDetails => 'Дарс';
+
+  @override
+  String get planned => 'Ба нақша гирифта шудааст';
+
+  @override
+  String get held => 'Гузаронида шуд';
+
+  @override
+  String get canceled => 'Бекор шуд';
+
+  @override
+  String get nonWorking => 'Рӯзи ғайридарсӣ';
+
+  @override
+  String get moveLesson => 'Кӯчонидани дарс';
+
+  @override
+  String get cancelLesson => 'Бекор кардани дарс';
+
+  @override
+  String get restoreLesson => 'Барқарор кардани дарс';
+
+  @override
+  String get markHeld => 'Дарс гузаронида шуд';
+
+  @override
+  String get keepRecords => 'Баҳоҳо ва ёддоштҳо бо дарс нигоҳ дошта шаванд?';
+
+  @override
+  String get confirm => 'Тасдиқ';
+
+  @override
+  String get journal => 'Дафтар';
+
+  @override
+  String get openJournal => 'Кушодани дафтар';
+
+  @override
+  String get allSubjects => 'Ҳамаи фанҳо';
+
+  @override
+  String get lastFive => '5 дарси охирин';
+
+  @override
+  String get lastTen => '10 дарси охирин';
+
+  @override
+  String get allLessons => 'Ҳамаи дарсҳо';
+
+  @override
+  String get customLimit => 'Шумораи дилхоҳ';
+
+  @override
+  String get dateRange => 'Фосилаи санаҳо';
+
+  @override
+  String get anchorDate => 'Санаи истинод';
+
+  @override
+  String get todayAction => 'Ба имрӯз';
+
+  @override
+  String get lessonCount => 'Шумораи дарсҳо';
+
+  @override
+  String get noHeldLessons => 'Ҳоло дарси гузаронидашуда нест';
+
+  @override
+  String get noJournalLessons => 'Дар давраи интихобшуда дарс нест';
+
+  @override
+  String get emptyJournalHint =>
+      'Дарси ба нақша гирифташударо кушоед ё «Ҳамаи дарсҳо»-ро интихоб кунед.';
+
+  @override
+  String get studentName => 'Ному насаб';
+
+  @override
+  String get absence => 'ғ';
+
+  @override
+  String get absent => 'Ғоиб';
+
+  @override
+  String get quickEntry => 'Сабти зуд';
+
+  @override
+  String get otherEntry => 'Дигар';
+
+  @override
+  String get secondGrade => 'Баҳои дуюм';
+
+  @override
+  String get firstGrade => 'Баҳои якум';
+
+  @override
+  String get grade => 'Баҳо';
+
+  @override
+  String get gradingScale => 'Ҷадвали баҳогузорӣ';
+
+  @override
+  String get gradeScale5 => '5-хола';
+
+  @override
+  String get gradeScale100 => '100-хола';
+
+  @override
+  String get gradeComment => 'Шарҳи баҳо';
+
+  @override
+  String get cellComment => 'Шарҳи хонача';
+
+  @override
+  String get clearEntry => 'Тоза кардани хонача';
+
+  @override
+  String get questionOpen => 'Пурсидан лозим';
+
+  @override
+  String get questionClosed => 'Савол пӯшида шуд';
+
+  @override
+  String get questionText => 'Матни савол';
+
+  @override
+  String get textMark => 'Қайди матнӣ';
+
+  @override
+  String get qualitativeMark => 'Қайд';
+
+  @override
+  String get noMark => 'Бе қайд';
+
+  @override
+  String get invalidNumber => 'Рақами дурустро ворид кунед.';
+
+  @override
+  String get invalidTimes => 'Вақти анҷом бояд аз оғоз дертар бошад.';
+
+  @override
+  String get invalidDates => 'Санаи анҷом набояд пеш аз оғоз бошад.';
+
+  @override
+  String get recordSaved => 'Сабт нигоҳ дошта шуд';
+
+  @override
+  String get undo => 'Бекор кардани сабт';
+
+  @override
+  String get markHeldPrompt =>
+      'Дарс ҳамчун гузаронидашуда қайд ва сабт нигоҳ дошта шавад?';
+
+  @override
+  String get absenceClearsGrades =>
+      'Қайди ғоибӣ баҳоҳоро аз хонача нест мекунад. Идома диҳем?';
+
+  @override
+  String get studentCard => 'Варақаи хонанда';
+
+  @override
+  String get history => 'Таърихи дарсҳо';
+
+  @override
+  String get noGrades => 'Баҳо нест';
+
+  @override
+  String get averageGrade => 'Холи миёна';
+
+  @override
+  String get attendance => 'Ҳузур';
+
+  @override
+  String get missed => 'Ғоибиҳо';
+
+  @override
+  String get entryUnavailable => 'Сабт барои ин сана дастрас нест.';
+
+  @override
+  String get clearDateRange => 'Тоза кардани фосила';
+
+  @override
+  String get remove => 'Ҳазф';
+
+  @override
+  String get close => 'Пӯшидан';
+
+  @override
+  String get futureLesson => 'Дарси оянда';
+
+  @override
+  String get addSchoolYear => 'Танзими соли таҳсил';
+
+  @override
+  String get noBells => 'Зангҳо ҳоло танзим нашудаанд';
+
+  @override
+  String get noRules => 'Ҳоло дарси мунтазам нест';
+
+  @override
+  String get selectSameSubject =>
+      'Барои дарси муштарак гурӯҳҳои дорои як фанро интихоб кунед.';
+
+  @override
+  String get periods => 'Давраҳои таҳсил';
+
+  @override
+  String get newPeriod => 'Иловаи давраи таҳсил';
+
+  @override
+  String get editPeriod => 'Тағйири давраи таҳсил';
+
+  @override
+  String get periodName => 'Номи давраи таҳсил';
+
+  @override
+  String get selectPeriod => 'Интихоби давраи таҳсил';
+
+  @override
+  String get noPeriods => 'Давраҳои таҳсил ҳоло муайян нашудаанд';
 }

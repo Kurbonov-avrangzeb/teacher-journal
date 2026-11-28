@@ -255,4 +255,314 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get calendar => 'Учебный календарь';
+
+  @override
+  String get schoolYear => 'Учебный год';
+
+  @override
+  String get workingDays => 'Учебные дни недели';
+
+  @override
+  String get holidays => 'Праздники и каникулы';
+
+  @override
+  String get newHoliday => 'Добавить неучебные даты';
+
+  @override
+  String get holidayName => 'Название периода';
+
+  @override
+  String get editHoliday => 'Изменить неучебные даты';
+
+  @override
+  String get removeHoliday => 'Удалить исключение';
+
+  @override
+  String get noHolidays => 'Неучебные даты не добавлены';
+
+  @override
+  String get bells => 'Расписание звонков';
+
+  @override
+  String get setBell => 'Настроить звонок';
+
+  @override
+  String get lessonNumber => 'Номер урока';
+
+  @override
+  String get startTime => 'Начало';
+
+  @override
+  String get endTime => 'Окончание';
+
+  @override
+  String get dateFrom => 'С';
+
+  @override
+  String get dateTo => 'По';
+
+  @override
+  String get dayDate => 'Дата';
+
+  @override
+  String get newRule => 'Добавить в расписание';
+
+  @override
+  String get editRule => 'Изменить регулярное расписание';
+
+  @override
+  String get rules => 'Регулярные занятия';
+
+  @override
+  String get oneOff => 'Добавить разовый урок';
+
+  @override
+  String get room => 'Кабинет';
+
+  @override
+  String get weekday => 'День недели';
+
+  @override
+  String get groupSubjectsRequired => 'Сначала назначьте предмет группе.';
+
+  @override
+  String get selectGroupSubjects => 'Группы и предмет';
+
+  @override
+  String get emptySelection => 'Выберите хотя бы одну группу.';
+
+  @override
+  String get ruleHistory =>
+      'Изменение начнёт действовать с выбранной даты. Проведённые и перенесённые уроки сохранятся.';
+
+  @override
+  String get nextLesson => 'Ближайший урок';
+
+  @override
+  String get noUpcoming => 'Предстоящих уроков пока нет';
+
+  @override
+  String get lessonDetails => 'Занятие';
+
+  @override
+  String get planned => 'Запланировано';
+
+  @override
+  String get held => 'Проведено';
+
+  @override
+  String get canceled => 'Отменено';
+
+  @override
+  String get nonWorking => 'Неучебный день';
+
+  @override
+  String get moveLesson => 'Перенести занятие';
+
+  @override
+  String get cancelLesson => 'Отменить занятие';
+
+  @override
+  String get restoreLesson => 'Восстановить занятие';
+
+  @override
+  String get markHeld => 'Урок проведён';
+
+  @override
+  String get keepRecords => 'Сохранить оценки и заметки с занятием?';
+
+  @override
+  String get confirm => 'Подтвердить';
+
+  @override
+  String get journal => 'Журнал';
+
+  @override
+  String get openJournal => 'Открыть журнал';
+
+  @override
+  String get allSubjects => 'Все предметы';
+
+  @override
+  String get lastFive => 'Последние 5';
+
+  @override
+  String get lastTen => 'Последние 10';
+
+  @override
+  String get allLessons => 'Все занятия';
+
+  @override
+  String get customLimit => 'Своё количество';
+
+  @override
+  String get dateRange => 'Диапазон дат';
+
+  @override
+  String get anchorDate => 'Опорная дата';
+
+  @override
+  String get todayAction => 'К сегодня';
+
+  @override
+  String get lessonCount => 'Количество занятий';
+
+  @override
+  String get noHeldLessons => 'Проведённых занятий пока нет';
+
+  @override
+  String get noJournalLessons => 'В выбранном периоде нет занятий';
+
+  @override
+  String get emptyJournalHint =>
+      'Откройте запланированный урок или переключитесь на «Все занятия».';
+
+  @override
+  String get studentName => 'ФИО';
+
+  @override
+  String get absence => 'н';
+
+  @override
+  String get absent => 'Отсутствует';
+
+  @override
+  String get quickEntry => 'Быстрый ввод';
+
+  @override
+  String get otherEntry => 'Другое';
+
+  @override
+  String get secondGrade => 'Вторая оценка';
+
+  @override
+  String get firstGrade => 'Первая оценка';
+
+  @override
+  String get grade => 'Оценка';
+
+  @override
+  String get gradingScale => 'Шкала оценивания';
+
+  @override
+  String get gradeScale5 => '5-балльная';
+
+  @override
+  String get gradeScale100 => '100-балльная';
+
+  @override
+  String get gradeComment => 'Комментарий к оценке';
+
+  @override
+  String get cellComment => 'Комментарий к клетке';
+
+  @override
+  String get clearEntry => 'Очистить клетку';
+
+  @override
+  String get questionOpen => 'Нужно спросить';
+
+  @override
+  String get questionClosed => 'Вопрос закрыт';
+
+  @override
+  String get questionText => 'Текст вопроса';
+
+  @override
+  String get textMark => 'Текстовая отметка';
+
+  @override
+  String get qualitativeMark => 'Отметка';
+
+  @override
+  String get noMark => 'Без отметки';
+
+  @override
+  String get invalidNumber => 'Введите допустимое число.';
+
+  @override
+  String get invalidTimes => 'Окончание должно быть позже начала.';
+
+  @override
+  String get invalidDates => 'Конечная дата должна быть не раньше начальной.';
+
+  @override
+  String get recordSaved => 'Запись сохранена';
+
+  @override
+  String get undo => 'Отменить ввод';
+
+  @override
+  String get markHeldPrompt => 'Отметить урок проведённым и сохранить запись?';
+
+  @override
+  String get absenceClearsGrades =>
+      'Отметка об отсутствии удалит оценки из клетки. Продолжить?';
+
+  @override
+  String get studentCard => 'Карточка ученика';
+
+  @override
+  String get history => 'История занятий';
+
+  @override
+  String get noGrades => 'Нет оценок';
+
+  @override
+  String get averageGrade => 'Средний балл';
+
+  @override
+  String get attendance => 'Посещаемость';
+
+  @override
+  String get missed => 'Пропуски';
+
+  @override
+  String get entryUnavailable => 'Для этой даты ввод недоступен.';
+
+  @override
+  String get clearDateRange => 'Сбросить диапазон';
+
+  @override
+  String get remove => 'Удалить';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String get futureLesson => 'Предстоящий урок';
+
+  @override
+  String get addSchoolYear => 'Настроить учебный год';
+
+  @override
+  String get noBells => 'Звонки ещё не настроены';
+
+  @override
+  String get noRules => 'Регулярных занятий пока нет';
+
+  @override
+  String get selectSameSubject =>
+      'Для совместного урока выберите группы с одним предметом.';
+
+  @override
+  String get periods => 'Учебные периоды';
+
+  @override
+  String get newPeriod => 'Добавить учебный период';
+
+  @override
+  String get editPeriod => 'Изменить учебный период';
+
+  @override
+  String get periodName => 'Название учебного периода';
+
+  @override
+  String get selectPeriod => 'Выбрать учебный период';
+
+  @override
+  String get noPeriods => 'Учебные периоды пока не заданы';
 }

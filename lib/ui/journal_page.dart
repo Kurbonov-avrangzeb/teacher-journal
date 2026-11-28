@@ -1,0 +1,960 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
+
+import '../data/student_summary.dart';
+import '../data/teaching_models.dart';
+import 'components.dart';
+import 'entry_editor.dart';
+import 'journal_view_model.dart';
+import 'overview.dart';
+import 'teaching_content.dart';
+
+class JournalPage extends StatefulWidget {
+  const JournalPage({
+    super.key,
+    required this.model,
+    required this.groupId,
+    required this.groupName,
+    this.subject,
+    this.focusLessonId,
+    this.focusMemberId,
+    this.focusDate,
+  });
+
+  final JournalViewModel model;
+  final int groupId;
+  final String groupName;
+  final int? subject;
+  final int? focusLessonId;
+  final int? focusMemberId;
+  final DateTime? focusDate;
+
+  @override
+  State<JournalPage> createState() => _JournalPageState();
+}
+
+class _JournalPageState extends State<JournalPage> {
+  late int? _subject = widget.subject;
+  late DateTime _anchor = widget.focusDate ?? dayOnly(schoolNow());
+  late int? _focus = widget.focusLessonId;
+  late int? _focusMember = widget.focusMemberId;
+  DateRange? _dates;
+
+  Future<(int?, JournalSheet)> _load() async {
+    final subject = _subject;
+    final anchor = _anchor;
+    final focus = _focus;
+    final dates = _dates;
+    final repository = widget.model.teaching;
+    final limit = dates == null
+        ? await repository.lessonLimit(widget.groupId, subject)
+        : null;
+    return (
+      limit,
+      await repository.journal(
+        groupId: widget.groupId,
+        subjectId: subject,
+        anchor: anchor,
+        limit: limit,
+        focusLessonId: focus,
+        dates: dates,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final key = (_subject, _anchor, _focus, _focusMember, _dates);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          '${s.journal} · ${widget.groupName}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          IconButton(
+            tooltip: s.todayAction,
+            onPressed: () => setState(() {
+              _anchor = dayOnly(schoolNow());
+              _focus = null;
+              _focusMember = null;
+              _dates = null;
+            }),
+            icon: const Icon(Icons.today_outlined),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: TeachingContent<(int?, JournalSheet)>(
+          model: widget.model,
+          query: key,
+          load: _load,
+          builder: (context, result) {
+            final (limit, sheet) = result;
+            final currentSubject = sheet.subjects
+                .where((subject) => subject.subjectId == _subject)
+                .firstOrNull;
+            final subjectName = currentSubject?.subjectName ?? s.allSubjects;
+            final limitLabel = switch (limit) {
+              5 => s.lastFive,
+              10 => s.lastTen,
+              null => s.allLessons,
+              _ => '${s.customLimit}: $limit',
+            };
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: PopupMenuButton<int>(
+                          tooltip: s.subjects,
+                          onSelected: (value) => setState(() {
+                            _subject = value == 0 ? null : value;
+                            _focus = null;
+                            _focusMember = null;
+                          }),
+                          itemBuilder: (_) => [
+                            PopupMenuItem(value: 0, child: Text(s.allSubjects)),
+                            for (final subject in sheet.subjects)
+                              PopupMenuItem(
+                                value: subject.subjectId,
+                                child: Text(subject.subjectName),
+                              ),
+                          ],
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    subjectName,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const Icon(Icons.arrow_drop_down),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      PopupMenuButton<String>(
+                        tooltip: s.lessonCount,
+                        onSelected: (value) => _setFilter(context, value),
+                        itemBuilder: (_) => [
+                          PopupMenuItem(value: '5', child: Text(s.lastFive)),
+                          PopupMenuItem(value: '10', child: Text(s.lastTen)),
+                          PopupMenuItem(
+                            value: 'all',
+                            child: Text(s.allLessons),
+                          ),
+                          PopupMenuItem(
+                            value: 'custom',
+                            child: Text(s.customLimit),
+                          ),
+                          PopupMenuItem(
+                            value: 'period',
+                            child: Text(s.selectPeriod),
+                          ),
+                          PopupMenuItem(
+                            value: 'range',
+                            child: Text(s.dateRange),
+                          ),
+                        ],
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Text(
+                            _dates == null ? limitLabel : s.dateRange,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: _dates == null
+                            ? s.anchorDate
+                            : s.clearDateRange,
+                        icon: Icon(
+                          _dates == null
+                              ? Icons.calendar_month_outlined
+                              : Icons.close,
+                        ),
+                        onPressed: () async {
+                          if (_dates != null) {
+                            setState(() => _dates = null);
+                            return;
+                          }
+                          final date = await pickDay(context, _anchor);
+                          if (date != null && mounted)
+                            setState(() {
+                              _anchor = date;
+                              _focus = null;
+                              _focusMember = null;
+                            });
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 8, 3),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _dates == null
+                              ? '${s.anchorDate} · ${fullDate(_anchor)}'
+                              : '${fullDate(_dates!.start)} — ${fullDate(_dates!.end)}',
+                        ),
+                      ),
+                      if (currentSubject != null)
+                        PopupMenuButton<int>(
+                          tooltip: s.gradingScale,
+                          onSelected: (scale) async {
+                            if (!await widget.model.updateTeaching(
+                                  (db) =>
+                                      db.saveScale(currentSubject.id, scale),
+                                ) &&
+                                context.mounted) {
+                              showSaveError(context);
+                            }
+                          },
+                          itemBuilder: (_) => [
+                            PopupMenuItem(value: 5, child: Text(s.gradeScale5)),
+                            PopupMenuItem(
+                              value: 100,
+                              child: Text(s.gradeScale100),
+                            ),
+                          ],
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text(
+                              currentSubject.scale == 5
+                                  ? s.gradeScale5
+                                  : s.gradeScale100,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: sheet.members.isEmpty || sheet.lessons.isEmpty
+                      ? PageList(
+                          children: [
+                            EmptyCard(
+                              icon: Icons.table_chart_outlined,
+                              title: sheet.members.isEmpty
+                                  ? s.noStudents
+                                  : limit == null
+                                  ? s.noJournalLessons
+                                  : s.noHeldLessons,
+                              description: sheet.members.isEmpty
+                                  ? null
+                                  : s.emptyJournalHint,
+                              action:
+                                  sheet.nearest == null || sheet.members.isEmpty
+                                  ? null
+                                  : OutlinedButton(
+                                      onPressed: () => setState(
+                                        () => _focus = sheet.nearest!.id,
+                                      ),
+                                      child: Text(
+                                        '${s.nextLesson} · ${shortDate(sheet.nearest!.date)}',
+                                      ),
+                                    ),
+                            ),
+                          ],
+                        )
+                      : _JournalGrid(
+                          key: ValueKey(key),
+                          sheet: sheet,
+                          focus: _focus,
+                          focusMember: _focusMember,
+                          reference: _dates == null ? _anchor : null,
+                          openLesson: (lesson) =>
+                              showLesson(context, widget.model, lesson),
+                          openStudent: (member) =>
+                              _openStudent(context, member),
+                          openEntry: (lesson, member, entry) =>
+                              _editEntry(context, lesson, member, entry),
+                        ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _setFilter(BuildContext context, String choice) async {
+    if (choice == 'period') {
+      final calendar = await widget.model.teaching.calendar(_anchor);
+      if (!context.mounted || !mounted) return;
+      final s = context.strings;
+      final period = await showDialog<AcademicPeriod>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: Text(s.selectPeriod),
+          children: [
+            if (calendar.periods.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(s.noPeriods),
+              ),
+            for (final item in calendar.periods)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(context, item),
+                child: Text(item.title),
+              ),
+          ],
+        ),
+      );
+      if (period != null && mounted)
+        setState(() {
+          _dates = period.range;
+          _focus = null;
+          _focusMember = null;
+        });
+      return;
+    }
+    if (choice == 'range') {
+      final range = await pickRange(
+        context,
+        _dates ?? DateRange(shiftDay(_anchor, -30), _anchor),
+      );
+      if (range != null && mounted)
+        setState(() {
+          _dates = range;
+          _focus = null;
+          _focusMember = null;
+        });
+      return;
+    }
+    final limit = choice == 'custom'
+        ? await showDialog<int>(
+            context: context,
+            builder: (_) => const _LimitDialog(),
+          )
+        : int.tryParse(choice);
+    if (!mounted || !context.mounted || (choice == 'custom' && limit == null))
+      return;
+    setState(() {
+      _dates = null;
+      _focus = null;
+      _focusMember = null;
+    });
+    if (!await widget.model.updateTeaching(
+          (db) => db.saveLessonLimit(widget.groupId, _subject, limit),
+        ) &&
+        context.mounted) {
+      showSaveError(context);
+    }
+  }
+
+  Future<void> _editEntry(
+    BuildContext context,
+    Lesson lesson,
+    JournalMember member,
+    JournalEntry previous,
+  ) async {
+    final s = context.strings;
+    final group = lesson.groups.firstWhere(
+      (group) => group.groupId == widget.groupId,
+    );
+    final wasPlanned = lesson.status == LessonStatus.planned;
+    final readOnly =
+        lesson.canceled ||
+        !member.includes(lesson.date) ||
+        lesson.date.isAfter(dayOnly(schoolNow()));
+    final entry = await showDialog<JournalEntry>(
+      context: context,
+      builder: (_) => EntryEditor(
+        title: '${member.name} · ${shortDate(lesson.date)}',
+        entry: previous,
+        defaultScale: group.scale,
+        readOnly: readOnly,
+      ),
+    );
+    if (entry == null || !context.mounted) return;
+    if (wasPlanned &&
+        (!await confirmAction(context, s.markHeldPrompt) || !context.mounted))
+      return;
+    final model = widget.model;
+    final ok = await model.updateTeaching(
+      (db) => db.saveEntry(lesson.id, member.id, entry, markHeld: wasPlanned),
+    );
+    if (!context.mounted) return;
+    if (!ok) {
+      showSaveError(context);
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(s.recordSaved),
+          action: SnackBarAction(
+            label: s.undo,
+            onPressed: () async {
+              if (!await model.updateTeaching(
+                    (db) => db.undoEntry(
+                      lesson.id,
+                      member.id,
+                      previous,
+                      restorePlanned: wasPlanned,
+                    ),
+                  ) &&
+                  context.mounted) {
+                showSaveError(context);
+              }
+            },
+          ),
+        ),
+      );
+  }
+
+  Future<void> _openStudent(BuildContext context, JournalMember member) async {
+    final lesson = await Navigator.of(context).push<Lesson>(
+      MaterialPageRoute(
+        builder: (_) => StudentCardPage(
+          model: widget.model,
+          member: member,
+          groupId: widget.groupId,
+          groupName: widget.groupName,
+          subject: _subject,
+          anchor: _anchor,
+        ),
+      ),
+    );
+    if (lesson != null && mounted) {
+      final group = lesson.groups.firstWhere(
+        (group) => group.groupId == widget.groupId,
+      );
+      setState(() {
+        _subject = group.subjectId;
+        _anchor = lesson.date;
+        _dates = null;
+        _focus = lesson.id;
+        _focusMember = member.id;
+      });
+    }
+  }
+}
+
+class _LimitDialog extends StatefulWidget {
+  const _LimitDialog();
+
+  @override
+  State<_LimitDialog> createState() => _LimitDialogState();
+}
+
+class _LimitDialogState extends State<_LimitDialog> {
+  final _form = GlobalKey<FormState>();
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    return AlertDialog(
+      title: Text(s.customLimit),
+      content: Form(
+        key: _form,
+        child: TextFormField(
+          controller: _controller,
+          keyboardType: TextInputType.number,
+          autofocus: true,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: InputDecoration(labelText: s.lessonCount),
+          validator: (value) =>
+              (int.tryParse(value ?? '') ?? 0) < 1 ? s.invalidNumber : null,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(s.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_form.currentState!.validate())
+              Navigator.pop(context, int.parse(_controller.text));
+          },
+          child: Text(s.save),
+        ),
+      ],
+    );
+  }
+}
+
+class _JournalGrid extends StatefulWidget {
+  const _JournalGrid({
+    super.key,
+    required this.sheet,
+    required this.focus,
+    required this.focusMember,
+    required this.reference,
+    required this.openLesson,
+    required this.openStudent,
+    required this.openEntry,
+  });
+
+  final JournalSheet sheet;
+  final int? focus;
+  final int? focusMember;
+  final DateTime? reference;
+  final ValueChanged<Lesson> openLesson;
+  final ValueChanged<JournalMember> openStudent;
+  final void Function(Lesson, JournalMember, JournalEntry) openEntry;
+
+  @override
+  State<_JournalGrid> createState() => _JournalGridState();
+}
+
+class _JournalGridState extends State<_JournalGrid> {
+  final _horizontal = ScrollController();
+  final _vertical = ScrollController();
+  bool _positioned = false;
+
+  @override
+  void dispose() {
+    _horizontal.dispose();
+    _vertical.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      final theme = Theme.of(context);
+      final colors = theme.colorScheme;
+      final s = context.strings;
+      final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+      final nameWidth = (136 * scale).clamp(0.0, bounds.maxWidth * .49);
+      final columnWidth = 108 * scale;
+      final headerHeight = 84.0 * scale;
+      final rowHeight = 54.0 * scale;
+      final border = BorderSide(color: colors.outlineVariant);
+      final sheet = widget.sheet;
+      var focusIndex = sheet.lessons.indexWhere(
+        (lesson) => lesson.id == widget.focus,
+      );
+      if (focusIndex < 0 && widget.reference != null) {
+        focusIndex = sheet.lessons.lastIndexWhere(
+          (lesson) => !lesson.date.isAfter(widget.reference!),
+        );
+        if (focusIndex < 0) focusIndex = 0;
+      }
+      if (!_positioned) {
+        _positioned = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!_horizontal.hasClients) return;
+          final target = focusIndex < 0
+              ? _horizontal.position.maxScrollExtent
+              : focusIndex * columnWidth;
+          _horizontal.jumpTo(
+            target.clamp(0, _horizontal.position.maxScrollExtent).toDouble(),
+          );
+          final memberIndex = sheet.members.indexWhere(
+            (member) => member.id == widget.focusMember,
+          );
+          if (memberIndex >= 0 && _vertical.hasClients) {
+            _vertical.jumpTo(
+              (memberIndex * rowHeight).clamp(
+                0.0,
+                _vertical.position.maxScrollExtent,
+              ),
+            );
+          }
+        });
+      }
+      TableSpan span(double size) => TableSpan(
+        extent: FixedTableSpanExtent(size),
+        foregroundDecoration: TableSpanDecoration(
+          border: TableSpanBorder(trailing: border),
+        ),
+      );
+      return Scrollbar(
+        controller: _horizontal,
+        thumbVisibility: true,
+        notificationPredicate: (notification) =>
+            notification.metrics.axis == Axis.horizontal,
+        child: TableView.builder(
+          horizontalDetails: ScrollableDetails.horizontal(
+            controller: _horizontal,
+          ),
+          verticalDetails: ScrollableDetails.vertical(controller: _vertical),
+          diagonalDragBehavior: DiagonalDragBehavior.free,
+          columnCount: sheet.lessons.length + 1,
+          rowCount: sheet.members.length + 1,
+          pinnedColumnCount: 1,
+          pinnedRowCount: 1,
+          columnBuilder: (index) => span(index == 0 ? nameWidth : columnWidth),
+          rowBuilder: (index) => span(index == 0 ? headerHeight : rowHeight),
+          cellBuilder: (context, cell) {
+            final row = cell.row;
+            final col = cell.column;
+            final lesson = col == 0 ? null : sheet.lessons[col - 1];
+            final member = row == 0 ? null : sheet.members[row - 1];
+            var background = row == 0 || col == 0
+                ? colors.surfaceContainerHigh
+                : row.isEven
+                ? colors.surfaceContainerLow
+                : colors.surfaceContainerLowest;
+            Widget child;
+            VoidCallback? action;
+            if (lesson == null && member == null) {
+              child = Text(s.studentName, style: theme.textTheme.titleSmall);
+            } else if (member == null) {
+              final label =
+                  '${shortDate(lesson!.date)} · №${lesson.time.number}';
+              final status = statusLabel(context, lesson);
+              if (lesson.id == widget.focus)
+                background = colors.primaryContainer;
+              child = Tooltip(
+                message: '${lesson.subjects} · ${lesson.time.label} · $status',
+                child: Text(
+                  '$label\n${lesson.subjects}\n$status',
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall,
+                ),
+              );
+              action = () => widget.openLesson(lesson);
+            } else if (lesson == null) {
+              child = Tooltip(
+                message: member.name,
+                child: Text(
+                  member.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge,
+                ),
+              );
+              action = () => widget.openStudent(member);
+            } else {
+              final entry =
+                  sheet.entries[(lesson.id, member.id)] ?? const JournalEntry();
+              final label = entry.label(s.absence);
+              final eligible =
+                  member.includes(lesson.date) &&
+                  !lesson.canceled &&
+                  !lesson.date.isAfter(dayOnly(schoolNow()));
+              final hasComment = entry.hasComment;
+              final focused =
+                  lesson.id == widget.focus && member.id == widget.focusMember;
+              if (focused) background = colors.primaryContainer;
+              if (hasComment) {
+                background = theme.brightness == Brightness.dark
+                    ? const Color(0xFF51431A)
+                    : const Color(0xFFFFEBAD);
+              }
+              child = Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label.isEmpty ? (eligible ? '' : '—') : label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: hasComment
+                            ? (theme.brightness == Brightness.dark
+                                  ? const Color(0xFFFFF1BC)
+                                  : const Color(0xFF302000))
+                            : colors.onSurface,
+                      ),
+                    ),
+                  ),
+                  if (hasComment)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 3),
+                      child: Icon(
+                        Icons.sticky_note_2_outlined,
+                        size: 15,
+                        color: theme.brightness == Brightness.dark
+                            ? const Color(0xFFFFF1BC)
+                            : const Color(0xFF302000),
+                        semanticLabel: s.cellComment,
+                      ),
+                    ),
+                ],
+              );
+              child = Semantics(
+                label:
+                    '${member.name}, ${shortDate(lesson.date)}, ${lesson.subjects}',
+                child: child,
+              );
+              if (focused) {
+                child = DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: colors.primary, width: 2),
+                  ),
+                  child: Center(child: child),
+                );
+              }
+              if (eligible || !entry.isEmpty)
+                action = () => widget.openEntry(lesson, member, entry);
+            }
+            return TableViewCell(
+              child: Material(
+                color: background,
+                child: InkWell(
+                  onTap: action,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    child: Align(
+                      alignment: col == 0
+                          ? Alignment.centerLeft
+                          : Alignment.center,
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
+class StudentCardPage extends StatefulWidget {
+  const StudentCardPage({
+    super.key,
+    required this.model,
+    required this.member,
+    required this.groupId,
+    required this.groupName,
+    required this.anchor,
+    this.subject,
+  });
+
+  final JournalViewModel model;
+  final JournalMember member;
+  final int groupId;
+  final String groupName;
+  final DateTime anchor;
+  final int? subject;
+
+  @override
+  State<StudentCardPage> createState() => _StudentCardPageState();
+}
+
+class _StudentCardPageState extends State<StudentCardPage> {
+  late int? _subject = widget.subject;
+  DateRange? _range;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final model = widget.model;
+    final member = widget.member;
+    return Scaffold(
+      appBar: AppBar(title: Text(s.studentCard)),
+      body: SafeArea(
+        top: false,
+        child: TeachingContent<JournalSheet>(
+          model: model,
+          query: (_subject, _range),
+          load: () => model.teaching.journal(
+            groupId: widget.groupId,
+            subjectId: _subject,
+            anchor: widget.anchor,
+            dates: _range,
+            limit: null,
+          ),
+          builder: (context, sheet) {
+            final today = schoolNow();
+            final summary = StudentSummary.fromSheet(sheet, member, today);
+            final entered = sheet.lessons
+                .where(
+                  (lesson) =>
+                      sheet.entries.containsKey((lesson.id, member.id)) ||
+                      (lesson.status == LessonStatus.held &&
+                          member.includes(lesson.date)),
+                )
+                .toList()
+                .reversed;
+            final open = entered
+                .where(
+                  (lesson) =>
+                      sheet.entries[(lesson.id, member.id)]?.question ==
+                      QuestionStatus.open,
+                )
+                .toList();
+            return PageList(
+              children: [
+                Text(
+                  member.name,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 6),
+                Text(widget.groupName),
+                if (member.note.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: SelectableText(member.note),
+                  ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    PopupMenuButton<int>(
+                      tooltip: s.subjects,
+                      onSelected: (value) =>
+                          setState(() => _subject = value == 0 ? null : value),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(value: 0, child: Text(s.allSubjects)),
+                        for (final subject in sheet.subjects)
+                          PopupMenuItem(
+                            value: subject.subjectId,
+                            child: Text(subject.subjectName),
+                          ),
+                      ],
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(
+                          sheet.subjects
+                                  .where(
+                                    (subject) => subject.subjectId == _subject,
+                                  )
+                                  .firstOrNull
+                                  ?.subjectName ??
+                              s.allSubjects,
+                        ),
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.date_range_outlined),
+                      onPressed: () async {
+                        final current =
+                            _range ??
+                            (await model.teaching.calendar(widget.anchor)).year;
+                        if (!context.mounted) return;
+                        final next = await pickRange(context, current);
+                        if (next != null && mounted)
+                          setState(() => _range = next);
+                      },
+                      label: Text(
+                        _range == null
+                            ? s.dateRange
+                            : '${shortDate(_range!.start)} — ${shortDate(_range!.end)}',
+                      ),
+                    ),
+                    if (_range != null)
+                      TextButton(
+                        onPressed: () => setState(() => _range = null),
+                        child: Text(s.clearDateRange),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: ListTile(
+                    title: Text(s.averageGrade),
+                    subtitle: Text(
+                      summary.averages.isEmpty
+                          ? s.noGrades
+                          : summary.averages.entries
+                                .map(
+                                  (item) =>
+                                      '${item.value.toStringAsFixed(2)} / ${item.key}',
+                                )
+                                .join(' · '),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  child: ListTile(
+                    title: Text(s.attendance),
+                    subtitle: Text(
+                      summary.held == 0
+                          ? '—'
+                          : '${summary.attended} / ${summary.held} · '
+                                '${(summary.attended * 100 / summary.held).toStringAsFixed(0)}%\n'
+                                '${s.missed}: ${summary.missed}',
+                    ),
+                  ),
+                ),
+                if (open.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  SectionTitle(s.questionOpen),
+                  for (final lesson in open)
+                    _historyTile(
+                      context,
+                      lesson,
+                      sheet.entries[(lesson.id, member.id)],
+                    ),
+                ],
+                const SizedBox(height: 20),
+                SectionTitle(s.history),
+                if (entered.isEmpty) Text(s.noJournalLessons),
+                for (final lesson in entered)
+                  _historyTile(
+                    context,
+                    lesson,
+                    sheet.entries[(lesson.id, member.id)],
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _historyTile(
+    BuildContext context,
+    Lesson lesson,
+    JournalEntry? entry,
+  ) {
+    final s = context.strings;
+    final label = entry?.label(s.absence) ?? '';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Card(
+        child: ListTile(
+          title: Text('${fullDate(lesson.date)} · ${lesson.subjects}'),
+          subtitle: Text(
+            [
+              '${lesson.time.label} · ${statusLabel(context, lesson)}',
+              if (label.isNotEmpty) label,
+              if (entry?.questionText.isNotEmpty == true) entry!.questionText,
+              if (entry?.comment.isNotEmpty == true) entry!.comment,
+            ].join('\n'),
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.pop(context, lesson),
+        ),
+      ),
+    );
+  }
+}

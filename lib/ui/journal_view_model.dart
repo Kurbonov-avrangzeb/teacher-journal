@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../data/database.dart';
 import '../data/journal_repository.dart';
 import '../data/models.dart';
+import '../data/teaching_repository.dart';
 
 class JournalViewModel extends ChangeNotifier {
   JournalViewModel({Future<JournalRepository> Function()? openRepository})
@@ -13,10 +14,13 @@ class JournalViewModel extends ChangeNotifier {
   JournalData? _data;
   bool _loadFailed = false;
   bool _busy = false;
+  int _teachingRevision = 0;
 
   JournalData? get data => _data;
+  TeachingRepository get teaching => _repository!.teaching;
   bool get loadFailed => _loadFailed;
   bool get busy => _busy;
+  int get teachingRevision => _teachingRevision;
 
   static Future<JournalRepository> _openLocalRepository() async =>
       JournalRepository(await openJournalDatabase());
@@ -48,6 +52,7 @@ class JournalViewModel extends ChangeNotifier {
     try {
       await operation(repository);
       _data = await repository.read();
+      _teachingRevision++;
       return true;
     } catch (error, stack) {
       debugPrint('Could not update journal: $error\n$stack');
@@ -84,6 +89,10 @@ class JournalViewModel extends ChangeNotifier {
 
   Future<bool> setTheme(JournalTheme theme) =>
       _change((db) => db.setSetting('theme', theme.name));
+
+  Future<bool> updateTeaching(
+    Future<void> Function(TeachingRepository) action,
+  ) => _change((repository) => action(repository.teaching));
 
   Future<bool> addDemo() => _change((db) => db.addDemo());
 }

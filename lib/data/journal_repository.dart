@@ -1,11 +1,13 @@
 import 'package:sqflite/sqflite.dart';
 
 import 'models.dart';
+import 'teaching_repository.dart';
 
 class JournalRepository {
   JournalRepository(this._database);
 
   final Database _database;
+  late final teaching = TeachingRepository(_database);
 
   Future<JournalData> read() => _database.transaction((db) async {
     final groups =

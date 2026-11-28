@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import 'calendar_page.dart';
 import 'components.dart';
 import 'journal_view_model.dart';
 
@@ -18,6 +19,17 @@ class SettingsPage extends StatelessWidget {
     final settings = data.settings;
     return PageList(
       children: [
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.calendar_month_outlined),
+            title: Text(s.calendar),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => CalendarPage(model)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
         SectionTitle(s.appearance),
         Card(
           child: Padding(

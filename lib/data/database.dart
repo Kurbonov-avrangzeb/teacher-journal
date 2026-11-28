@@ -4,22 +4,33 @@ import 'package:sqflite/sqflite.dart';
 Future<Database> openJournalDatabase({
   DatabaseFactory? factory,
   String? databasePath,
+  int schemaVersion = journalSchemaVersion,
 }) async {
   final dbFactory = factory ?? databaseFactory;
   return dbFactory.openDatabase(
     databasePath ?? path.join(await dbFactory.getDatabasesPath(), 'journal.db'),
     options: OpenDatabaseOptions(
-      version: 1,
+      version: schemaVersion,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
-      onCreate: (db, _) async {
-        final batch = db.batch();
-        for (final sql in _schema) {
-          batch.execute(sql);
-        }
-        await batch.commit(noResult: true);
+      onCreate: (db, version) async {
+        await _executeSchema(db, _schema);
+        if (version >= 2) await _executeSchema(db, _teachingSchema);
+      },
+      onUpgrade: (db, from, to) async {
+        if (from < 2 && to >= 2) await _executeSchema(db, _teachingSchema);
       },
     ),
   );
+}
+
+const journalSchemaVersion = 2;
+
+Future<void> _executeSchema(Database db, List<String> statements) async {
+  final batch = db.batch();
+  for (final statement in statements) {
+    batch.execute(statement);
+  }
+  await batch.commit(noResult: true);
 }
 
 const _schema = [
@@ -68,4 +79,99 @@ const _schema = [
      BEGIN SELECT RAISE(ABORT, 'Cannot mix demo and regular subjects'); END''',
   'CREATE INDEX group_subjects_subject ON group_subjects(subject_id)',
   'CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+];
+
+const _teachingSchema = [
+  '''CREATE TABLE academic_years (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    starts_on TEXT NOT NULL,
+    ends_on TEXT NOT NULL CHECK(ends_on >= starts_on),
+    UNIQUE(starts_on, ends_on)
+  )''',
+  '''CREATE TABLE academic_periods (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    starts_on TEXT NOT NULL,
+    ends_on TEXT NOT NULL CHECK(ends_on >= starts_on),
+    title TEXT NOT NULL CHECK(length(trim(title)) > 0)
+  )''',
+  '''CREATE TABLE calendar_exceptions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    starts_on TEXT NOT NULL,
+    ends_on TEXT NOT NULL CHECK(ends_on >= starts_on),
+    title TEXT NOT NULL CHECK(length(trim(title)) > 0)
+  )''',
+  '''CREATE TABLE lesson_bells (
+    number INTEGER PRIMARY KEY CHECK(number > 0),
+    start_minute INTEGER NOT NULL CHECK(start_minute BETWEEN 0 AND 1439),
+    end_minute INTEGER NOT NULL CHECK(end_minute BETWEEN 1 AND 1439 AND end_minute > start_minute)
+  )''',
+  '''CREATE TABLE schedule_rules (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    series_id INTEGER REFERENCES schedule_rules(id),
+    weekday INTEGER NOT NULL CHECK(weekday BETWEEN 1 AND 7),
+    number INTEGER NOT NULL CHECK(number > 0),
+    start_minute INTEGER NOT NULL CHECK(start_minute BETWEEN 0 AND 1439),
+    end_minute INTEGER NOT NULL CHECK(end_minute BETWEEN 1 AND 1439 AND end_minute > start_minute),
+    starts_on TEXT NOT NULL,
+    ends_on TEXT NOT NULL,
+    room TEXT NOT NULL DEFAULT ''
+  )''',
+  '''CREATE TABLE schedule_groups (
+    rule_id INTEGER NOT NULL REFERENCES schedule_rules(id),
+    group_subject_id INTEGER NOT NULL REFERENCES group_subjects(id),
+    PRIMARY KEY(rule_id, group_subject_id)
+  )''',
+  '''CREATE TABLE lessons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rule_id INTEGER REFERENCES schedule_rules(id),
+    original_date TEXT NOT NULL,
+    lesson_date TEXT NOT NULL,
+    number INTEGER NOT NULL CHECK(number > 0),
+    start_minute INTEGER NOT NULL CHECK(start_minute BETWEEN 0 AND 1439),
+    end_minute INTEGER NOT NULL CHECK(end_minute BETWEEN 1 AND 1439 AND end_minute > start_minute),
+    room TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'planned' CHECK(status IN ('planned', 'held', 'canceled')),
+    status_before_cancel TEXT NOT NULL DEFAULT 'planned' CHECK(status_before_cancel IN ('planned', 'held')),
+    overridden INTEGER NOT NULL DEFAULT 0 CHECK(overridden IN (0, 1)),
+    UNIQUE(rule_id, original_date)
+  )''',
+  'CREATE INDEX lessons_by_date ON lessons(lesson_date, start_minute)',
+  '''CREATE TABLE lesson_groups (
+    lesson_id INTEGER NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+    group_subject_id INTEGER NOT NULL REFERENCES group_subjects(id),
+    PRIMARY KEY(lesson_id, group_subject_id)
+  )''',
+  'CREATE INDEX lessons_by_group_subject ON lesson_groups(group_subject_id, lesson_id)',
+  '''CREATE TABLE journal_entries (
+    lesson_id INTEGER NOT NULL REFERENCES lessons(id),
+    membership_id INTEGER NOT NULL REFERENCES memberships(id),
+    absent INTEGER NOT NULL CHECK(absent IN (0, 1)),
+    mark TEXT NOT NULL CHECK(mark IN ('none', 'plus', 'minus', 'text')),
+    custom_text TEXT NOT NULL DEFAULT '',
+    question TEXT NOT NULL CHECK(question IN ('none', 'open', 'closed')),
+    question_text TEXT NOT NULL DEFAULT '',
+    comment TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY(lesson_id, membership_id)
+  )''',
+  '''CREATE TABLE grades (
+    lesson_id INTEGER NOT NULL,
+    membership_id INTEGER NOT NULL,
+    position INTEGER NOT NULL CHECK(position IN (1, 2)),
+    scale INTEGER NOT NULL CHECK(scale IN (5, 100)),
+    value INTEGER NOT NULL CHECK(
+      (scale = 5 AND value BETWEEN 1 AND 5) OR
+      (scale = 100 AND value BETWEEN 0 AND 100)
+    ),
+    comment TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY(lesson_id, membership_id, position),
+    FOREIGN KEY(lesson_id, membership_id)
+      REFERENCES journal_entries(lesson_id, membership_id) ON DELETE CASCADE
+  )''',
+  'CREATE INDEX journal_entries_by_member ON journal_entries(membership_id, lesson_id)',
+  '''CREATE TABLE journal_preferences (
+    group_id INTEGER NOT NULL REFERENCES groups(id),
+    subject_filter INTEGER NOT NULL,
+    lesson_limit INTEGER CHECK(lesson_limit IS NULL OR lesson_limit > 0),
+    PRIMARY KEY(group_id, subject_filter)
+  )''',
 ];

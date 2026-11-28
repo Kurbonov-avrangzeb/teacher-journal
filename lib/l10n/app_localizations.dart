@@ -542,6 +542,618 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{count, plural, one{{count} предмет} few{{count} предмета} many{{count} предметов} other{{count} предмета}}'**
   String subjectCount(int count);
+
+  /// No description provided for @calendar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебный календарь'**
+  String get calendar;
+
+  /// No description provided for @schoolYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебный год'**
+  String get schoolYear;
+
+  /// No description provided for @workingDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебные дни недели'**
+  String get workingDays;
+
+  /// No description provided for @holidays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Праздники и каникулы'**
+  String get holidays;
+
+  /// No description provided for @newHoliday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить неучебные даты'**
+  String get newHoliday;
+
+  /// No description provided for @holidayName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название периода'**
+  String get holidayName;
+
+  /// No description provided for @editHoliday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить неучебные даты'**
+  String get editHoliday;
+
+  /// No description provided for @removeHoliday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить исключение'**
+  String get removeHoliday;
+
+  /// No description provided for @noHolidays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неучебные даты не добавлены'**
+  String get noHolidays;
+
+  /// No description provided for @bells.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расписание звонков'**
+  String get bells;
+
+  /// No description provided for @setBell.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настроить звонок'**
+  String get setBell;
+
+  /// No description provided for @lessonNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер урока'**
+  String get lessonNumber;
+
+  /// No description provided for @startTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало'**
+  String get startTime;
+
+  /// No description provided for @endTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Окончание'**
+  String get endTime;
+
+  /// No description provided for @dateFrom.
+  ///
+  /// In ru, this message translates to:
+  /// **'С'**
+  String get dateFrom;
+
+  /// No description provided for @dateTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'По'**
+  String get dateTo;
+
+  /// No description provided for @dayDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get dayDate;
+
+  /// No description provided for @newRule.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить в расписание'**
+  String get newRule;
+
+  /// No description provided for @editRule.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить регулярное расписание'**
+  String get editRule;
+
+  /// No description provided for @rules.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярные занятия'**
+  String get rules;
+
+  /// No description provided for @oneOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить разовый урок'**
+  String get oneOff;
+
+  /// No description provided for @room.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кабинет'**
+  String get room;
+
+  /// No description provided for @weekday.
+  ///
+  /// In ru, this message translates to:
+  /// **'День недели'**
+  String get weekday;
+
+  /// No description provided for @groupSubjectsRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала назначьте предмет группе.'**
+  String get groupSubjectsRequired;
+
+  /// No description provided for @selectGroupSubjects.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группы и предмет'**
+  String get selectGroupSubjects;
+
+  /// No description provided for @emptySelection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите хотя бы одну группу.'**
+  String get emptySelection;
+
+  /// No description provided for @ruleHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменение начнёт действовать с выбранной даты. Проведённые и перенесённые уроки сохранятся.'**
+  String get ruleHistory;
+
+  /// No description provided for @nextLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайший урок'**
+  String get nextLesson;
+
+  /// No description provided for @noUpcoming.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предстоящих уроков пока нет'**
+  String get noUpcoming;
+
+  /// No description provided for @lessonDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятие'**
+  String get lessonDetails;
+
+  /// No description provided for @planned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запланировано'**
+  String get planned;
+
+  /// No description provided for @held.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проведено'**
+  String get held;
+
+  /// No description provided for @canceled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменено'**
+  String get canceled;
+
+  /// No description provided for @nonWorking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неучебный день'**
+  String get nonWorking;
+
+  /// No description provided for @moveLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести занятие'**
+  String get moveLesson;
+
+  /// No description provided for @cancelLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить занятие'**
+  String get cancelLesson;
+
+  /// No description provided for @restoreLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить занятие'**
+  String get restoreLesson;
+
+  /// No description provided for @markHeld.
+  ///
+  /// In ru, this message translates to:
+  /// **'Урок проведён'**
+  String get markHeld;
+
+  /// No description provided for @keepRecords.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить оценки и заметки с занятием?'**
+  String get keepRecords;
+
+  /// No description provided for @confirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить'**
+  String get confirm;
+
+  /// No description provided for @journal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал'**
+  String get journal;
+
+  /// No description provided for @openJournal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть журнал'**
+  String get openJournal;
+
+  /// No description provided for @allSubjects.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все предметы'**
+  String get allSubjects;
+
+  /// No description provided for @lastFive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последние 5'**
+  String get lastFive;
+
+  /// No description provided for @lastTen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последние 10'**
+  String get lastTen;
+
+  /// No description provided for @allLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все занятия'**
+  String get allLessons;
+
+  /// No description provided for @customLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Своё количество'**
+  String get customLimit;
+
+  /// No description provided for @dateRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диапазон дат'**
+  String get dateRange;
+
+  /// No description provided for @anchorDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опорная дата'**
+  String get anchorDate;
+
+  /// No description provided for @todayAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'К сегодня'**
+  String get todayAction;
+
+  /// No description provided for @lessonCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество занятий'**
+  String get lessonCount;
+
+  /// No description provided for @noHeldLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проведённых занятий пока нет'**
+  String get noHeldLessons;
+
+  /// No description provided for @noJournalLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'В выбранном периоде нет занятий'**
+  String get noJournalLessons;
+
+  /// No description provided for @emptyJournalHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откройте запланированный урок или переключитесь на «Все занятия».'**
+  String get emptyJournalHint;
+
+  /// No description provided for @studentName.
+  ///
+  /// In ru, this message translates to:
+  /// **'ФИО'**
+  String get studentName;
+
+  /// No description provided for @absence.
+  ///
+  /// In ru, this message translates to:
+  /// **'н'**
+  String get absence;
+
+  /// No description provided for @absent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсутствует'**
+  String get absent;
+
+  /// No description provided for @quickEntry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрый ввод'**
+  String get quickEntry;
+
+  /// No description provided for @otherEntry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get otherEntry;
+
+  /// No description provided for @secondGrade.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вторая оценка'**
+  String get secondGrade;
+
+  /// No description provided for @firstGrade.
+  ///
+  /// In ru, this message translates to:
+  /// **'Первая оценка'**
+  String get firstGrade;
+
+  /// No description provided for @grade.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка'**
+  String get grade;
+
+  /// No description provided for @gradingScale.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шкала оценивания'**
+  String get gradingScale;
+
+  /// No description provided for @gradeScale5.
+  ///
+  /// In ru, this message translates to:
+  /// **'5-балльная'**
+  String get gradeScale5;
+
+  /// No description provided for @gradeScale100.
+  ///
+  /// In ru, this message translates to:
+  /// **'100-балльная'**
+  String get gradeScale100;
+
+  /// No description provided for @gradeComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий к оценке'**
+  String get gradeComment;
+
+  /// No description provided for @cellComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий к клетке'**
+  String get cellComment;
+
+  /// No description provided for @clearEntry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить клетку'**
+  String get clearEntry;
+
+  /// No description provided for @questionOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно спросить'**
+  String get questionOpen;
+
+  /// No description provided for @questionClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос закрыт'**
+  String get questionClosed;
+
+  /// No description provided for @questionText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст вопроса'**
+  String get questionText;
+
+  /// No description provided for @textMark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текстовая отметка'**
+  String get textMark;
+
+  /// No description provided for @qualitativeMark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка'**
+  String get qualitativeMark;
+
+  /// No description provided for @noMark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без отметки'**
+  String get noMark;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите допустимое число.'**
+  String get invalidNumber;
+
+  /// No description provided for @invalidTimes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Окончание должно быть позже начала.'**
+  String get invalidTimes;
+
+  /// No description provided for @invalidDates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конечная дата должна быть не раньше начальной.'**
+  String get invalidDates;
+
+  /// No description provided for @recordSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запись сохранена'**
+  String get recordSaved;
+
+  /// No description provided for @undo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить ввод'**
+  String get undo;
+
+  /// No description provided for @markHeldPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить урок проведённым и сохранить запись?'**
+  String get markHeldPrompt;
+
+  /// No description provided for @absenceClearsGrades.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка об отсутствии удалит оценки из клетки. Продолжить?'**
+  String get absenceClearsGrades;
+
+  /// No description provided for @studentCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточка ученика'**
+  String get studentCard;
+
+  /// No description provided for @history.
+  ///
+  /// In ru, this message translates to:
+  /// **'История занятий'**
+  String get history;
+
+  /// No description provided for @noGrades.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет оценок'**
+  String get noGrades;
+
+  /// No description provided for @averageGrade.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средний балл'**
+  String get averageGrade;
+
+  /// No description provided for @attendance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещаемость'**
+  String get attendance;
+
+  /// No description provided for @missed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропуски'**
+  String get missed;
+
+  /// No description provided for @entryUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для этой даты ввод недоступен.'**
+  String get entryUnavailable;
+
+  /// No description provided for @clearDateRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить диапазон'**
+  String get clearDateRange;
+
+  /// No description provided for @remove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get remove;
+
+  /// No description provided for @close.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get close;
+
+  /// No description provided for @futureLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предстоящий урок'**
+  String get futureLesson;
+
+  /// No description provided for @addSchoolYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настроить учебный год'**
+  String get addSchoolYear;
+
+  /// No description provided for @noBells.
+  ///
+  /// In ru, this message translates to:
+  /// **'Звонки ещё не настроены'**
+  String get noBells;
+
+  /// No description provided for @noRules.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярных занятий пока нет'**
+  String get noRules;
+
+  /// No description provided for @selectSameSubject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для совместного урока выберите группы с одним предметом.'**
+  String get selectSameSubject;
+
+  /// No description provided for @periods.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебные периоды'**
+  String get periods;
+
+  /// No description provided for @newPeriod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить учебный период'**
+  String get newPeriod;
+
+  /// No description provided for @editPeriod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить учебный период'**
+  String get editPeriod;
+
+  /// No description provided for @periodName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название учебного периода'**
+  String get periodName;
+
+  /// No description provided for @selectPeriod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать учебный период'**
+  String get selectPeriod;
+
+  /// No description provided for @noPeriods.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебные периоды пока не заданы'**
+  String get noPeriods;
 }
 
 class _AppLocalizationsDelegate
