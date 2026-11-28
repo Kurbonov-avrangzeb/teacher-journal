@@ -279,6 +279,11 @@ void main() {
       expect(find.textContaining('Есть история занятий'), findsOneWidget);
       await tap(tester, find.text('В архив'));
       expect(model.data!.groups.single.archived, isTrue);
+      await tap(tester, find.text('Открыть журнал'));
+      await tap(tester, find.textContaining('Физика\nПроведено'));
+      await tap(tester, find.text('Архивировать занятие'));
+      expect(find.textContaining('Физика\nВ архиве'), findsOneWidget);
+      expect(find.text('5'), findsOneWidget);
 
       expect(await database.query('grades'), hasLength(1));
       expect(await database.rawQuery('PRAGMA foreign_key_check'), isEmpty);
@@ -286,27 +291,21 @@ void main() {
   );
 
   testWidgets(
-    'a one-time lesson can be reassigned, moved and removed from its details',
+    'create, reassign, move and remove a one-time lesson through its interface',
     (tester) async {
       await tester.runAsync(() async {
         final group = await repository.saveGroup(name: 'Разовое');
-        final first = await repository.saveSubject(
-          groupId: group,
-          name: 'Физика',
-        );
+        await repository.saveSubject(groupId: group, name: 'Физика');
         await repository.saveSubject(groupId: group, name: 'История');
-        final pair = (await repository.teaching.availableGroups()).singleWhere(
-          (item) => item.subjectId == first,
-        );
-        await repository.teaching.addLesson(
-          today,
-          const LessonTime(1, 480, 525),
-          '',
-          {pair.id},
-        );
         await model.load();
       });
       await launch(tester);
+      await tab(tester, 'Неделя');
+      await tap(tester, find.text('Добавить разовый урок'));
+      await tap(tester, find.widgetWithText(CheckboxListTile, 'Физика'));
+      await tap(tester, find.text('Сохранить'));
+      await tab(tester, 'Сегодня');
+
       await tap(tester, find.text('Физика').last);
       await tap(tester, find.text('Редактировать разовый урок'));
       await tap(tester, find.widgetWithText(CheckboxListTile, 'Физика'));
