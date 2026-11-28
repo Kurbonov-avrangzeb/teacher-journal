@@ -753,4 +753,45 @@ class AppLocalizationsTg extends AppLocalizations {
   @override
   String get reminderIntro =>
       'Ёдраскуниҳо бекоркунӣ ва кӯчониданро ба назар мегиранд. Android метавонад расониданро ҳангоми сарфаи барқ ба таъхир гузорад.';
+
+  @override
+  String get month => 'Моҳ';
+
+  @override
+  String get prevMonth => 'Моҳи гузашта';
+
+  @override
+  String get nextMonth => 'Моҳи оянда';
+
+  @override
+  String get currentMonth => 'Моҳи ҷорӣ';
+
+  @override
+  String get chooseScheduleDate => 'Гузариш ба сана';
+
+  @override
+  String get chooseLesson => 'Дарсро интихоб кунед';
+
+  @override
+  String get chooseLessonGroup => 'Гурӯҳро интихоб кунед';
+
+  @override
+  String get lessonActions => 'Амалҳои дарс';
+
+  @override
+  String get noLessonsForDate => 'Дар ин сана дарс нест';
+
+  @override
+  String get startsOn => 'Санаи оғоз';
+
+  @override
+  String get endsOn => 'Санаи анҷом';
+
+  @override
+  String get historicalRuleHint =>
+      'Агар дарсҳо пештар сар шуда бошанд, санаи оғози гузаштаро интихоб кунед. Дар тақвим солро иваз ё санаро дастӣ ворид кунед.';
+
+  @override
+  String get monthNames =>
+      'январ;феврал;март;апрел;май;июн;июл;август;сентябр;октябр;ноябр;декабр';
 }

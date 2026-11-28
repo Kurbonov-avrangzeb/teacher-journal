@@ -223,8 +223,7 @@ class _JournalHomeState extends State<_JournalHome> {
       );
     }
     final sections = [
-      (s.today, Icons.today_outlined, Icons.today),
-      (s.week, Icons.calendar_view_week_outlined, Icons.calendar_view_week),
+      (s.schedule, Icons.calendar_month_outlined, Icons.calendar_month),
       (s.groups, Icons.groups_outlined, Icons.groups),
       (s.settings, Icons.settings_outlined, Icons.settings),
     ];
@@ -236,8 +235,7 @@ class _JournalHomeState extends State<_JournalHome> {
         final body = IndexedStack(
           index: _section,
           children: [
-            TodayPage(model: model, now: now, openWeek: () => _select(1)),
-            WeekPage(model: model, now: now),
+            SchedulePage(model: model, now: now),
             GroupsPage(model),
             SettingsPage(model),
           ],

@@ -768,4 +768,45 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get reminderIntro =>
       'Напоминания учитывают отмены и переносы. Android может отложить доставку при энергосбережении.';
+
+  @override
+  String get month => 'Месяц';
+
+  @override
+  String get prevMonth => 'Предыдущий месяц';
+
+  @override
+  String get nextMonth => 'Следующий месяц';
+
+  @override
+  String get currentMonth => 'Текущий месяц';
+
+  @override
+  String get chooseScheduleDate => 'Перейти к дате';
+
+  @override
+  String get chooseLesson => 'Выберите занятие';
+
+  @override
+  String get chooseLessonGroup => 'Выберите группу';
+
+  @override
+  String get lessonActions => 'Действия с занятием';
+
+  @override
+  String get noLessonsForDate => 'На эту дату занятий нет';
+
+  @override
+  String get startsOn => 'Дата начала';
+
+  @override
+  String get endsOn => 'Дата окончания';
+
+  @override
+  String get historicalRuleHint =>
+      'Если уроки начались раньше, выберите дату начала в прошлом. В календаре можно сменить год или ввести дату вручную.';
+
+  @override
+  String get monthNames =>
+      'январь;февраль;март;апрель;май;июнь;июль;август;сентябрь;октябрь;ноябрь;декабрь';
 }

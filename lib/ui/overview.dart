@@ -12,17 +12,71 @@ import 'schedule_editor.dart';
 import 'schedule_management.dart';
 import 'teaching_content.dart';
 
-class TodayPage extends StatelessWidget {
-  const TodayPage({
-    super.key,
-    required this.model,
-    required this.now,
-    required this.openWeek,
-  });
+class SchedulePage extends StatefulWidget {
+  const SchedulePage({super.key, required this.model, required this.now});
 
   final JournalViewModel model;
   final DateTime now;
-  final VoidCallback openWeek;
+
+  @override
+  State<SchedulePage> createState() => _SchedulePageState();
+}
+
+class _SchedulePageState extends State<SchedulePage>
+    with SingleTickerProviderStateMixin {
+  late final _tabs = TabController(length: 3, vsync: this);
+  int _current = 0;
+  final _visited = {0};
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    return Column(
+      children: [
+        TabBar(
+          controller: _tabs,
+          tabs: [
+            Tab(text: s.today),
+            Tab(text: s.week),
+            Tab(text: s.month),
+          ],
+          onTap: (index) => setState(() {
+            _current = index;
+            _visited.add(index);
+          }),
+        ),
+        Expanded(
+          child: IndexedStack(
+            index: _current,
+            children: [
+              TodayPage(model: widget.model, now: widget.now),
+              if (_visited.contains(1))
+                WeekPage(model: widget.model, now: widget.now)
+              else
+                const SizedBox.shrink(),
+              if (_visited.contains(2))
+                MonthPage(model: widget.model, now: widget.now)
+              else
+                const SizedBox.shrink(),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class TodayPage extends StatelessWidget {
+  const TodayPage({super.key, required this.model, required this.now});
+
+  final JournalViewModel model;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
@@ -73,29 +127,17 @@ class TodayPage extends StatelessWidget {
             const SizedBox(height: 20),
             if (upcoming != null) ...[
               SectionTitle(s.nextLesson),
-              _LessonTile(
-                lesson: upcoming,
-                onTap: () => showLesson(context, model, upcoming),
-                showDate: true,
-              ),
+              _LessonTile(lesson: upcoming, model: model, showDate: true),
               const SizedBox(height: 20),
             ],
-            SectionTitle(s.schedule),
+            SectionTitle(s.lessonRecords),
             if (todayLessons.isEmpty)
               EmptyCard(
                 icon: Icons.event_available_outlined,
                 title: s.noLessons,
-                action: OutlinedButton.icon(
-                  onPressed: openWeek,
-                  icon: const Icon(Icons.calendar_view_week_outlined),
-                  label: Text(s.week),
-                ),
               ),
             for (final lesson in todayLessons)
-              _LessonTile(
-                lesson: lesson,
-                onTap: () => showLesson(context, model, lesson),
-              ),
+              _LessonTile(lesson: lesson, model: model),
           ],
         );
       },
@@ -114,14 +156,17 @@ class WeekPage extends StatefulWidget {
 }
 
 class _WeekPageState extends State<WeekPage> {
-  int _offset = 0;
+  DateTime? _selectedWeek;
+
+  DateTime _monday(DateTime date) => shiftDay(date, 1 - date.weekday);
 
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
     final model = widget.model;
     final now = widget.now;
-    final start = shiftDay(now, 1 - now.weekday + 7 * _offset);
+    final current = _monday(now);
+    final start = _selectedWeek ?? current;
     final end = shiftDay(start, 6);
     final range = DateRange(start, end);
     return PageList(
@@ -135,26 +180,39 @@ class _WeekPageState extends State<WeekPage> {
                   children: [
                     IconButton(
                       tooltip: s.previousWeek,
-                      onPressed: () => setState(() => _offset--),
+                      onPressed: () =>
+                          setState(() => _selectedWeek = shiftDay(start, -7)),
                       icon: const Icon(Icons.chevron_left),
                     ),
                     Expanded(
-                      child: Text(
-                        '${shortDate(start)} — ${fullDate(end)}',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleMedium,
+                      child: Tooltip(
+                        message: s.chooseScheduleDate,
+                        child: TextButton(
+                          onPressed: () async {
+                            final date = await pickDay(context, start);
+                            if (date != null && mounted) {
+                              setState(() => _selectedWeek = _monday(date));
+                            }
+                          },
+                          child: Text(
+                            '${shortDate(start)} — ${fullDate(end)}',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
                       ),
                     ),
                     IconButton(
                       tooltip: s.nextWeek,
-                      onPressed: () => setState(() => _offset++),
+                      onPressed: () =>
+                          setState(() => _selectedWeek = shiftDay(start, 7)),
                       icon: const Icon(Icons.chevron_right),
                     ),
                   ],
                 ),
-                if (_offset != 0)
+                if (start != current)
                   TextButton(
-                    onPressed: () => setState(() => _offset = 0),
+                    onPressed: () => setState(() => _selectedWeek = null),
                     child: Text(s.currentWeek),
                   ),
               ],
@@ -170,7 +228,7 @@ class _WeekPageState extends State<WeekPage> {
               onPressed: () => editSchedule(
                 context,
                 model,
-                _offset == 0 ? dayOnly(now) : start,
+                start == current ? dayOnly(now) : start,
                 recurring: true,
               ),
               icon: const Icon(Icons.add),
@@ -180,7 +238,7 @@ class _WeekPageState extends State<WeekPage> {
               onPressed: () => editSchedule(
                 context,
                 model,
-                _offset == 0 ? dayOnly(now) : start,
+                start == current ? dayOnly(now) : start,
                 recurring: false,
               ),
               child: Text(s.oneOff),
@@ -233,14 +291,276 @@ class _WeekPageState extends State<WeekPage> {
   }
 }
 
+class MonthPage extends StatefulWidget {
+  const MonthPage({super.key, required this.model, required this.now});
+
+  final JournalViewModel model;
+  final DateTime now;
+
+  @override
+  State<MonthPage> createState() => _MonthPageState();
+}
+
+class _MonthPageState extends State<MonthPage> {
+  DateTime? _selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final today = dayOnly(widget.now);
+    final day = _selected ?? today;
+    final start = DateTime(day.year, day.month);
+    final end = DateTime(day.year, day.month + 1, 0);
+    final range = DateRange(start, end);
+    final label = '${s.monthNames.split(';')[start.month - 1]} ${start.year}';
+    final current = day.year == today.year && day.month == today.month;
+    return PageList(
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: s.prevMonth,
+                      onPressed: () => setState(
+                        () => _selected = DateTime(start.year, start.month - 1),
+                      ),
+                      icon: const Icon(Icons.chevron_left),
+                    ),
+                    Expanded(
+                      child: Tooltip(
+                        message: s.chooseScheduleDate,
+                        child: TextButton(
+                          onPressed: () async {
+                            final date = await pickDay(context, day);
+                            if (date != null && mounted)
+                              setState(() => _selected = date);
+                          },
+                          child: Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: s.nextMonth,
+                      onPressed: () => setState(
+                        () => _selected = DateTime(start.year, start.month + 1),
+                      ),
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                  ],
+                ),
+                if (!current)
+                  TextButton(
+                    onPressed: () => setState(() => _selected = null),
+                    child: Text(s.currentMonth),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TeachingContent<(CalendarConfig, List<Lesson>)>(
+          model: widget.model,
+          query: dateKey(start),
+          load: () async => (
+            await widget.model.teaching.calendar(start),
+            await widget.model.teaching.lessons(range),
+          ),
+          builder: (context, result) {
+            final (calendar, lessons) = result;
+            final byDay = <DateTime, List<Lesson>>{};
+            for (final lesson in lessons) {
+              byDay.putIfAbsent(lesson.date, () => []).add(lesson);
+            }
+            final selectedLessons = byDay[day] ?? const [];
+            final holiday = calendar.exceptions
+                .where(
+                  (item) =>
+                      !day.isBefore(item.range.start) &&
+                      !day.isAfter(item.range.end),
+                )
+                .firstOrNull;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _MonthGrid(
+                  start: start,
+                  end: end,
+                  today: today,
+                  selected: day,
+                  lessons: byDay,
+                  choose: (date) => setState(() => _selected = date),
+                ),
+                const SizedBox(height: 18),
+                SectionTitle(
+                  '${dayNames(context)[day.weekday - 1]} · ${fullDate(day)}',
+                ),
+                if (holiday != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(holiday.title),
+                  ),
+                if (holiday == null && !calendar.days.contains(day.weekday))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(s.nonWorking),
+                  ),
+                if (selectedLessons.isEmpty)
+                  EmptyCard(
+                    icon: Icons.event_available_outlined,
+                    title: s.noLessonsForDate,
+                  ),
+                for (final lesson in selectedLessons)
+                  _LessonTile(lesson: lesson, model: widget.model),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _MonthGrid extends StatelessWidget {
+  const _MonthGrid({
+    required this.start,
+    required this.end,
+    required this.today,
+    required this.selected,
+    required this.lessons,
+    required this.choose,
+  });
+
+  final DateTime start;
+  final DateTime end;
+  final DateTime today;
+  final DateTime selected;
+  final Map<DateTime, List<Lesson>> lessons;
+  final ValueChanged<DateTime> choose;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final s = context.strings;
+    final colors = theme.colorScheme;
+    final blank = start.weekday - 1;
+    final rows = (blank + end.day + 6) ~/ 7;
+    final weekdays = [s.mon, s.tue, s.wed, s.thu, s.fri, s.sat, s.sun];
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        child: Table(
+          children: [
+            TableRow(
+              children: [
+                for (final name in weekdays)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      name,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelMedium,
+                    ),
+                  ),
+              ],
+            ),
+            for (var row = 0; row < rows; row++)
+              TableRow(
+                children: [
+                  for (var col = 0; col < 7; col++)
+                    if (row * 7 + col < blank ||
+                        row * 7 + col >= blank + end.day)
+                      const SizedBox(height: 48)
+                    else
+                      _day(
+                        context,
+                        shiftDay(start, row * 7 + col - blank),
+                        colors,
+                      ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _day(BuildContext context, DateTime date, ColorScheme colors) {
+    final count = lessons[date]?.length ?? 0;
+    final active = date == selected;
+    return Padding(
+      padding: const EdgeInsets.all(1),
+      child: Semantics(
+        label: '${fullDate(date)} · ${context.strings.lessonRecords}: $count',
+        selected: active,
+        child: Material(
+          color: active ? colors.primaryContainer : Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+            side: date == today
+                ? BorderSide(color: colors.primary)
+                : BorderSide.none,
+          ),
+          child: InkWell(
+            customBorder: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            onTap: () => choose(date),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ExcludeSemantics(
+                    child: Text(
+                      '${date.day}',
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: active
+                            ? colors.onPrimaryContainer
+                            : colors.onSurface,
+                      ),
+                    ),
+                  ),
+                  if (count > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(
+                        Icons.circle,
+                        size: 5,
+                        color: active
+                            ? colors.onPrimaryContainer
+                            : colors.primary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _LessonTile extends StatelessWidget {
   const _LessonTile({
     required this.lesson,
-    required this.onTap,
+    required this.model,
     this.showDate = false,
   });
   final Lesson lesson;
-  final VoidCallback onTap;
+  final JournalViewModel model;
   final bool showDate;
 
   @override
@@ -266,8 +586,13 @@ class _LessonTile extends StatelessWidget {
             statusLabel(context, lesson),
           ].join('\n'),
         ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
+        trailing: IconButton(
+          tooltip: context.strings.lessonActions,
+          onPressed: () => showLesson(context, model, lesson),
+          icon: const Icon(Icons.more_vert),
+        ),
+        onTap: () => openLessonJournal(context, model, lesson),
+        onLongPress: () => showLesson(context, model, lesson),
       ),
     ),
   );
@@ -326,6 +651,8 @@ class _WeekGrid extends StatelessWidget {
             final column = cell.column;
             final row = cell.row;
             Widget child;
+            VoidCallback? openJournal;
+            VoidCallback? openActions;
             if (row == 0 && column == 0) {
               child = Text(
                 context.strings.week,
@@ -358,58 +685,38 @@ class _WeekGrid extends StatelessWidget {
                         lesson.time.end == end,
                   )
                   .toList();
-              child = items.isEmpty
-                  ? const Text('—')
-                  : InkWell(
-                      onTap: () async {
-                        if (items.length == 1) {
-                          await showLesson(context, model, items.single);
-                          return;
-                        }
-                        final chosen = await showDialog<Lesson>(
-                          context: context,
-                          builder: (context) => SimpleDialog(
-                            title: Text(context.strings.schedule),
-                            children: [
-                              for (final lesson in items)
-                                SimpleDialogOption(
-                                  onPressed: () =>
-                                      Navigator.pop(context, lesson),
-                                  child: Text(
-                                    '${lesson.subjects} · ${lesson.groupNames}',
-                                  ),
-                                ),
-                            ],
-                          ),
-                        );
-                        if (chosen != null && context.mounted)
-                          await showLesson(context, model, chosen);
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Text(
-                          [
-                            items.first.subjects,
-                            items.first.groupNames,
-                            if (items.length > 1)
-                              '+${items.length - 1}'
-                            else
-                              statusLabel(context, items.first),
-                          ].join('\n'),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    );
+              if (items.isEmpty) {
+                child = const Text('—');
+              } else {
+                openJournal = () => _choose(context, items, false);
+                openActions = () => _choose(context, items, true);
+                child = Text(
+                  [
+                    items.first.subjects,
+                    items.first.groupNames,
+                    if (items.length > 1)
+                      '+${items.length - 1}'
+                    else
+                      statusLabel(context, items.first),
+                  ].join('\n'),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                );
+              }
             }
             return TableViewCell(
-              child: ColoredBox(
+              child: Material(
                 color: row == 0 || column == 0
                     ? colors.surfaceContainerHigh
                     : colors.surfaceContainerLowest,
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Center(child: child),
+                child: InkWell(
+                  onTap: openJournal,
+                  onLongPress: openActions,
+                  onSecondaryTap: openActions,
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Center(child: child),
+                  ),
                 ),
               ),
             );
@@ -418,6 +725,71 @@ class _WeekGrid extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _choose(
+    BuildContext context,
+    List<Lesson> items,
+    bool actions,
+  ) async {
+    final lesson = items.length == 1
+        ? items.single
+        : await showDialog<Lesson>(
+            context: context,
+            builder: (context) => SimpleDialog(
+              title: Text(context.strings.chooseLesson),
+              children: [
+                for (final lesson in items)
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.pop(context, lesson),
+                    child: Text('${lesson.subjects} · ${lesson.groupNames}'),
+                  ),
+              ],
+            ),
+          );
+    if (lesson == null || !context.mounted) return;
+    if (actions) {
+      await showLesson(context, model, lesson);
+    } else {
+      await openLessonJournal(context, model, lesson);
+    }
+  }
+}
+
+Future<void> openLessonJournal(
+  BuildContext context,
+  JournalViewModel model,
+  Lesson lesson, {
+  TeachingGroup? group,
+}) async {
+  group ??= lesson.groups.length == 1
+      ? lesson.groups.single
+      : await showDialog<TeachingGroup>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: Text(context.strings.chooseLessonGroup),
+            children: [
+              for (final choice in lesson.groups)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(context, choice),
+                  child: Text(choice.groupName),
+                ),
+            ],
+          ),
+        );
+  if (group == null || !context.mounted) return;
+  final selected = group;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => JournalPage(
+        model: model,
+        groupId: selected.groupId,
+        groupName: selected.groupName,
+        subject: selected.subjectId,
+        focusLessonId: lesson.id,
+        focusDate: lesson.date,
+      ),
+    ),
+  );
 }
 
 Future<void> showLesson(
@@ -500,19 +872,7 @@ Future<void> showLesson(
   if (action == null || !context.mounted) return;
   switch (action.$1) {
     case 'journal':
-      final group = action.$2!;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => JournalPage(
-            model: model,
-            groupId: group.groupId,
-            groupName: group.groupName,
-            subject: group.subjectId,
-            focusLessonId: lesson.id,
-            focusDate: lesson.date,
-          ),
-        ),
-      );
+      await openLessonJournal(context, model, lesson, group: action.$2);
     case 'edit':
       final groups = await model.teaching.availableGroups();
       if (!context.mounted) return;

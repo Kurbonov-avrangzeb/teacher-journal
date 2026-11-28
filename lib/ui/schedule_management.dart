@@ -33,7 +33,11 @@ Future<void> editSchedule(
     return;
   }
   final today = dayOnly(schoolNow());
-  var start = rule != null && anchor.isBefore(today) ? today : anchor;
+  var start = rule == null && recurring
+      ? config.year.start
+      : rule != null && anchor.isBefore(today)
+      ? today
+      : dayOnly(anchor);
   if (rule != null) {
     if (start.isBefore(rule.range.start)) start = rule.range.start;
     if (start.isAfter(rule.range.end)) return;
@@ -61,7 +65,9 @@ Future<void> editSchedule(
           rule?.time ??
           config.bells.firstOrNull ??
           const LessonTime(1, 480, 525),
-      weekday: rule?.weekday,
+      weekday:
+          rule?.weekday ??
+          (config.days.contains(anchor.weekday) ? anchor.weekday : null),
       room: rule?.room ?? '',
       groups: groups,
       initialGroups:

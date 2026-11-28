@@ -1526,6 +1526,84 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Напоминания учитывают отмены и переносы. Android может отложить доставку при энергосбережении.'**
   String get reminderIntro;
+
+  /// No description provided for @month.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get month;
+
+  /// No description provided for @prevMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий месяц'**
+  String get prevMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий месяц'**
+  String get nextMonth;
+
+  /// No description provided for @currentMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий месяц'**
+  String get currentMonth;
+
+  /// No description provided for @chooseScheduleDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти к дате'**
+  String get chooseScheduleDate;
+
+  /// No description provided for @chooseLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите занятие'**
+  String get chooseLesson;
+
+  /// No description provided for @chooseLessonGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите группу'**
+  String get chooseLessonGroup;
+
+  /// No description provided for @lessonActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с занятием'**
+  String get lessonActions;
+
+  /// No description provided for @noLessonsForDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'На эту дату занятий нет'**
+  String get noLessonsForDate;
+
+  /// No description provided for @startsOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата начала'**
+  String get startsOn;
+
+  /// No description provided for @endsOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата окончания'**
+  String get endsOn;
+
+  /// No description provided for @historicalRuleHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Если уроки начались раньше, выберите дату начала в прошлом. В календаре можно сменить год или ввести дату вручную.'**
+  String get historicalRuleHint;
+
+  /// No description provided for @monthNames.
+  ///
+  /// In ru, this message translates to:
+  /// **'январь;февраль;март;апрель;май;июнь;июль;август;сентябрь;октябрь;ноябрь;декабрь'**
+  String get monthNames;
 }
 
 class _AppLocalizationsDelegate

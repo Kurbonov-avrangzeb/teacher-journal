@@ -10,6 +10,7 @@ import 'package:teacher_journal/data/journal_repository.dart';
 import 'package:teacher_journal/data/teaching_models.dart';
 import 'package:teacher_journal/main.dart';
 import 'package:teacher_journal/ui/journal_view_model.dart';
+import 'package:teacher_journal/ui/teaching_content.dart';
 import 'dart:io';
 
 void main() {
@@ -53,15 +54,36 @@ void main() {
   }
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
+    if (finder.hitTestable().evaluate().isEmpty) {
+      await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+      await tester.pumpAndSettle();
+    }
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
 
   Future<void> back(WidgetTester tester) =>
       tap(tester, find.byType(BackButton));
-  Future<void> tab(WidgetTester tester, String name) =>
-      tap(tester, find.widgetWithText(NavigationDestination, name));
+  Future<void> tab(WidgetTester tester, String name) async {
+    if (name == 'Сегодня' || name == 'Неделя' || name == 'Месяц') {
+      await tap(
+        tester,
+        find.widgetWithText(NavigationDestination, 'Расписание'),
+      );
+      await tap(tester, find.widgetWithText(Tab, name));
+    } else {
+      await tap(tester, find.widgetWithText(NavigationDestination, name));
+    }
+  }
+
+  Future<void> hold(WidgetTester tester, Finder finder) async {
+    if (finder.hitTestable().evaluate().isEmpty) {
+      await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+      await tester.pumpAndSettle();
+    }
+    await tester.longPress(finder);
+    await tester.pumpAndSettle();
+  }
 
   Finder actionFor(String title) => find.descendant(
     of: find
@@ -120,16 +142,14 @@ void main() {
       final weekTile = find.text('Физика\nПроверка\nЗапланировано');
       expect(weekTile, findsNWidgets(2));
       await tap(tester, weekTile.last);
-      await tap(tester, find.text('Открыть журнал · Проверка'));
       expect(find.text('Холиқов Камол'), findsOneWidget);
       expect(find.textContaining('Физика\nЗапланировано'), findsOneWidget);
       await back(tester);
       await tap(tester, weekTile.first);
-      await tap(tester, find.text('Открыть журнал · Проверка'));
       expect(find.text('Холиқов Камол'), findsOneWidget);
       expect(find.textContaining('Физика\nЗапланировано'), findsOneWidget);
       await back(tester);
-      await tap(tester, weekTile.first);
+      await hold(tester, weekTile.first);
       await tap(tester, find.text('Отменить занятие'));
       await tap(tester, find.text('Подтвердить'));
       expect(find.text('Физика\nПроверка\nОтменено'), findsOneWidget);
@@ -145,9 +165,8 @@ void main() {
       await tester.pumpAndSettle();
       await tab(tester, 'Неделя');
       await tap(tester, find.byTooltip('Следующая неделя'));
-      await tap(tester, find.text('Физика\nПроверка\nОтменено'));
       expect(find.textContaining('09:00–09:45'), findsWidgets);
-      await tap(tester, find.text('Открыть журнал · Проверка'));
+      await tap(tester, find.text('Физика\nПроверка\nОтменено'));
       expect(find.text('Холиқов Камол'), findsOneWidget);
       expect(find.textContaining('Физика\nОтменено'), findsOneWidget);
       await back(tester);
@@ -166,10 +185,151 @@ void main() {
             .last,
       );
       await tap(tester, find.text('Подтвердить'));
-      expect(find.textContaining('Четверг · 08:00–08:45'), findsNothing);
+      final allRules = await repository.teaching.rules(
+        DateRange.academic(today),
+      );
+      expect(
+        allRules
+            .singleWhere((rule) => rule.weekday == DateTime.thursday)
+            .range
+            .end,
+        shiftDay(today, -1),
+      );
       expect(find.textContaining('Понедельник · 09:00–09:45'), findsOneWidget);
 
       expect(await database.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+    },
+  );
+
+  testWidgets('historical start, month navigation, and journal gestures', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final group = await repository.saveGroup(name: 'Сентябрь');
+      await repository.saveSubject(groupId: group, name: 'Алгебра');
+      await repository.saveStudent(
+        groupId: group,
+        lastName: 'Раҳимзода',
+        firstName: 'Меҳрона',
+        middleName: '',
+        note: '',
+      );
+      await model.load();
+    });
+    await launch(tester);
+    expect(find.byType(NavigationDestination), findsNWidgets(3));
+    expect(find.byType(Tab), findsNWidgets(3));
+    await tab(tester, 'Неделя');
+    await tap(tester, find.text('Добавить в расписание'));
+
+    final year = DateRange.academic(today).start.year - 1;
+    final september = DateTime(year, 9, 1);
+    final historic = shiftDay(
+      september,
+      (DateTime.monday - september.weekday + 7) % 7,
+    );
+    Future<void> enterDate(DateTime value) async {
+      final dialog = find.byType(DatePickerDialog);
+      final toggle = find.descendant(
+        of: dialog,
+        matching: find.byIcon(Icons.edit_outlined),
+      );
+      await tap(tester, toggle);
+      final field = find.descendant(
+        of: dialog,
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field, fullDate(value));
+      await tap(
+        tester,
+        find.descendant(of: dialog, matching: find.byType(TextButton)).last,
+      );
+    }
+
+    await tap(tester, find.textContaining('Дата начала'));
+    await enterDate(historic);
+    expect(find.text('Дата начала ${fullDate(historic)}'), findsOneWidget);
+    final chips = tester
+        .widgetList<FilterChip>(find.byType(FilterChip))
+        .toList();
+    for (final chip in chips) {
+      final label = (chip.label as Text).data!;
+      if (chip.selected != (label == 'Понедельник')) {
+        await tap(tester, find.widgetWithText(FilterChip, label));
+      }
+    }
+    await tap(tester, find.text('Сохранить'));
+    expect(
+      (await database.query('schedule_rules')).single['starts_on'],
+      dateKey(historic),
+    );
+
+    await tab(tester, 'Месяц');
+    await tap(tester, find.byTooltip('Перейти к дате'));
+    await enterDate(historic);
+    expect(find.text('сентябрь $year'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('${fullDate(historic)} · Занятия: 1'),
+      findsOneWidget,
+    );
+    final nextDay = shiftDay(historic, 1);
+    await tap(
+      tester,
+      find.bySemanticsLabel('${fullDate(nextDay)} · Занятия: 0'),
+    );
+    expect(find.text('На эту дату занятий нет'), findsOneWidget);
+    await tap(
+      tester,
+      find.bySemanticsLabel('${fullDate(historic)} · Занятия: 1'),
+    );
+    await tap(tester, find.text('Алгебра'));
+    expect(find.text('Раҳимзода Меҳрона'), findsOneWidget);
+    expect(find.byType(SimpleDialog), findsNothing);
+    await back(tester);
+    await hold(tester, find.text('Алгебра'));
+    expect(find.text('Перенести занятие'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Следующий месяц'));
+    expect(find.text('октябрь $year'), findsOneWidget);
+  });
+
+  testWidgets(
+    'tap on a shared lesson selects a group before opening its journal',
+    (tester) async {
+      await tester.runAsync(() async {
+        final first = await repository.saveGroup(name: 'Первая группа');
+        final second = await repository.saveGroup(name: 'Вторая группа');
+        final subject = await repository.saveSubject(
+          groupId: first,
+          name: 'Сольфеджио',
+        );
+        await repository.setSubjects(second, {subject});
+        await repository.saveStudent(
+          groupId: second,
+          lastName: 'Каримова',
+          firstName: 'Сафия',
+          middleName: '',
+          note: '',
+        );
+        final groups = (await repository.teaching.availableGroups())
+            .map((group) => group.id)
+            .toSet();
+        await repository.teaching.addLesson(
+          today,
+          const LessonTime(1, 480, 525),
+          '',
+          groups,
+        );
+        await model.load();
+      });
+      await launch(tester);
+      await tap(tester, find.text('Сольфеджио').last);
+      expect(find.text('Выберите группу'), findsOneWidget);
+      expect(find.text('Перенести занятие'), findsNothing);
+      await tap(tester, find.text('Вторая группа'));
+      expect(find.text('Каримова Сафия'), findsOneWidget);
+      expect(find.byType(SimpleDialog), findsNothing);
     },
   );
 
@@ -306,13 +466,13 @@ void main() {
       await tap(tester, find.text('Сохранить'));
       await tab(tester, 'Сегодня');
 
-      await tap(tester, find.text('Физика').last);
+      await hold(tester, find.text('Физика').last);
       await tap(tester, find.text('Редактировать разовый урок'));
       await tap(tester, find.widgetWithText(CheckboxListTile, 'Физика'));
       await tap(tester, find.widgetWithText(CheckboxListTile, 'История'));
       await tap(tester, find.text('Сохранить'));
       expect(find.text('Физика'), findsNothing);
-      await tap(tester, find.text('История').last);
+      await hold(tester, find.text('История').last);
       await tap(tester, find.text('Перенести занятие'));
       await tap(tester, find.textContaining('Дата '));
       final tomorrow = shiftDay(today, 1);
@@ -343,7 +503,7 @@ void main() {
         (await database.query('lessons')).single['lesson_date'],
         dateKey(tomorrow),
       );
-      await tap(tester, find.text('История').last);
+      await hold(tester, find.text('История').last);
       await tap(tester, find.text('Удалить навсегда'));
       await tap(tester, find.text('Подтвердить'));
       expect(await database.query('lessons'), isEmpty);

@@ -176,8 +176,8 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (widget.editingRule) ...[
-                Text(s.ruleHistory),
+              if (_recurring) ...[
+                Text(widget.editingRule ? s.ruleHistory : s.historicalRuleHint),
                 const SizedBox(height: 12),
               ],
               if (!_bell) ...[
@@ -187,13 +187,13 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                     OutlinedButton(
                       onPressed: () => _setDate(true),
                       child: Text(
-                        '${_recurring ? s.dateFrom : s.dayDate} ${fullDate(_date)}',
+                        '${_recurring ? s.startsOn : s.dayDate} ${fullDate(_date)}',
                       ),
                     ),
                     if (_recurring)
                       OutlinedButton(
                         onPressed: () => _setDate(false),
-                        child: Text('${s.dateTo} ${fullDate(_end)}'),
+                        child: Text('${s.endsOn} ${fullDate(_end)}'),
                       ),
                   ],
                 ),

@@ -48,7 +48,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Занятий на сегодня нет'), findsOneWidget);
 
-    await tap(tester, find.widgetWithText(NavigationDestination, 'Неделя'));
+    await tap(tester, find.widgetWithText(Tab, 'Неделя'));
     await tap(tester, find.byTooltip('Следующая неделя'));
     expect(find.text('Текущая неделя'), findsOneWidget);
     await tap(tester, find.widgetWithText(NavigationDestination, 'Группы'));
