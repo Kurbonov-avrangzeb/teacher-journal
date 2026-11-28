@@ -3,14 +3,20 @@ import 'package:flutter/foundation.dart';
 import '../data/database.dart';
 import '../data/journal_repository.dart';
 import '../data/models.dart';
+import '../data/lesson_reminders.dart';
+import '../data/journal_backup.dart';
 import '../data/record_management.dart';
+import '../data/roster_import.dart';
 import '../data/teaching_repository.dart';
 
 class JournalViewModel extends ChangeNotifier {
-  JournalViewModel({Future<JournalRepository> Function()? openRepository})
-    : _openRepository = openRepository ?? _openLocalRepository;
+  JournalViewModel({
+    Future<JournalRepository> Function()? openRepository,
+    this.reminders,
+  }) : _openRepository = openRepository ?? _openLocalRepository;
 
   final Future<JournalRepository> Function() _openRepository;
+  final LessonReminders? reminders;
   JournalRepository? _repository;
   JournalData? _data;
   bool _loadFailed = false;
@@ -18,6 +24,10 @@ class JournalViewModel extends ChangeNotifier {
   int _teachingRevision = 0;
 
   JournalData? get data => _data;
+  JournalBackup get backup => _repository!.backup;
+  Future<bool> restoreBackup(BackupContents contents) =>
+      _change((repository) => repository.backup.restore(contents));
+
   RecordManagement get management => _repository!.management;
   Future<bool> updateRecords(Future<void> Function(RecordManagement) action) =>
       _change((repository) => action(repository.management));
@@ -58,6 +68,7 @@ class JournalViewModel extends ChangeNotifier {
       await operation(repository);
       _data = await repository.read();
       _teachingRevision++;
+      refreshReminders();
       return true;
     } catch (error, stack) {
       debugPrint('Could not update journal: $error\n$stack');
@@ -86,11 +97,42 @@ class JournalViewModel extends ChangeNotifier {
         ),
       );
 
+  Future<bool> importStudents(int group, List<ImportedStudent> students) =>
+      _change((repository) => repository.importStudents(group, students));
+
   Future<bool> setSubjects(int groupId, Set<int> subjectIds) =>
       _change((db) => db.setSubjects(groupId, subjectIds));
 
   Future<bool> setLanguage(String language) =>
       _change((db) => db.setSetting('language', language));
+
+  Future<void> refreshReminders() async {
+    final service = reminders;
+    final settings = _data?.settings;
+    if (service == null || settings == null) return;
+    try {
+      await service.refresh(
+        teaching,
+        settings.reminderMinutes,
+        settings.language,
+      );
+    } catch (error) {
+      debugPrint('Could not update reminders: $error');
+    }
+  }
+
+  Future<bool> setReminder(int? minutes) async {
+    if (minutes != null) {
+      try {
+        await reminders?.requestPermission();
+      } catch (error) {
+        debugPrint('Could not request notifications: $error');
+      }
+    }
+    return _change(
+      (db) => db.setSetting('reminder_minutes', minutes?.toString() ?? ''),
+    );
+  }
 
   Future<bool> setTheme(JournalTheme theme) =>
       _change((db) => db.setSetting('theme', theme.name));

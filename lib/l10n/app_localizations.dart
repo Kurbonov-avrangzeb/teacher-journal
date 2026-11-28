@@ -1328,6 +1328,204 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Редактировать разовый урок'**
   String get editOneOff;
+
+  /// No description provided for @backup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резервные копии'**
+  String get backup;
+
+  /// No description provided for @makeBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать копию'**
+  String get makeBackup;
+
+  /// No description provided for @restoreBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить из файла'**
+  String get restoreBackup;
+
+  /// No description provided for @saveRecovery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить страховочную копию'**
+  String get saveRecovery;
+
+  /// No description provided for @backupInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'В копию входят группы, ученики с фотографиями, расписание, оценки, заметки и настройки.'**
+  String get backupInfo;
+
+  /// No description provided for @lastBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя сохранённая копия'**
+  String get lastBackup;
+
+  /// No description provided for @noBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копия пока не сохранена'**
+  String get noBackup;
+
+  /// No description provided for @fileSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл сохранён'**
+  String get fileSaved;
+
+  /// No description provided for @fileError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть или сохранить файл.'**
+  String get fileError;
+
+  /// No description provided for @invalidBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл повреждён или версия копии не поддерживается.'**
+  String get invalidBackup;
+
+  /// No description provided for @restoreWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущие данные будут заменены содержимым копии. Перед заменой будет сохранена страховочная копия.'**
+  String get restoreWarning;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные восстановлены'**
+  String get restoreDone;
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановление не удалось. Текущие данные сохранены.'**
+  String get restoreFailed;
+
+  /// No description provided for @lessonRecords.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятия'**
+  String get lessonRecords;
+
+  /// No description provided for @gradeRecords.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценки'**
+  String get gradeRecords;
+
+  /// No description provided for @importStudents.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт учеников'**
+  String get importStudents;
+
+  /// No description provided for @importInput.
+  ///
+  /// In ru, this message translates to:
+  /// **'По одному ученику на строку. Сначала фамилия, затем имя и при наличии отчество.'**
+  String get importInput;
+
+  /// No description provided for @openExcel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть Excel'**
+  String get openExcel;
+
+  /// No description provided for @previewImport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить список'**
+  String get previewImport;
+
+  /// No description provided for @duplicateStudent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возможный дубль'**
+  String get duplicateStudent;
+
+  /// No description provided for @invalidStudent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте фамилию и имя'**
+  String get invalidStudent;
+
+  /// No description provided for @importReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готовы к добавлению'**
+  String get importReady;
+
+  /// No description provided for @importVerifyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дубли и неполные строки пропускаются. Исправьте список или добавьте готовые строки.'**
+  String get importVerifyHint;
+
+  /// No description provided for @importTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список должен содержать не более 1000 строк.'**
+  String get importTooLarge;
+
+  /// No description provided for @exportJournal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт журнала'**
+  String get exportJournal;
+
+  /// No description provided for @exportExcel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить Excel'**
+  String get exportExcel;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить PDF'**
+  String get exportPdf;
+
+  /// No description provided for @exportFormat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Формат файла'**
+  String get exportFormat;
+
+  /// No description provided for @reminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания об уроках'**
+  String get reminders;
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключены'**
+  String get reminderOff;
+
+  /// No description provided for @reminderMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'За сколько минут напоминать'**
+  String get reminderMinutes;
+
+  /// No description provided for @reminderPermission.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешите уведомления в настройках Android.'**
+  String get reminderPermission;
+
+  /// No description provided for @reminderIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания учитывают отмены и переносы. Android может отложить доставку при энергосбережении.'**
+  String get reminderIntro;
 }
 
 class _AppLocalizationsDelegate

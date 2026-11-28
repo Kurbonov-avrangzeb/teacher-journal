@@ -8,6 +8,7 @@ import '../data/teaching_models.dart';
 import 'components.dart';
 import 'editors.dart';
 import 'journal_page.dart';
+import 'import_students_page.dart';
 import 'journal_view_model.dart';
 import 'record_actions.dart';
 import 'schedule_management.dart';
@@ -313,6 +314,19 @@ class GroupPage extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               SectionTitle(s.students),
+              if (!group.archived)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ImportStudentsPage(model, groupId),
+                      ),
+                    ),
+                    icon: const Icon(Icons.playlist_add),
+                    label: Text(s.importStudents),
+                  ),
+                ),
               if (roster.students.isEmpty)
                 EmptyCard(icon: Icons.person_outline, title: s.noStudents),
               for (final student in roster.students)

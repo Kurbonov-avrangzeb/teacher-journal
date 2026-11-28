@@ -1,13 +1,16 @@
 import 'package:sqflite/sqflite.dart';
 
 import 'models.dart';
+import 'journal_backup.dart';
 import 'record_management.dart';
+import 'roster_import.dart';
 import 'teaching_repository.dart';
 
 class JournalRepository {
   JournalRepository(this._database);
 
   final Database _database;
+  late final backup = JournalBackup(_database);
   late final management = RecordManagement(_database);
   late final teaching = TeachingRepository(_database);
 
@@ -75,6 +78,7 @@ class JournalRepository {
       for (final row in await db.query('settings'))
         row['key'] as String: row['value'] as String,
     };
+    final reminder = int.tryParse(values['reminder_minutes'] ?? '');
     return JournalData(
       groups: groups,
       subjects: subjects,
@@ -88,6 +92,9 @@ class JournalRepository {
           ),
       },
       settings: JournalSettings(
+        reminderMinutes: reminder != null && reminder > 0 && reminder <= 60
+            ? reminder
+            : null,
         language: values['language'] == 'tg' ? 'tg' : 'ru',
         theme: JournalTheme.values.firstWhere(
           (item) => item.name == values['theme'],
@@ -159,6 +166,39 @@ class JournalRepository {
     }
     return studentId;
   });
+
+  Future<void> importStudents(int group, List<ImportedStudent> students) =>
+      _database.transaction((db) async {
+        final existing = await db.rawQuery(
+          '''
+          SELECT s.last_name, s.first_name, s.middle_name FROM students s
+          JOIN memberships m ON m.student_id = s.id
+          WHERE m.group_id = ? AND m.left_on IS NULL AND s.archived_on IS NULL
+        ''',
+          [group],
+        );
+        final names = {
+          for (final row in existing)
+            ImportedStudent.identity(
+              row['last_name'] as String,
+              row['first_name'] as String,
+              row['middle_name'] as String,
+            ),
+        };
+        for (final student in students) {
+          if (student.last.trim().isEmpty ||
+              student.first.trim().isEmpty ||
+              !names.add(student.key)) {
+            throw const FormatException('Invalid or duplicate names');
+          }
+          final id = await db.insert('students', {
+            'last_name': student.last.trim(),
+            'first_name': student.first.trim(),
+            'middle_name': student.middle.trim(),
+          });
+          await db.insert('memberships', {'group_id': group, 'student_id': id});
+        }
+      });
 
   Future<void> setSubjects(int groupId, Set<int> subjectIds) =>
       _database.transaction((db) async {

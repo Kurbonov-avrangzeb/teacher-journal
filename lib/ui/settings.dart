@@ -3,9 +3,11 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import 'backup_page.dart';
 import 'calendar_page.dart';
 import 'components.dart';
 import 'journal_view_model.dart';
+import 'reminder_settings.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage(this.model, {super.key});
@@ -96,7 +98,20 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
+        ReminderSettings(model),
+        const SizedBox(height: 24),
         SectionTitle(s.dataSection),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.backup_outlined),
+            title: Text(s.backup),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => BackupPage(model))),
+          ),
+        ),
+        const SizedBox(height: 12),
         EmptyCard(
           icon: data.hasDemo
               ? Icons.check_circle_outline

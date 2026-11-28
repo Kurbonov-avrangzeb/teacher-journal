@@ -646,4 +646,111 @@ class AppLocalizationsTg extends AppLocalizations {
 
   @override
   String get editOneOff => 'Таҳрири дарси якдафъаина';
+
+  @override
+  String get backup => 'Нусхаҳои эҳтиётӣ';
+
+  @override
+  String get makeBackup => 'Сохтани нусха';
+
+  @override
+  String get restoreBackup => 'Барқарор кардан аз файл';
+
+  @override
+  String get saveRecovery => 'Сабти нусхаи муҳофизатӣ';
+
+  @override
+  String get backupInfo =>
+      'Нусха гурӯҳҳо, хонандагон бо аксҳо, ҷадвал, баҳоҳо, ёддоштҳо ва танзимотро дар бар мегирад.';
+
+  @override
+  String get lastBackup => 'Нусхаи охирини захирашуда';
+
+  @override
+  String get noBackup => 'Нусха ҳоло сабт нашудааст';
+
+  @override
+  String get fileSaved => 'Файл сабт шуд';
+
+  @override
+  String get fileError => 'Файл кушода ё сабт нашуд.';
+
+  @override
+  String get invalidBackup =>
+      'Файл осеб дидааст ё ин версия дастгирӣ намешавад.';
+
+  @override
+  String get restoreWarning =>
+      'Маълумоти ҷорӣ бо нусха иваз мешавад. Пеш аз иваз нусхаи муҳофизатӣ сабт мешавад.';
+
+  @override
+  String get restoreDone => 'Маълумот барқарор шуд';
+
+  @override
+  String get restoreFailed =>
+      'Барқароркунӣ ноком шуд. Маълумоти ҷорӣ нигоҳ дошта шуд.';
+
+  @override
+  String get lessonRecords => 'Дарсҳо';
+
+  @override
+  String get gradeRecords => 'Баҳоҳо';
+
+  @override
+  String get importStudents => 'Воридоти хонандагон';
+
+  @override
+  String get importInput =>
+      'Дар ҳар сатр як хонанда. Аввал насаб, баъд ном ва номи падар (агар бошад).';
+
+  @override
+  String get openExcel => 'Кушодани Excel';
+
+  @override
+  String get previewImport => 'Санҷиши рӯйхат';
+
+  @override
+  String get duplicateStudent => 'Такрори эҳтимолӣ';
+
+  @override
+  String get invalidStudent => 'Насаб ва номро санҷед';
+
+  @override
+  String get importReady => 'Барои илова омодаанд';
+
+  @override
+  String get importVerifyHint =>
+      'Такрорҳо ва сатрҳои нопурра гузаронда мешаванд. Рӯйхатро ислоҳ кунед ё сатрҳои омодаро илова кунед.';
+
+  @override
+  String get importTooLarge => 'Рӯйхат набояд аз 1000 сатр зиёд бошад.';
+
+  @override
+  String get exportJournal => 'Содироти дафтар';
+
+  @override
+  String get exportExcel => 'Сабти Excel';
+
+  @override
+  String get exportPdf => 'Сабти PDF';
+
+  @override
+  String get exportFormat => 'Формати файл';
+
+  @override
+  String get reminders => 'Ёдраскунии дарсҳо';
+
+  @override
+  String get reminderOff => 'Хомӯшанд';
+
+  @override
+  String get reminderMinutes => 'Чанд дақиқа пеш ёдрас шавад';
+
+  @override
+  String get reminderPermission =>
+      'Огоҳиномаҳоро дар танзимоти Android иҷозат диҳед.';
+
+  @override
+  String get reminderIntro =>
+      'Ёдраскуниҳо бекоркунӣ ва кӯчониданро ба назар мегиранд. Android метавонад расониданро ҳангоми сарфаи барқ ба таъхир гузорад.';
 }

@@ -4,10 +4,12 @@ class JournalSettings {
   const JournalSettings({
     this.language = 'ru',
     this.theme = JournalTheme.system,
+    this.reminderMinutes,
   });
 
   final String language;
   final JournalTheme theme;
+  final int? reminderMinutes;
 }
 
 class JournalGroup {

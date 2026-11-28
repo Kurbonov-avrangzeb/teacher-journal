@@ -661,4 +661,111 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get editOneOff => 'Редактировать разовый урок';
+
+  @override
+  String get backup => 'Резервные копии';
+
+  @override
+  String get makeBackup => 'Создать копию';
+
+  @override
+  String get restoreBackup => 'Восстановить из файла';
+
+  @override
+  String get saveRecovery => 'Сохранить страховочную копию';
+
+  @override
+  String get backupInfo =>
+      'В копию входят группы, ученики с фотографиями, расписание, оценки, заметки и настройки.';
+
+  @override
+  String get lastBackup => 'Последняя сохранённая копия';
+
+  @override
+  String get noBackup => 'Копия пока не сохранена';
+
+  @override
+  String get fileSaved => 'Файл сохранён';
+
+  @override
+  String get fileError => 'Не удалось открыть или сохранить файл.';
+
+  @override
+  String get invalidBackup =>
+      'Файл повреждён или версия копии не поддерживается.';
+
+  @override
+  String get restoreWarning =>
+      'Текущие данные будут заменены содержимым копии. Перед заменой будет сохранена страховочная копия.';
+
+  @override
+  String get restoreDone => 'Данные восстановлены';
+
+  @override
+  String get restoreFailed =>
+      'Восстановление не удалось. Текущие данные сохранены.';
+
+  @override
+  String get lessonRecords => 'Занятия';
+
+  @override
+  String get gradeRecords => 'Оценки';
+
+  @override
+  String get importStudents => 'Импорт учеников';
+
+  @override
+  String get importInput =>
+      'По одному ученику на строку. Сначала фамилия, затем имя и при наличии отчество.';
+
+  @override
+  String get openExcel => 'Открыть Excel';
+
+  @override
+  String get previewImport => 'Проверить список';
+
+  @override
+  String get duplicateStudent => 'Возможный дубль';
+
+  @override
+  String get invalidStudent => 'Проверьте фамилию и имя';
+
+  @override
+  String get importReady => 'Готовы к добавлению';
+
+  @override
+  String get importVerifyHint =>
+      'Дубли и неполные строки пропускаются. Исправьте список или добавьте готовые строки.';
+
+  @override
+  String get importTooLarge => 'Список должен содержать не более 1000 строк.';
+
+  @override
+  String get exportJournal => 'Экспорт журнала';
+
+  @override
+  String get exportExcel => 'Сохранить Excel';
+
+  @override
+  String get exportPdf => 'Сохранить PDF';
+
+  @override
+  String get exportFormat => 'Формат файла';
+
+  @override
+  String get reminders => 'Напоминания об уроках';
+
+  @override
+  String get reminderOff => 'Отключены';
+
+  @override
+  String get reminderMinutes => 'За сколько минут напоминать';
+
+  @override
+  String get reminderPermission =>
+      'Разрешите уведомления в настройках Android.';
+
+  @override
+  String get reminderIntro =>
+      'Напоминания учитывают отмены и переносы. Android может отложить доставку при энергосбережении.';
 }

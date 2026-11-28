@@ -7,6 +7,7 @@ import '../data/student_summary.dart';
 import '../data/teaching_models.dart';
 import 'components.dart';
 import 'entry_editor.dart';
+import 'export_journal.dart';
 import 'journal_view_model.dart';
 import 'overview.dart';
 import 'student_photo_card.dart';
@@ -77,6 +78,20 @@ class _JournalPageState extends State<JournalPage> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          IconButton(
+            tooltip: s.exportJournal,
+            icon: const Icon(Icons.download_outlined),
+            onPressed: () => exportJournal(
+              context,
+              widget.model,
+              group: widget.groupId,
+              groupName: widget.groupName,
+              subject: _subject,
+              anchor: _anchor,
+              currentRange: _dates,
+            ),
+          ),
+
           IconButton(
             tooltip: s.todayAction,
             onPressed: () => setState(() {

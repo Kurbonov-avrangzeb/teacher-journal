@@ -1,0 +1,162 @@
+import 'dart:convert';
+
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as zones;
+import 'package:timezone/timezone.dart' as tz;
+
+import 'teaching_models.dart';
+import 'teaching_repository.dart';
+
+class ReminderPlan {
+  const ReminderPlan(this.lesson, this.alertAt);
+
+  final Lesson lesson;
+  final DateTime alertAt;
+
+  static List<ReminderPlan> fromLessons(
+    List<Lesson> lessons,
+    DateTime now,
+    int lead,
+  ) {
+    final calendarNow = DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+      now.hour,
+      now.minute,
+      now.second,
+    );
+    final result = <ReminderPlan>[];
+    for (final lesson in lessons) {
+      if (lesson.status != LessonStatus.planned ||
+          lesson.canceled ||
+          lesson.archived ||
+          lesson.groups.every((group) => group.isDemo))
+        continue;
+      final time = DateTime.utc(
+        lesson.date.year,
+        lesson.date.month,
+        lesson.date.day,
+      ).add(Duration(minutes: lesson.time.start - lead));
+      if (time.isAfter(calendarNow)) result.add(ReminderPlan(lesson, time));
+    }
+    result.sort((a, b) => a.alertAt.compareTo(b.alertAt));
+    return result.take(64).toList();
+  }
+}
+
+class LessonReminders {
+  final _plugin = FlutterLocalNotificationsPlugin();
+  late final tz.Location _schoolZone;
+  bool _ready = false;
+  Future<void> _pending = Future.value();
+  int _revision = 0;
+
+  Future<String?> initialize(void Function(String payload) open) async {
+    zones.initializeTimeZones();
+    _schoolZone = tz.getLocation('Asia/Dushanbe');
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('journal_notification'),
+      ),
+      onDidReceiveNotificationResponse: (result) {
+        if (result.payload case final String payload) open(payload);
+      },
+    );
+    _ready = true;
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    return launch?.didNotificationLaunchApp == true
+        ? launch?.notificationResponse?.payload
+        : null;
+  }
+
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+
+  Future<bool> allowed() async =>
+      await _android?.areNotificationsEnabled() ?? false;
+
+  Future<void> requestPermission() async {
+    await _android?.requestNotificationsPermission();
+  }
+
+  Future<void> refresh(
+    TeachingRepository repository,
+    int? lead,
+    String language,
+  ) {
+    final revision = ++_revision;
+    _pending = _pending.then(
+      (_) => _refresh(repository, lead, language, revision),
+      onError: (Object _, StackTrace __) =>
+          _refresh(repository, lead, language, revision),
+    );
+    return _pending;
+  }
+
+  Future<void> _refresh(
+    TeachingRepository repository,
+    int? lead,
+    String language,
+    int revision,
+  ) async {
+    if (!_ready || revision != _revision) return;
+    if (lead == null || !await allowed()) {
+      await _plugin.cancelAllPendingNotifications();
+      return;
+    }
+    final now = schoolNow();
+    final lessons = await repository.lessons(
+      DateRange(dayOnly(now), shiftDay(now, 180)),
+    );
+    final plan = ReminderPlan.fromLessons(lessons, now, lead);
+    if (revision != _revision) return;
+    final previous = await _plugin.pendingNotificationRequests();
+    for (final (index, reminder) in plan.indexed) {
+      if (revision != _revision) return;
+      final lesson = reminder.lesson;
+      final date = reminder.alertAt;
+      final timestamp = tz.TZDateTime(
+        _schoolZone,
+        date.year,
+        date.month,
+        date.day,
+        date.hour,
+        date.minute,
+      );
+      if (!timestamp.isAfter(tz.TZDateTime.now(_schoolZone))) continue;
+      final room = language == 'tg' ? 'Синфхона' : 'Кабинет';
+      await _plugin.zonedSchedule(
+        id: index + 1,
+        title: lesson.subjects,
+        body: [
+          '${minuteLabel(lesson.time.start)} · ${lesson.groupNames}',
+          if (lesson.room.isNotEmpty) '$room: ${lesson.room}',
+        ].join(' · '),
+        scheduledDate: timestamp,
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'lesson_reminders',
+            'Teacher Journal',
+            icon: 'journal_notification',
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: jsonEncode({
+          'lesson': lesson.id,
+          'date': dateKey(lesson.date),
+          'groups': [
+            for (final group in lesson.groups)
+              {'group': group.groupId, 'subject': group.subjectId},
+          ],
+        }),
+      );
+    }
+    if (revision != _revision) return;
+    for (final old in previous) {
+      if (old.id > plan.length) await _plugin.cancel(id: old.id);
+    }
+  }
+}

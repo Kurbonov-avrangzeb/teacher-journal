@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 // Android builds use the Material widgets bundled with the Flutter SDK.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -6,24 +9,101 @@ import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'data/models.dart';
+import 'data/lesson_reminders.dart';
 import 'data/teaching_models.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/components.dart';
 import 'ui/groups.dart';
 import 'ui/journal_view_model.dart';
+import 'ui/journal_page.dart';
 import 'ui/overview.dart';
 import 'ui/settings.dart';
 import 'ui/theme.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(TeacherJournalApp(model: JournalViewModel()..load()));
+  final reminders = LessonReminders();
+  final model = JournalViewModel(reminders: reminders);
+  final navigator = GlobalKey<NavigatorState>();
+  runApp(TeacherJournalApp(model: model, navigatorKey: navigator));
+  await model.load();
+  try {
+    final pending = await reminders.initialize(
+      (payload) => _openReminder(navigator, model, payload),
+    );
+    if (pending != null) unawaited(_openReminder(navigator, model, pending));
+    AppLifecycleListener(onResume: model.refreshReminders);
+    await model.refreshReminders();
+  } catch (error) {
+    debugPrint('Could not initialize reminders: $error');
+  }
+}
+
+Future<void> _openReminder(
+  GlobalKey<NavigatorState> navigator,
+  JournalViewModel model,
+  String payload,
+) async {
+  try {
+    final data = model.data;
+    if (navigator.currentState == null)
+      await WidgetsBinding.instance.endOfFrame;
+    final state = navigator.currentState;
+    if (data == null || state == null) return;
+    final message = jsonDecode(payload) as Map<String, Object?>;
+    final candidates = <(JournalGroup, int)>[];
+    for (final row
+        in (message['groups'] as List).cast<Map<String, Object?>>()) {
+      final group = data.groups
+          .where((group) => group.id == row['group'])
+          .firstOrNull;
+      final subject = row['subject'] as int;
+      if (group != null &&
+          !group.archived &&
+          data.rosters[group.id]!.subjectIds.contains(subject)) {
+        candidates.add((group, subject));
+      }
+    }
+    if (candidates.isEmpty) return;
+    final context = state.overlay!.context;
+    final choice = candidates.length == 1
+        ? candidates.single
+        : await showDialog<(JournalGroup, int)>(
+            context: context,
+            builder: (context) => SimpleDialog(
+              title: Text(context.strings.openJournal),
+              children: [
+                for (final item in candidates)
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.pop(context, item),
+                    child: Text(item.$1.name),
+                  ),
+              ],
+            ),
+          );
+    if (choice == null || !state.mounted) return;
+    await state.push(
+      MaterialPageRoute<void>(
+        builder: (_) => JournalPage(
+          model: model,
+          groupId: choice.$1.id,
+          groupName: choice.$1.name,
+          subject: choice.$2,
+          focusLessonId: message['lesson'] as int,
+          focusDate: DateTime.parse(message['date'] as String),
+        ),
+      ),
+    );
+  } catch (error) {
+    debugPrint('Could not open reminder: $error');
+  }
 }
 
 class TeacherJournalApp extends StatelessWidget {
-  const TeacherJournalApp({super.key, required this.model});
+  const TeacherJournalApp({super.key, required this.model, this.navigatorKey});
 
   final JournalViewModel model;
+  final GlobalKey<NavigatorState>? navigatorKey;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -31,6 +111,7 @@ class TeacherJournalApp extends StatelessWidget {
     builder: (context, _) {
       final settings = model.data?.settings ?? const JournalSettings();
       return MaterialApp(
+        navigatorKey: navigatorKey,
         onGenerateTitle: (context) => context.strings.appTitle,
         debugShowCheckedModeBanner: false,
         locale: Locale(settings.language),
