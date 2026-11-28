@@ -79,8 +79,20 @@ class _BackupPageState extends State<BackupPage> {
       '${s.lessonRecords}: ${info.lessons} · ${s.gradeRecords}: ${info.grades}',
     ].join('\n\n');
     if (!await confirmAction(context, details) || !mounted) return;
+    final previousIcon = widget.model.data!.settings.personalization.icon;
     final ok = await widget.model.restoreBackup(info);
-    if (mounted) _message(ok ? s.restoreDone : s.restoreFailed);
+    if (!mounted) return;
+    final model = widget.model;
+    final message = [
+      ok ? s.restoreDone : s.restoreFailed,
+      if (ok && model.launcherIconError)
+        s.launcherFailure
+      else if (ok &&
+          previousIcon != model.data!.settings.personalization.icon &&
+          Theme.of(context).platform == TargetPlatform.android)
+        s.launcherDelay,
+    ].join(' ');
+    _message(message);
   });
 
   @override

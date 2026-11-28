@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import 'components.dart';
+import 'journal_sample.dart';
 import 'journal_view_model.dart';
 
 class JournalAppearancePage extends StatefulWidget {
   const JournalAppearancePage(this.model, {super.key});
-
   final JournalViewModel model;
 
   @override
@@ -18,14 +18,8 @@ class _JournalAppearancePageState extends State<JournalAppearancePage> {
   late JournalAppearance _draft = widget.model.data!.settings.journal;
   bool _saving = false;
 
-  void _set({int? width, int? height, int? size, bool? serif}) => setState(() {
-    _draft = JournalAppearance(
-      cellWidth: width ?? _draft.cellWidth,
-      rowHeight: height ?? _draft.rowHeight,
-      gradeSize: size ?? _draft.gradeSize,
-      serif: serif ?? _draft.serif,
-    );
-  });
+  void _set(JournalAppearance appearance) =>
+      setState(() => _draft = appearance);
 
   Future<void> _save() async {
     setState(() => _saving = true);
@@ -42,84 +36,45 @@ class _JournalAppearancePageState extends State<JournalAppearancePage> {
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(s.journalAppearance)),
+      appBar: AppBar(title: Text(s.journalLayout)),
       body: SafeArea(
         child: PageList(
           children: [
             SectionTitle(s.previewAppearance),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final width = _draft.cellWidth.toDouble().clamp(
-                      0.0,
-                      constraints.maxWidth * .64,
-                    );
-                    return Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            s.studentName,
-                            style: TextStyle(fontFamily: _draft.fontFamily),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          width: width,
-                          constraints: BoxConstraints(
-                            minHeight: _draft.rowHeight.toDouble(),
-                          ),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: colors.primaryContainer,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            '4 / 5',
-                            style: TextStyle(
-                              fontFamily: _draft.fontFamily,
-                              color: colors.onPrimaryContainer,
-                              fontSize: _draft.gradeSize.toDouble(),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+            JournalSample(
+              appearance: _draft,
+              palette: widget.model.data!.settings.personalization.palette,
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<JournalDensity>(
+              key: ValueKey(_draft.density),
+              initialValue: _draft.density,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: s.density),
+              items: [
+                DropdownMenuItem(
+                  value: JournalDensity.compact,
+                  child: Text(s.densityCompact),
                 ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            _slider(
-              s.cellWidth,
-              _draft.cellWidth,
-              88,
-              168,
-              (value) => _set(width: value),
-            ),
-            _slider(
-              s.rowHeight,
-              _draft.rowHeight,
-              48,
-              80,
-              (value) => _set(height: value),
-            ),
-            _slider(
-              s.gradeSize,
-              _draft.gradeSize,
-              14,
-              24,
-              (value) => _set(size: value),
+                DropdownMenuItem(
+                  value: JournalDensity.normal,
+                  child: Text(s.densityNormal),
+                ),
+                DropdownMenuItem(
+                  value: JournalDensity.spacious,
+                  child: Text(s.densitySpacious),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) _set(_draft.withDensity(value));
+              },
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<bool>(
               key: ValueKey(_draft.serif),
               initialValue: _draft.serif,
+              isExpanded: true,
               decoration: InputDecoration(labelText: s.journalFont),
               items: [
                 DropdownMenuItem(value: false, child: Text(s.systemFont)),
@@ -131,32 +86,90 @@ class _JournalAppearancePageState extends State<JournalAppearancePage> {
                   ),
                 ),
               ],
-              onChanged: _saving
-                  ? null
-                  : (value) {
-                      if (value != null) _set(serif: value);
-                    },
+              onChanged: (value) {
+                if (value != null) _set(_draft.copyWith(serif: value));
+              },
             ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 10,
-              runSpacing: 6,
-              children: [
-                FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: Text(s.save),
-                ),
-                TextButton(
-                  onPressed: _saving
-                      ? null
-                      : () => setState(() {
-                          _draft = const JournalAppearance();
-                        }),
-                  child: Text(s.resetAppearance),
-                ),
-              ],
+            const SizedBox(height: 14),
+            _slider(
+              s.nameWidth,
+              _draft.nameWidth,
+              96,
+              220,
+              (v) => _set(_draft.copyWith(nameWidth: v)),
+            ),
+            _slider(
+              s.cellWidth,
+              _draft.cellWidth,
+              88,
+              168,
+              (v) => _set(_draft.copyWith(cellWidth: v)),
+            ),
+            _slider(
+              s.rowHeight,
+              _draft.rowHeight,
+              48,
+              80,
+              (v) => _set(_draft.copyWith(rowHeight: v)),
+            ),
+            _slider(
+              s.nameSize,
+              _draft.nameSize,
+              12,
+              24,
+              (v) => _set(_draft.copyWith(nameSize: v)),
+            ),
+            _slider(
+              s.dateSize,
+              _draft.dateSize,
+              11,
+              22,
+              (v) => _set(_draft.copyWith(dateSize: v)),
+            ),
+            _slider(
+              s.gradeSize,
+              _draft.gradeSize,
+              14,
+              24,
+              (v) => _set(_draft.copyWith(gradeSize: v)),
+              key: const ValueKey('journal-grade-size'),
+            ),
+            SwitchListTile(
+              title: Text(s.gridLines),
+              value: _draft.gridLines,
+              onChanged: (v) => _set(_draft.copyWith(gridLines: v)),
+            ),
+            if (_draft.gridLines)
+              _slider(
+                s.lineStrength,
+                _draft.lineStrength,
+                10,
+                100,
+                (v) => _set(_draft.copyWith(lineStrength: v)),
+              ),
+            SwitchListTile(
+              title: Text(s.highlightSelection),
+              value: _draft.highlightSelection,
+              onChanged: (v) => _set(_draft.copyWith(highlightSelection: v)),
+            ),
+            SwitchListTile(
+              title: Text(s.highlightCurrent),
+              value: _draft.highlightCurrent,
+              onChanged: (v) => _set(_draft.copyWith(highlightCurrent: v)),
+            ),
+            OutlinedButton(
+              onPressed: () => _set(const JournalAppearance()),
+              child: Text(s.resetAppearance),
             ),
           ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+        child: FilledButton(
+          onPressed: _saving ? null : _save,
+          child: Text(s.save),
         ),
       ),
     );
@@ -167,19 +180,21 @@ class _JournalAppearancePageState extends State<JournalAppearancePage> {
     int value,
     int min,
     int max,
-    ValueChanged<int> update,
-  ) => Column(
+    ValueChanged<int> update, {
+    Key? key,
+  }) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text('$label · $value'),
       Slider(
+        key: key,
         value: value.toDouble(),
         min: min.toDouble(),
         max: max.toDouble(),
         divisions: max - min,
         label: '$value',
         semanticFormatterCallback: (number) => '$label ${number.round()}',
-        onChanged: _saving ? null : (number) => update(number.round()),
+        onChanged: (number) => update(number.round()),
       ),
     ],
   );

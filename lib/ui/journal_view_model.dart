@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../data/database.dart';
 import '../data/journal_repository.dart';
 import '../data/models.dart';
+import '../data/personalization.dart';
 import '../data/lesson_reminders.dart';
 import '../data/journal_backup.dart';
 import '../data/journal_extras.dart';
@@ -14,10 +15,14 @@ class JournalViewModel extends ChangeNotifier {
   JournalViewModel({
     Future<JournalRepository> Function()? openRepository,
     this.reminders,
+    this.applyLauncherIcon,
   }) : _openRepository = openRepository ?? _openLocalRepository;
 
   final Future<JournalRepository> Function() _openRepository;
   final LessonReminders? reminders;
+  final Future<void> Function(LauncherIcon)? applyLauncherIcon;
+  LauncherIcon? _appliedIcon;
+  bool launcherIconError = false;
   JournalRepository? _repository;
   JournalData? _data;
   bool _loadFailed = false;
@@ -31,6 +36,29 @@ class JournalViewModel extends ChangeNotifier {
 
   Future<bool> setJournalAppearance(JournalAppearance value) =>
       _change((repository) => repository.saveJournalAppearance(value));
+
+  Future<bool> savePersonalization(
+    Personalization value, {
+    JournalTheme? mode,
+  }) => _change((db) => db.savePersonalization(value, mode: mode));
+
+  Future<bool> resetPersonalization() =>
+      _change((db) => db.resetPersonalization());
+
+  Future<void> _syncLauncherIcon() async {
+    final apply = applyLauncherIcon;
+    final icon = _data?.settings.personalization.icon;
+    if (apply == null || icon == null || icon == _appliedIcon) return;
+    try {
+      await apply(icon);
+      _appliedIcon = icon;
+      launcherIconError = false;
+    } catch (error) {
+      _appliedIcon = null;
+      launcherIconError = true;
+      debugPrint('Could not update the Android launcher icon: $error');
+    }
+  }
 
   JournalBackup get backup => _repository!.backup;
   Future<bool> restoreBackup(BackupContents contents) =>
@@ -56,6 +84,7 @@ class JournalViewModel extends ChangeNotifier {
     try {
       _repository ??= await _openRepository();
       _data = await _repository!.read();
+      await _syncLauncherIcon();
     } catch (error, stack) {
       debugPrint('Could not open journal: $error\n$stack');
       _loadFailed = true;
@@ -75,6 +104,7 @@ class JournalViewModel extends ChangeNotifier {
     try {
       await operation(repository);
       _data = await repository.read();
+      await _syncLauncherIcon();
       _teachingRevision++;
       refreshReminders();
       return true;

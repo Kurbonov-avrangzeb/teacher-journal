@@ -1,3 +1,5 @@
+import 'personalization.dart';
+
 enum JournalTheme { system, light, dark }
 
 class JournalSettings {
@@ -6,28 +8,94 @@ class JournalSettings {
     this.theme = JournalTheme.system,
     this.reminderMinutes,
     this.journal = const JournalAppearance(),
+    this.personalization = const Personalization(),
   });
 
   final String language;
   final JournalTheme theme;
   final int? reminderMinutes;
   final JournalAppearance journal;
+  final Personalization personalization;
 }
+
+enum JournalDensity { compact, normal, spacious }
 
 class JournalAppearance {
   const JournalAppearance({
     this.cellWidth = 112,
+    this.nameWidth = 136,
     this.rowHeight = 56,
     this.gradeSize = 16,
+    this.nameSize = 14,
+    this.dateSize = 12,
     this.serif = false,
+    this.density = JournalDensity.normal,
+    this.gridLines = false,
+    this.lineStrength = 36,
+    this.highlightSelection = true,
+    this.highlightCurrent = true,
   });
 
-  final int cellWidth;
-  final int rowHeight;
-  final int gradeSize;
-  final bool serif;
+  final int cellWidth,
+      nameWidth,
+      rowHeight,
+      gradeSize,
+      nameSize,
+      dateSize,
+      lineStrength;
+  final bool serif, gridLines, highlightSelection, highlightCurrent;
+  final JournalDensity density;
 
   String? get fontFamily => serif ? 'Journal Serif' : null;
+
+  JournalAppearance copyWith({
+    int? cellWidth,
+    int? nameWidth,
+    int? rowHeight,
+    int? gradeSize,
+    int? nameSize,
+    int? dateSize,
+    int? lineStrength,
+    bool? serif,
+    bool? gridLines,
+    bool? highlightSelection,
+    bool? highlightCurrent,
+    JournalDensity? density,
+  }) => JournalAppearance(
+    cellWidth: cellWidth ?? this.cellWidth,
+    nameWidth: nameWidth ?? this.nameWidth,
+    rowHeight: rowHeight ?? this.rowHeight,
+    gradeSize: gradeSize ?? this.gradeSize,
+    nameSize: nameSize ?? this.nameSize,
+    dateSize: dateSize ?? this.dateSize,
+    serif: serif ?? this.serif,
+    density: density ?? this.density,
+    gridLines: gridLines ?? this.gridLines,
+    lineStrength: lineStrength ?? this.lineStrength,
+    highlightSelection: highlightSelection ?? this.highlightSelection,
+    highlightCurrent: highlightCurrent ?? this.highlightCurrent,
+  );
+
+  JournalAppearance withDensity(JournalDensity value) => switch (value) {
+    JournalDensity.compact => copyWith(
+      density: value,
+      cellWidth: 92,
+      nameWidth: 110,
+      rowHeight: 48,
+    ),
+    JournalDensity.normal => copyWith(
+      density: value,
+      cellWidth: 112,
+      nameWidth: 136,
+      rowHeight: 56,
+    ),
+    JournalDensity.spacious => copyWith(
+      density: value,
+      cellWidth: 146,
+      nameWidth: 164,
+      rowHeight: 72,
+    ),
+  };
 }
 
 class JournalGroup {

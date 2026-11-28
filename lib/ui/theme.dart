@@ -2,12 +2,20 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-ThemeData journalTheme(Brightness brightness) {
+import '../data/personalization.dart';
+import 'grade_cell_content.dart';
+
+ThemeData journalTheme(
+  Brightness brightness, [
+  Personalization preferences = const Personalization(),
+]) {
   final dark = brightness == Brightness.dark;
   final colors = ColorScheme.fromSeed(
-    seedColor: const Color(0xFF344955),
+    seedColor: preferenceColor(preferences.accent ?? preferences.preset.accent),
     brightness: brightness,
-    surface: dark ? const Color(0xFF161B20) : const Color(0xFFF7F5EF),
+    surface: preferenceColor(
+      dark ? preferences.preset.darkSurface : preferences.preset.lightSurface,
+    ),
   );
   final theme = ThemeData(
     useMaterial3: true,

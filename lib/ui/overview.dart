@@ -28,6 +28,43 @@ class _SchedulePageState extends State<SchedulePage>
   late final _tabs = TabController(length: 3, vsync: this);
   int _current = 0;
   final _visited = {0};
+  double _drag = 0;
+  double _edge = 0;
+  bool _atStart = false, _atEnd = false;
+  static const _threshold = 65.0;
+
+  void _select(int index) {
+    if (index == _current || index < 0 || index >= _tabs.length) return;
+    setState(() {
+      _current = index;
+      _visited.add(index);
+    });
+    _tabs.animateTo(index);
+  }
+
+  bool _weekScroll(ScrollNotification event) {
+    if (_current != 1 || event.metrics.axis != Axis.horizontal) return false;
+    if (event is ScrollStartNotification) {
+      _edge = 0;
+      _atStart = event.metrics.extentBefore <= 1;
+      _atEnd = event.metrics.extentAfter <= 1;
+    }
+    if (event is ScrollUpdateNotification) _edge = 0;
+    if (event is OverscrollNotification &&
+        event.dragDetails != null &&
+        ((event.overscroll < 0 && _atStart) ||
+            (event.overscroll > 0 && _atEnd))) {
+      _edge += event.overscroll;
+    }
+    if (event is ScrollEndNotification && _edge.abs() >= _threshold) {
+      final target = _current + _edge.sign.toInt();
+      _edge = 0;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _current == 1) _select(target);
+      });
+    }
+    return false;
+  }
 
   @override
   void dispose() {
@@ -47,25 +84,34 @@ class _SchedulePageState extends State<SchedulePage>
             Tab(text: s.week),
             Tab(text: s.month),
           ],
-          onTap: (index) => setState(() {
-            _current = index;
-            _visited.add(index);
-          }),
+          onTap: _select,
         ),
         Expanded(
-          child: IndexedStack(
-            index: _current,
-            children: [
-              TodayPage(model: widget.model, now: widget.now),
-              if (_visited.contains(1))
-                WeekPage(model: widget.model, now: widget.now)
-              else
-                const SizedBox.shrink(),
-              if (_visited.contains(2))
-                MonthPage(model: widget.model, now: widget.now)
-              else
-                const SizedBox.shrink(),
-            ],
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragStart: (_) => _drag = 0,
+            onHorizontalDragUpdate: (event) => _drag += event.primaryDelta ?? 0,
+            onHorizontalDragEnd: (_) {
+              if (_drag.abs() >= _threshold)
+                _select(_current - _drag.sign.toInt());
+            },
+            child: NotificationListener<ScrollNotification>(
+              onNotification: _weekScroll,
+              child: IndexedStack(
+                index: _current,
+                children: [
+                  TodayPage(model: widget.model, now: widget.now),
+                  if (_visited.contains(1))
+                    WeekPage(model: widget.model, now: widget.now)
+                  else
+                    const SizedBox.shrink(),
+                  if (_visited.contains(2))
+                    MonthPage(model: widget.model, now: widget.now)
+                  else
+                    const SizedBox.shrink(),
+                ],
+              ),
+            ),
           ),
         ),
       ],

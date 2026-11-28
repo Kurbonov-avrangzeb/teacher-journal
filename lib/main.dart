@@ -4,6 +4,8 @@ import 'dart:convert';
 // Android builds use the Material widgets bundled with the Flutter SDK.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -23,7 +25,16 @@ import 'ui/theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final reminders = LessonReminders();
-  final model = JournalViewModel(reminders: reminders);
+  final model = JournalViewModel(
+    reminders: reminders,
+    applyLauncherIcon: (icon) async {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        await const MethodChannel(
+          'teacher_journal/launcher',
+        ).invokeMethod<void>('apply', icon.name);
+      }
+    },
+  );
   final navigator = GlobalKey<NavigatorState>();
   runApp(TeacherJournalApp(model: model, navigatorKey: navigator));
   await model.load();
@@ -112,7 +123,7 @@ class TeacherJournalApp extends StatelessWidget {
       final settings = model.data?.settings ?? const JournalSettings();
       return MaterialApp(
         navigatorKey: navigatorKey,
-        onGenerateTitle: (context) => context.strings.appTitle,
+        onGenerateTitle: (context) => settings.personalization.title,
         debugShowCheckedModeBanner: false,
         locale: Locale(settings.language),
         supportedLocales: AppLocalizations.supportedLocales,
@@ -122,8 +133,8 @@ class TeacherJournalApp extends StatelessWidget {
           _TajikCupertinoFallback(),
           ...AppLocalizations.localizationsDelegates,
         ],
-        theme: journalTheme(Brightness.light),
-        darkTheme: journalTheme(Brightness.dark),
+        theme: journalTheme(Brightness.light, settings.personalization),
+        darkTheme: journalTheme(Brightness.dark, settings.personalization),
         themeMode: switch (settings.theme) {
           JournalTheme.system => ThemeMode.system,
           JournalTheme.light => ThemeMode.light,
@@ -243,7 +254,11 @@ class _JournalHomeState extends State<_JournalHome> {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              sections[_section].$1,
+              _section == 0
+                  ? data.settings.personalization.title
+                  : sections[_section].$1,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
           ),

@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 
 import '../data/models.dart';
+import '../data/personalization.dart';
+import 'grade_cell_content.dart';
 import '../data/student_summary.dart';
 import '../data/teaching_models.dart';
 import 'components.dart';
@@ -317,6 +319,12 @@ class _JournalPageState extends State<JournalPage> {
                         )
                       : _JournalGrid(
                           appearance: widget.model.data!.settings.journal,
+                          palette: widget
+                              .model
+                              .data!
+                              .settings
+                              .personalization
+                              .palette,
                           key: ValueKey(key),
                           sheet: sheet,
                           focus: _focus,
@@ -550,6 +558,7 @@ class _JournalGrid extends StatefulWidget {
     super.key,
     required this.sheet,
     required this.appearance,
+    required this.palette,
     required this.focus,
     required this.focusMember,
     required this.reference,
@@ -560,6 +569,7 @@ class _JournalGrid extends StatefulWidget {
 
   final JournalSheet sheet;
   final JournalAppearance appearance;
+  final ScorePalette palette;
   final int? focus;
   final int? focusMember;
   final DateTime? reference;
@@ -575,6 +585,7 @@ class _JournalGridState extends State<_JournalGrid> {
   final _horizontal = ScrollController();
   final _vertical = ScrollController();
   bool _positioned = false;
+  int? _selectedLesson, _selectedMember;
 
   @override
   void dispose() {
@@ -590,10 +601,13 @@ class _JournalGridState extends State<_JournalGrid> {
       final colors = theme.colorScheme;
       final s = context.strings;
       final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-      final nameWidth = (136 * scale).clamp(0.0, bounds.maxWidth * .49);
       final appearance = widget.appearance;
+      final nameWidth = (appearance.nameWidth * scale).clamp(
+        0.0,
+        bounds.maxWidth * .49,
+      );
       final columnWidth = appearance.cellWidth * scale;
-      final headerHeight = 84.0 * scale;
+      final headerHeight = (appearance.dateSize * 4.3 + 30) * scale;
       final rowHeight = appearance.rowHeight * scale;
       final sheet = widget.sheet;
       var focusIndex = sheet.lessons.indexWhere(
@@ -628,8 +642,22 @@ class _JournalGridState extends State<_JournalGrid> {
           }
         });
       }
-      TableSpan span(double size) =>
-          TableSpan(extent: FixedTableSpanExtent(size));
+      final now = schoolNow();
+      final minute = now.hour * 60 + now.minute;
+      TableSpan span(double size) => TableSpan(
+        extent: FixedTableSpanExtent(size),
+        foregroundDecoration: appearance.gridLines
+            ? TableSpanDecoration(
+                border: TableSpanBorder(
+                  trailing: BorderSide(
+                    color: colors.outline.withValues(
+                      alpha: appearance.lineStrength / 100,
+                    ),
+                  ),
+                ),
+              )
+            : null,
+      );
       return Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
         child: ClipRRect(
@@ -669,6 +697,20 @@ class _JournalGridState extends State<_JournalGrid> {
                         : row.isEven
                         ? colors.surfaceContainerLow
                         : colors.surfaceContainerLowest;
+                    final current =
+                        appearance.highlightCurrent &&
+                        lesson != null &&
+                        !lesson.canceled &&
+                        !lesson.archived &&
+                        dateKey(lesson.date) == dateKey(now) &&
+                        minute >= lesson.time.start &&
+                        minute < lesson.time.end;
+                    final selected =
+                        appearance.highlightSelection &&
+                        ((lesson != null && lesson.id == _selectedLesson) ||
+                            (member != null && member.id == _selectedMember));
+                    if (current) background = colors.tertiaryContainer;
+                    if (selected) background = colors.secondaryContainer;
                     Widget child;
                     VoidCallback? action;
                     if (lesson == null && member == null) {
@@ -676,7 +718,10 @@ class _JournalGridState extends State<_JournalGrid> {
                         s.studentName,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontFamily: appearance.fontFamily,
+                          fontSize: appearance.nameSize.toDouble(),
                         ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       );
                     } else if (member == null) {
                       final label =
@@ -693,6 +738,7 @@ class _JournalGridState extends State<_JournalGrid> {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontFamily: appearance.fontFamily,
+                            fontSize: appearance.dateSize.toDouble(),
                           ),
                         ),
                       );
@@ -706,6 +752,7 @@ class _JournalGridState extends State<_JournalGrid> {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelLarge?.copyWith(
                             fontFamily: appearance.fontFamily,
+                            fontSize: appearance.nameSize.toDouble(),
                           ),
                         ),
                       );
@@ -714,55 +761,21 @@ class _JournalGridState extends State<_JournalGrid> {
                       final entry =
                           sheet.entries[(lesson.id, member.id)] ??
                           const JournalEntry();
-                      final label = entry.label(s.absence);
                       final eligible =
                           member.includes(lesson.date) &&
                           !lesson.canceled &&
                           !lesson.archived &&
                           !lesson.date.isAfter(dayOnly(schoolNow()));
-                      final hasComment = entry.hasComment;
                       final focused =
                           lesson.id == widget.focus &&
                           member.id == widget.focusMember;
                       if (focused) background = colors.primaryContainer;
-                      if (hasComment) {
-                        background = theme.brightness == Brightness.dark
-                            ? const Color(0xFF51431A)
-                            : const Color(0xFFFFEBAD);
-                      }
-                      child = Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              label.isEmpty ? (eligible ? '' : '—') : label,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: appearance.gradeSize.toDouble(),
-                                fontFamily: appearance.fontFamily,
-                                fontWeight: FontWeight.w600,
-                                color: hasComment
-                                    ? (theme.brightness == Brightness.dark
-                                          ? const Color(0xFFFFF1BC)
-                                          : const Color(0xFF302000))
-                                    : colors.onSurface,
-                              ),
-                            ),
-                          ),
-                          if (hasComment)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 3),
-                              child: Icon(
-                                Icons.sticky_note_2_outlined,
-                                size: 15,
-                                color: theme.brightness == Brightness.dark
-                                    ? const Color(0xFFFFF1BC)
-                                    : const Color(0xFF302000),
-                                semanticLabel: s.cellComment,
-                              ),
-                            ),
-                        ],
+                      child = GradeCellContent(
+                        entry: entry,
+                        palette: widget.palette,
+                        appearance: appearance,
+                        surface: background,
+                        placeholder: eligible ? '' : '—',
                       );
                       child = Semantics(
                         label:
@@ -792,7 +805,15 @@ class _JournalGridState extends State<_JournalGrid> {
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: InkWell(
-                            onTap: action,
+                            onTap: action == null
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _selectedLesson = lesson?.id;
+                                      _selectedMember = member?.id;
+                                    });
+                                    action!();
+                                  },
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,

@@ -68,9 +68,9 @@ void main() {
         await repo.saveSubject(groupId: group, name: 'Геометрия');
         final student = await repo.saveStudent(
           groupId: group,
-          lastName: 'Ҳакимова',
-          firstName: 'Зебо',
-          middleName: '',
+          lastName: 'Ҳакимова-Назарзода',
+          firstName: 'Меҳринисо',
+          middleName: 'Бахтиёровна',
           note: '',
         );
         final pairing = (await repo.teaching.availableGroups()).single;
@@ -96,16 +96,32 @@ void main() {
         tester,
         find.widgetWithText(NavigationDestination, 'Настройки'),
       );
-      await tap(tester, find.text('Вид журнала'));
-      final gradeSlider = find.byType(Slider).last;
+      await tap(tester, find.text('Персонализация'));
+      await tap(tester, find.text('Оформление журнала'));
+      final gradeSlider = find.byKey(const ValueKey('journal-grade-size'));
+      final editorList = find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(gradeSlider, 190, scrollable: editorList);
+      await tester.pumpAndSettle();
       final slider = tester.getRect(gradeSlider);
       await tester.tapAt(Offset(slider.right - 12, slider.center.dy));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Системный'),
+        -180,
+        scrollable: editorList,
+      );
       await tester.pumpAndSettle();
       await tap(tester, find.text('Системный'));
       await tap(tester, find.text('С засечками').last);
       await tap(tester, find.text('Сохранить'));
       expect(model.data!.settings.journal.gradeSize, 24);
       expect(model.data!.settings.journal.serif, isTrue);
+      await tap(tester, find.byType(BackButton));
 
       await tap(tester, find.widgetWithText(NavigationDestination, 'Группы'));
       await tap(tester, find.text('11 Ю'));
@@ -114,9 +130,21 @@ void main() {
       expect(grade.style?.fontSize, 24);
       expect(grade.style?.fontFamily, 'Journal Serif');
       expect(find.byType(ClipRRect), findsWidgets);
+      const studentName = 'Ҳакимова-Назарзода Меҳринисо Бахтиёровна';
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      expect(find.text(studentName), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text(studentName)).overflow,
+        TextOverflow.ellipsis,
+      );
+      expect(tester.takeException(), isNull);
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      await tester.pumpAndSettle();
       await tap(tester, find.byTooltip('Итоговые оценки'));
       expect(find.text('Итоговая оценка не выставлена'), findsOneWidget);
-      await tap(tester, find.text('Ҳакимова Зебо'));
+      await tap(tester, find.text(studentName));
       await tester.enterText(find.byType(TextFormField), '5');
       await tap(tester, find.text('Сохранить'));
       expect(find.text('5 / 5'), findsOneWidget);

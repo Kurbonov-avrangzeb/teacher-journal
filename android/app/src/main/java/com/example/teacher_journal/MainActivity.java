@@ -2,6 +2,11 @@ package com.example.teacher_journal;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.ComponentName;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import java.util.ArrayList;
+import java.util.List;
 import android.net.Uri;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -21,6 +26,19 @@ public class MainActivity extends FlutterActivity {
     @Override
     public void configureFlutterEngine(FlutterEngine engine) {
         super.configureFlutterEngine(engine);
+        new MethodChannel(engine.getDartExecutor().getBinaryMessenger(),
+                "teacher_journal/launcher").setMethodCallHandler((call, result) -> {
+            if (!call.method.equals("apply")) {
+                result.notImplemented();
+                return;
+            }
+            try {
+                applyLauncherIcon((String) call.arguments);
+                result.success(null);
+            } catch (RuntimeException error) {
+                result.error("launcher", error.getMessage(), null);
+            }
+        });
         new MethodChannel(engine.getDartExecutor().getBinaryMessenger(),
                 "teacher_journal/documents").setMethodCallHandler((call, result) -> {
             boolean save = call.method.equals("save");
@@ -48,6 +66,44 @@ public class MainActivity extends FlutterActivity {
                 result.error("document", error.getMessage(), null);
             }
         });
+    }
+
+    private void applyLauncherIcon(String selected) {
+        String[] names = {"journal", "book", "calendar", "cap", "initials", "minimal"};
+        PackageManager manager = getPackageManager();
+        List<ComponentName> changes = new ArrayList<>();
+        ComponentName preferred = null;
+        for (int i = 0; i < names.length; i++) {
+            String name = names[i];
+            String alias = "Launcher" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
+            ComponentName component = new ComponentName(getPackageName(),
+                    MainActivity.class.getPackage().getName() + "." + alias);
+            boolean desired = name.equals(selected);
+            if (desired) preferred = component;
+            int state = manager.getComponentEnabledSetting(component);
+            boolean enabled = state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    || (i == 0 && state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT);
+            if (enabled != desired) changes.add(component);
+        }
+        if (preferred == null) throw new IllegalArgumentException("Unknown launcher icon");
+        if (changes.isEmpty()) return;
+        int keepRunning = PackageManager.DONT_KILL_APP;
+        if (Build.VERSION.SDK_INT >= 33) {
+            List<PackageManager.ComponentEnabledSetting> batch = new ArrayList<>();
+            for (ComponentName component : changes) {
+                int state = component.equals(preferred) ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                        : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+                batch.add(new PackageManager.ComponentEnabledSetting(component, state, keepRunning));
+            }
+            manager.setComponentEnabledSettings(batch);
+        } else {
+            if (changes.contains(preferred)) manager.setComponentEnabledSetting(preferred,
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED, keepRunning);
+            for (ComponentName component : changes) {
+                if (!component.equals(preferred)) manager.setComponentEnabledSetting(component,
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED, keepRunning);
+            }
+        }
     }
 
     @Override

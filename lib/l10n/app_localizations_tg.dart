@@ -875,4 +875,225 @@ class AppLocalizationsTg extends AppLocalizations {
 
   @override
   String get chooseYear => 'Соли таҳсил';
+
+  @override
+  String get personalization => 'Фардисозӣ';
+
+  @override
+  String get gradeColors => 'Ранги баҳоҳо ва қайдҳо';
+
+  @override
+  String get personalThemes => 'Мавзӯъҳо';
+
+  @override
+  String get branding => 'Ном ва нишона';
+
+  @override
+  String get journalLayout => 'Ороиши маҷалла';
+
+  @override
+  String get highlightMode => 'Ҷудокунӣ бо ранг';
+
+  @override
+  String get inkHighlight => 'Ранги матн';
+
+  @override
+  String get fillHighlight => 'Ранги замина';
+
+  @override
+  String get bothHighlight => 'Ранги матн ва замина';
+
+  @override
+  String get noHighlight => 'Бе ҷудокунии рангӣ';
+
+  @override
+  String get commentIndicators => 'Нишонаҳои шарҳро нишон додан';
+
+  @override
+  String get fivePointColors => 'Ҷадвали панҷхола ва қайдҳо';
+
+  @override
+  String get hundredPointColors => 'Фосилаҳои ҷадвали садхола';
+
+  @override
+  String get plusColor => 'Ҷамъ (+)';
+
+  @override
+  String get minusColor => 'Тарҳ (−)';
+
+  @override
+  String get textColorMark => 'Қайди матнӣ';
+
+  @override
+  String get questionColor => 'Пурсидан лозим (•)';
+
+  @override
+  String get absenceColor => 'Ғоиб';
+
+  @override
+  String get addBand => 'Иловаи фосила';
+
+  @override
+  String get removeBand => 'Нест кардани фосила';
+
+  @override
+  String get bandStart => 'Аз';
+
+  @override
+  String get bandEnd => 'То';
+
+  @override
+  String get rangeBounds =>
+      'Ададҳои бутуни аз 0 то 100 ворид кунед. Оғоз бояд аз охир калон набошад.';
+
+  @override
+  String get rangeGap =>
+      'Фосилаҳо бояд ҳамаи баҳоҳои аз 0 то 100-ро бе холигӣ дар бар гиранд.';
+
+  @override
+  String get rangeOverlap =>
+      'Фосилаҳо ҳамдигарро мепӯшонанд. Ҳар баҳо бояд танҳо ба як фосила дохил шавад.';
+
+  @override
+  String get chooseColor => 'Интихоби ранг';
+
+  @override
+  String get hexColor => 'Рамзи ранг, мисли #2868AB';
+
+  @override
+  String get invalidHex => 'Шаш аломати шонздаҳӣ ворид кунед.';
+
+  @override
+  String get presetClassic => 'Классикӣ';
+
+  @override
+  String get presetPaper => 'Маҷаллаи коғазӣ';
+
+  @override
+  String get presetOcean => 'Уқёнус';
+
+  @override
+  String get presetForest => 'Ҷангал';
+
+  @override
+  String get presetLavender => 'Лаванда';
+
+  @override
+  String get presetGraphite => 'Графит';
+
+  @override
+  String get themeModeLabel => 'Реҷаи ороиш';
+
+  @override
+  String get accentColor => 'Ранги асосӣ';
+
+  @override
+  String get defaultAccent => 'Ранги мавзӯъ';
+
+  @override
+  String get insideTitle => 'Ном дар дохили барнома';
+
+  @override
+  String get titleRequired => 'Номро ворид кунед.';
+
+  @override
+  String get titleTooLong => 'Ном бояд аз 40 аломат зиёд набошад.';
+
+  @override
+  String get launcherLabelInfo =>
+      'Дар экрани асосӣ ном Teacher Journal мемонад.';
+
+  @override
+  String get launcherIconLabel => 'Нишона дар экрани асосии Android';
+
+  @override
+  String get launcherDelay =>
+      'Навсозии нишона дар экрани асосии Android метавонад дертар сурат гирад.';
+
+  @override
+  String get launcherFailure =>
+      'Android нишонаи навро татбиқ накард. Барнома ҳангоми оғоз дубора кӯшиш мекунад.';
+
+  @override
+  String get launcherAndroidOnly =>
+      'Нишонаҳои экрани асосӣ дар Android дастрасанд.';
+
+  @override
+  String get iconJournal => 'Маҷалла';
+
+  @override
+  String get iconBook => 'Китоб';
+
+  @override
+  String get iconCalendar => 'Тақвим';
+
+  @override
+  String get iconCap => 'Кулоҳи хатм';
+
+  @override
+  String get iconInitials => 'Ҳарфҳои TJ';
+
+  @override
+  String get iconMinimal => 'Аломати тасдиқ';
+
+  @override
+  String get chosenIcon => 'Нишонаи ҷорӣ';
+
+  @override
+  String get nameWidth => 'Паҳнои сутуни ному насаб';
+
+  @override
+  String get nameSize => 'Андозаи ному насаб';
+
+  @override
+  String get dateSize => 'Андозаи сарлавҳаи санаҳо';
+
+  @override
+  String get density => 'Зичии ҷадвал';
+
+  @override
+  String get densityCompact => 'Фишурда';
+
+  @override
+  String get densityNormal => 'Муқаррарӣ';
+
+  @override
+  String get densitySpacious => 'Васеъ';
+
+  @override
+  String get gridLines => 'Хатҳои ҷадвалро нишон додан';
+
+  @override
+  String get lineStrength => 'Равшании хатҳо';
+
+  @override
+  String get highlightSelection => 'Сатр ва сутуни интихобшударо ҷудо кардан';
+
+  @override
+  String get highlightCurrent => 'Дарси ҷориро ҷудо кардан';
+
+  @override
+  String get resetPalette => 'Барқарор кардани рангҳо ва қайдҳо';
+
+  @override
+  String get resetTheme => 'Барқарор кардани мавзӯъ';
+
+  @override
+  String get resetBranding => 'Барқарор кардани ном ва нишонаи пешфарз';
+
+  @override
+  String get resetTitle => 'Барқарор кардани номи Teacher Journal';
+
+  @override
+  String get resetIcon => 'Барқарор кардани нишонаи пешфарз';
+
+  @override
+  String get resetPersonalization => 'Барқарор кардани ҳамаи танзимоти фардӣ';
+
+  @override
+  String get confirmPersonalizationReset =>
+      'Рангҳо, мавзӯъ, ном, нишона ва танзимоти пешфарзи ҷадвал барқарор шаванд? Гурӯҳҳо, хонандагон, ҷадвали дарсҳо, баҳоҳо ва ёддоштҳо нигоҳ дошта мешаванд.';
+
+  @override
+  String get exampleComment => 'Ба ҳар ду савол ҷавоб дод.';
 }

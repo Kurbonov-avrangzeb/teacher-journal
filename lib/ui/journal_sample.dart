@@ -1,0 +1,165 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+
+import '../data/models.dart';
+import '../data/personalization.dart';
+import '../data/teaching_models.dart';
+import 'components.dart';
+import 'grade_cell_content.dart';
+
+class JournalSample extends StatefulWidget {
+  const JournalSample({
+    super.key,
+    required this.appearance,
+    required this.palette,
+  });
+
+  final JournalAppearance appearance;
+  final ScorePalette palette;
+
+  @override
+  State<JournalSample> createState() => _JournalSampleState();
+}
+
+class _JournalSampleState extends State<JournalSample> {
+  int selectedRow = 0, selectedColumn = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final colors = Theme.of(context).colorScheme;
+    final layout = widget.appearance;
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final names = Localizations.localeOf(context).languageCode == 'tg'
+        ? ['Назарзода Меҳринисо', 'Ҳакимов Фарҳод', 'Ғафурова Шаҳноза']
+        : ['Соколова Александра', 'Ким Артём', 'Петрова Мария'];
+    final entries = [
+      [
+        JournalEntry(
+          grades: const [Grade(4, 5), Grade(5, 5)],
+          comment: s.exampleComment,
+        ),
+        const JournalEntry(absent: true),
+        const JournalEntry(question: QuestionStatus.open),
+      ],
+      const [
+        JournalEntry(grades: [Grade(3, 5)]),
+        JournalEntry(grades: [Grade(2, 5)]),
+        JournalEntry(grades: [Grade(1, 5)]),
+      ],
+      const [
+        JournalEntry(grades: [Grade(92, 100)], mark: LessonMark.plus),
+        JournalEntry(grades: [Grade(45, 100)], mark: LessonMark.minus),
+        JournalEntry(mark: LessonMark.text, text: '✓'),
+      ],
+    ];
+    final line = BorderSide(
+      color: colors.outline.withValues(alpha: layout.lineStrength / 100),
+    );
+    Widget cell(int row, int col, Widget Function(Color) child) {
+      final header = row == 0 || col == 0;
+      var surface = header
+          ? colors.surfaceContainerHigh
+          : colors.surfaceContainerLow;
+      if (layout.highlightCurrent && col == 2)
+        surface = colors.tertiaryContainer;
+      if (layout.highlightSelection &&
+          (row == selectedRow || col == selectedColumn)) {
+        surface = colors.secondaryContainer;
+      }
+      return Container(
+        width: (col == 0 ? layout.nameWidth : layout.cellWidth) * scale,
+        height:
+            (row == 0 ? layout.dateSize * 2.2 + 18 : layout.rowHeight) * scale,
+        decoration: BoxDecoration(
+          border: layout.gridLines ? Border(right: line, bottom: line) : null,
+        ),
+        padding: const EdgeInsets.all(2),
+        child: Material(
+          color: surface,
+          borderRadius: BorderRadius.circular(7),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: header
+                ? null
+                : () => setState(() {
+                    selectedRow = row;
+                    selectedColumn = col;
+                  }),
+            onLongPress: row == 1 && col == 1
+                ? () => showDialog<void>(
+                    context: context,
+                    builder: (_) => AlertDialog(
+                      title: Text(s.cellComment),
+                      content: Text(s.exampleComment),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text(s.cancel),
+                        ),
+                      ],
+                    ),
+                  )
+                : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: Center(child: child(surface)),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget label(String text, int size) => Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: layout.fontFamily,
+        fontSize: size.toDouble(),
+      ),
+    );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  cell(0, 0, (_) => label(s.studentName, layout.nameSize)),
+                  for (var col = 1; col <= 3; col++)
+                    cell(
+                      0,
+                      col,
+                      (_) => label('${11 + col}.09', layout.dateSize),
+                    ),
+                ],
+              ),
+              for (final (index, name) in names.indexed)
+                Row(
+                  children: [
+                    cell(index + 1, 0, (_) => label(name, layout.nameSize)),
+                    for (final (col, entry) in entries[index].indexed)
+                      cell(
+                        index + 1,
+                        col + 1,
+                        (surface) => GradeCellContent(
+                          entry: entry,
+                          palette: widget.palette,
+                          appearance: layout,
+                          surface: surface,
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1760,6 +1760,432 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Учебный год'**
   String get chooseYear;
+
+  /// No description provided for @personalization.
+  ///
+  /// In ru, this message translates to:
+  /// **'Персонализация'**
+  String get personalization;
+
+  /// No description provided for @gradeColors.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвета оценок и отметок'**
+  String get gradeColors;
+
+  /// No description provided for @personalThemes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Темы'**
+  String get personalThemes;
+
+  /// No description provided for @branding.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название и значок'**
+  String get branding;
+
+  /// No description provided for @journalLayout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оформление журнала'**
+  String get journalLayout;
+
+  /// No description provided for @highlightMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цветовое выделение'**
+  String get highlightMode;
+
+  /// No description provided for @inkHighlight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет текста'**
+  String get inkHighlight;
+
+  /// No description provided for @fillHighlight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет фона'**
+  String get fillHighlight;
+
+  /// No description provided for @bothHighlight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет текста и фона'**
+  String get bothHighlight;
+
+  /// No description provided for @noHighlight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без цветового выделения'**
+  String get noHighlight;
+
+  /// No description provided for @commentIndicators.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показывать значки комментариев'**
+  String get commentIndicators;
+
+  /// No description provided for @fivePointColors.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пятибалльная шкала и отметки'**
+  String get fivePointColors;
+
+  /// No description provided for @hundredPointColors.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диапазоны стобалльной шкалы'**
+  String get hundredPointColors;
+
+  /// No description provided for @plusColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плюс (+)'**
+  String get plusColor;
+
+  /// No description provided for @minusColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минус (−)'**
+  String get minusColor;
+
+  /// No description provided for @textColorMark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текстовая отметка'**
+  String get textColorMark;
+
+  /// No description provided for @questionColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно спросить (•)'**
+  String get questionColor;
+
+  /// No description provided for @absenceColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсутствие'**
+  String get absenceColor;
+
+  /// No description provided for @addBand.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить диапазон'**
+  String get addBand;
+
+  /// No description provided for @removeBand.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить диапазон'**
+  String get removeBand;
+
+  /// No description provided for @bandStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'От'**
+  String get bandStart;
+
+  /// No description provided for @bandEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'До'**
+  String get bandEnd;
+
+  /// No description provided for @rangeBounds.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите целые числа от 0 до 100. Начало должно быть не больше конца.'**
+  String get rangeBounds;
+
+  /// No description provided for @rangeGap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диапазоны должны покрывать все оценки от 0 до 100 без пропусков.'**
+  String get rangeGap;
+
+  /// No description provided for @rangeOverlap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диапазоны пересекаются. Каждая оценка должна входить только в один диапазон.'**
+  String get rangeOverlap;
+
+  /// No description provided for @chooseColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать цвет'**
+  String get chooseColor;
+
+  /// No description provided for @hexColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код цвета, например #2868AB'**
+  String get hexColor;
+
+  /// No description provided for @invalidHex.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите шесть шестнадцатеричных цифр.'**
+  String get invalidHex;
+
+  /// No description provided for @presetClassic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Классическая'**
+  String get presetClassic;
+
+  /// No description provided for @presetPaper.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бумажный журнал'**
+  String get presetPaper;
+
+  /// No description provided for @presetOcean.
+  ///
+  /// In ru, this message translates to:
+  /// **'Океан'**
+  String get presetOcean;
+
+  /// No description provided for @presetForest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лес'**
+  String get presetForest;
+
+  /// No description provided for @presetLavender.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лаванда'**
+  String get presetLavender;
+
+  /// No description provided for @presetGraphite.
+  ///
+  /// In ru, this message translates to:
+  /// **'Графит'**
+  String get presetGraphite;
+
+  /// No description provided for @themeModeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Режим оформления'**
+  String get themeModeLabel;
+
+  /// No description provided for @accentColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Акцентный цвет'**
+  String get accentColor;
+
+  /// No description provided for @defaultAccent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Акцент темы'**
+  String get defaultAccent;
+
+  /// No description provided for @insideTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название внутри приложения'**
+  String get insideTitle;
+
+  /// No description provided for @titleRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название.'**
+  String get titleRequired;
+
+  /// No description provided for @titleTooLong.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название должно содержать не более 40 символов.'**
+  String get titleTooLong;
+
+  /// No description provided for @launcherLabelInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'На рабочем столе название остаётся Teacher Journal.'**
+  String get launcherLabelInfo;
+
+  /// No description provided for @launcherIconLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Значок на рабочем столе Android'**
+  String get launcherIconLabel;
+
+  /// No description provided for @launcherDelay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рабочий стол Android может обновить значок с задержкой.'**
+  String get launcherDelay;
+
+  /// No description provided for @launcherFailure.
+  ///
+  /// In ru, this message translates to:
+  /// **'Android не применил значок. Приложение повторит попытку при запуске.'**
+  String get launcherFailure;
+
+  /// No description provided for @launcherAndroidOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Значки рабочего стола доступны на Android.'**
+  String get launcherAndroidOnly;
+
+  /// No description provided for @iconJournal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал'**
+  String get iconJournal;
+
+  /// No description provided for @iconBook.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книга'**
+  String get iconBook;
+
+  /// No description provided for @iconCalendar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь'**
+  String get iconCalendar;
+
+  /// No description provided for @iconCap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Академическая шапочка'**
+  String get iconCap;
+
+  /// No description provided for @iconInitials.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инициалы TJ'**
+  String get iconInitials;
+
+  /// No description provided for @iconMinimal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Галочка'**
+  String get iconMinimal;
+
+  /// No description provided for @chosenIcon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий значок'**
+  String get chosenIcon;
+
+  /// No description provided for @nameWidth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ширина столбца ФИО'**
+  String get nameWidth;
+
+  /// No description provided for @nameSize.
+  ///
+  /// In ru, this message translates to:
+  /// **'Размер ФИО'**
+  String get nameSize;
+
+  /// No description provided for @dateSize.
+  ///
+  /// In ru, this message translates to:
+  /// **'Размер заголовков дат'**
+  String get dateSize;
+
+  /// No description provided for @density.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плотность таблицы'**
+  String get density;
+
+  /// No description provided for @densityCompact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Компактная'**
+  String get densityCompact;
+
+  /// No description provided for @densityNormal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычная'**
+  String get densityNormal;
+
+  /// No description provided for @densitySpacious.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просторная'**
+  String get densitySpacious;
+
+  /// No description provided for @gridLines.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показывать линии таблицы'**
+  String get gridLines;
+
+  /// No description provided for @lineStrength.
+  ///
+  /// In ru, this message translates to:
+  /// **'Интенсивность линий'**
+  String get lineStrength;
+
+  /// No description provided for @highlightSelection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выделять выбранную строку и столбец'**
+  String get highlightSelection;
+
+  /// No description provided for @highlightCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выделять текущее занятие'**
+  String get highlightCurrent;
+
+  /// No description provided for @resetPalette.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить цвета и отметки'**
+  String get resetPalette;
+
+  /// No description provided for @resetTheme.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить тему'**
+  String get resetTheme;
+
+  /// No description provided for @resetBranding.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть стандартное название и значок'**
+  String get resetBranding;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть название Teacher Journal'**
+  String get resetTitle;
+
+  /// No description provided for @resetIcon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть стандартный значок'**
+  String get resetIcon;
+
+  /// No description provided for @resetPersonalization.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить всю персонализацию'**
+  String get resetPersonalization;
+
+  /// No description provided for @confirmPersonalizationReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить стандартные цвета, тему, название, значок и параметры таблицы? Группы, ученики, расписание, оценки и заметки сохранятся.'**
+  String get confirmPersonalizationReset;
+
+  /// No description provided for @exampleComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответил на оба вопроса.'**
+  String get exampleComment;
 }
 
 class _AppLocalizationsDelegate

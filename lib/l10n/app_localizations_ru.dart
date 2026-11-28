@@ -890,4 +890,225 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chooseYear => 'Учебный год';
+
+  @override
+  String get personalization => 'Персонализация';
+
+  @override
+  String get gradeColors => 'Цвета оценок и отметок';
+
+  @override
+  String get personalThemes => 'Темы';
+
+  @override
+  String get branding => 'Название и значок';
+
+  @override
+  String get journalLayout => 'Оформление журнала';
+
+  @override
+  String get highlightMode => 'Цветовое выделение';
+
+  @override
+  String get inkHighlight => 'Цвет текста';
+
+  @override
+  String get fillHighlight => 'Цвет фона';
+
+  @override
+  String get bothHighlight => 'Цвет текста и фона';
+
+  @override
+  String get noHighlight => 'Без цветового выделения';
+
+  @override
+  String get commentIndicators => 'Показывать значки комментариев';
+
+  @override
+  String get fivePointColors => 'Пятибалльная шкала и отметки';
+
+  @override
+  String get hundredPointColors => 'Диапазоны стобалльной шкалы';
+
+  @override
+  String get plusColor => 'Плюс (+)';
+
+  @override
+  String get minusColor => 'Минус (−)';
+
+  @override
+  String get textColorMark => 'Текстовая отметка';
+
+  @override
+  String get questionColor => 'Нужно спросить (•)';
+
+  @override
+  String get absenceColor => 'Отсутствие';
+
+  @override
+  String get addBand => 'Добавить диапазон';
+
+  @override
+  String get removeBand => 'Удалить диапазон';
+
+  @override
+  String get bandStart => 'От';
+
+  @override
+  String get bandEnd => 'До';
+
+  @override
+  String get rangeBounds =>
+      'Введите целые числа от 0 до 100. Начало должно быть не больше конца.';
+
+  @override
+  String get rangeGap =>
+      'Диапазоны должны покрывать все оценки от 0 до 100 без пропусков.';
+
+  @override
+  String get rangeOverlap =>
+      'Диапазоны пересекаются. Каждая оценка должна входить только в один диапазон.';
+
+  @override
+  String get chooseColor => 'Выбрать цвет';
+
+  @override
+  String get hexColor => 'Код цвета, например #2868AB';
+
+  @override
+  String get invalidHex => 'Введите шесть шестнадцатеричных цифр.';
+
+  @override
+  String get presetClassic => 'Классическая';
+
+  @override
+  String get presetPaper => 'Бумажный журнал';
+
+  @override
+  String get presetOcean => 'Океан';
+
+  @override
+  String get presetForest => 'Лес';
+
+  @override
+  String get presetLavender => 'Лаванда';
+
+  @override
+  String get presetGraphite => 'Графит';
+
+  @override
+  String get themeModeLabel => 'Режим оформления';
+
+  @override
+  String get accentColor => 'Акцентный цвет';
+
+  @override
+  String get defaultAccent => 'Акцент темы';
+
+  @override
+  String get insideTitle => 'Название внутри приложения';
+
+  @override
+  String get titleRequired => 'Введите название.';
+
+  @override
+  String get titleTooLong => 'Название должно содержать не более 40 символов.';
+
+  @override
+  String get launcherLabelInfo =>
+      'На рабочем столе название остаётся Teacher Journal.';
+
+  @override
+  String get launcherIconLabel => 'Значок на рабочем столе Android';
+
+  @override
+  String get launcherDelay =>
+      'Рабочий стол Android может обновить значок с задержкой.';
+
+  @override
+  String get launcherFailure =>
+      'Android не применил значок. Приложение повторит попытку при запуске.';
+
+  @override
+  String get launcherAndroidOnly =>
+      'Значки рабочего стола доступны на Android.';
+
+  @override
+  String get iconJournal => 'Журнал';
+
+  @override
+  String get iconBook => 'Книга';
+
+  @override
+  String get iconCalendar => 'Календарь';
+
+  @override
+  String get iconCap => 'Академическая шапочка';
+
+  @override
+  String get iconInitials => 'Инициалы TJ';
+
+  @override
+  String get iconMinimal => 'Галочка';
+
+  @override
+  String get chosenIcon => 'Текущий значок';
+
+  @override
+  String get nameWidth => 'Ширина столбца ФИО';
+
+  @override
+  String get nameSize => 'Размер ФИО';
+
+  @override
+  String get dateSize => 'Размер заголовков дат';
+
+  @override
+  String get density => 'Плотность таблицы';
+
+  @override
+  String get densityCompact => 'Компактная';
+
+  @override
+  String get densityNormal => 'Обычная';
+
+  @override
+  String get densitySpacious => 'Просторная';
+
+  @override
+  String get gridLines => 'Показывать линии таблицы';
+
+  @override
+  String get lineStrength => 'Интенсивность линий';
+
+  @override
+  String get highlightSelection => 'Выделять выбранную строку и столбец';
+
+  @override
+  String get highlightCurrent => 'Выделять текущее занятие';
+
+  @override
+  String get resetPalette => 'Сбросить цвета и отметки';
+
+  @override
+  String get resetTheme => 'Сбросить тему';
+
+  @override
+  String get resetBranding => 'Вернуть стандартное название и значок';
+
+  @override
+  String get resetTitle => 'Вернуть название Teacher Journal';
+
+  @override
+  String get resetIcon => 'Вернуть стандартный значок';
+
+  @override
+  String get resetPersonalization => 'Сбросить всю персонализацию';
+
+  @override
+  String get confirmPersonalizationReset =>
+      'Восстановить стандартные цвета, тему, название, значок и параметры таблицы? Группы, ученики, расписание, оценки и заметки сохранятся.';
+
+  @override
+  String get exampleComment => 'Ответил на оба вопроса.';
 }

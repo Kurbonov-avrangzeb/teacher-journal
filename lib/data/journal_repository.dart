@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import 'models.dart';
+import 'personalization.dart';
 import 'journal_backup.dart';
 import 'journal_extras.dart';
 import 'record_management.dart';
@@ -96,11 +97,24 @@ class JournalRepository {
           ),
       },
       settings: JournalSettings(
+        personalization: Personalization.decode(values['personalization']),
         journal: JournalAppearance(
           cellWidth: preference('journal_cell_width', 112, 88, 168),
           rowHeight: preference('journal_row_height', 56, 48, 80),
           gradeSize: preference('journal_grade_size', 16, 14, 24),
           serif: values['journal_serif'] == '1',
+          nameWidth: preference('journal_name_width', 136, 96, 220),
+          nameSize: preference('journal_name_size', 14, 12, 22),
+          dateSize: preference('journal_date_size', 12, 11, 22),
+          density:
+              JournalDensity.values
+                  .where((item) => item.name == values['journal_density'])
+                  .firstOrNull ??
+              JournalDensity.normal,
+          gridLines: values['journal_grid_lines'] == '1',
+          lineStrength: preference('journal_line_strength', 36, 10, 100),
+          highlightSelection: values['journal_highlight_selection'] != '0',
+          highlightCurrent: values['journal_highlight_current'] != '0',
         ),
         reminderMinutes: reminder != null && reminder > 0 && reminder <= 60
             ? reminder
@@ -234,25 +248,50 @@ class JournalRepository {
         }
       });
 
+  static Map<String, String> _appearanceValues(
+    JournalAppearance appearance,
+  ) => {
+    'journal_cell_width': '${appearance.cellWidth}',
+    'journal_row_height': '${appearance.rowHeight}',
+    'journal_grade_size': '${appearance.gradeSize}',
+    'journal_serif': appearance.serif ? '1' : '0',
+    'journal_name_width': '${appearance.nameWidth}',
+    'journal_name_size': '${appearance.nameSize}',
+    'journal_date_size': '${appearance.dateSize}',
+    'journal_density': appearance.density.name,
+    'journal_grid_lines': appearance.gridLines ? '1' : '0',
+    'journal_line_strength': '${appearance.lineStrength}',
+    'journal_highlight_selection': appearance.highlightSelection ? '1' : '0',
+    'journal_highlight_current': appearance.highlightCurrent ? '1' : '0',
+  };
+
   Future<void> saveJournalAppearance(JournalAppearance appearance) =>
       _database.transaction((db) async {
-        await _writeSetting(
-          db,
-          'journal_cell_width',
-          appearance.cellWidth.toString(),
-        );
-        await _writeSetting(
-          db,
-          'journal_row_height',
-          appearance.rowHeight.toString(),
-        );
-        await _writeSetting(
-          db,
-          'journal_grade_size',
-          appearance.gradeSize.toString(),
-        );
-        await _writeSetting(db, 'journal_serif', appearance.serif ? '1' : '0');
+        for (final entry in _appearanceValues(appearance).entries) {
+          await _writeSetting(db, entry.key, entry.value);
+        }
       });
+
+  Future<void> savePersonalization(
+    Personalization value, {
+    JournalTheme? mode,
+  }) => _database.transaction((db) async {
+    await _writeSetting(db, 'personalization', value.encode());
+    if (mode != null) await _writeSetting(db, 'theme', mode.name);
+  });
+
+  Future<void> resetPersonalization() => _database.transaction((db) async {
+    final keys = [
+      'personalization',
+      'theme',
+      ..._appearanceValues(const JournalAppearance()).keys,
+    ];
+    await db.delete(
+      'settings',
+      where: 'key IN (${List.filled(keys.length, '?').join(',')})',
+      whereArgs: keys,
+    );
+  });
 
   Future<void> setSetting(String key, String value) =>
       _writeSetting(_database, key, value);
