@@ -43,6 +43,22 @@ class RecordManagement {
       [id, today],
     );
     if (history.isNotEmpty) return true;
+    final termTarget = switch (kind) {
+      CatalogRecord.group => 'gs.group_id',
+      CatalogRecord.subject => 'gs.subject_id',
+      CatalogRecord.student => 'm.student_id',
+    };
+    if ((await _db.rawQuery(
+      '''
+      SELECT 1 FROM term_grades t
+      JOIN group_subjects gs ON gs.id = t.group_subject_id
+      JOIN memberships m ON m.id = t.membership_id
+      WHERE $termTarget = ? LIMIT 1
+    ''',
+      [id],
+    )).isNotEmpty)
+      return true;
+
     if (kind != CatalogRecord.student) return false;
     return (await _db.rawQuery(
       '''

@@ -1,7 +1,7 @@
 name: teacher_journal
 description: Offline teacher journal for Android.
 publish_to: none
-version: 0.5.1+6
+version: 0.6.0+7
 
 environment:
   sdk: ^3.10.0
@@ -35,3 +35,7 @@ flutter:
   assets:
     - assets/fonts/DejaVuSans.ttf
     - assets/fonts/LICENSE-DejaVu.txt
+  fonts:
+    - family: Journal Serif
+      fonts:
+        - asset: assets/fonts/DejaVuSerif.ttf

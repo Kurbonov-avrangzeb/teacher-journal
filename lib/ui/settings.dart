@@ -6,6 +6,7 @@ import '../data/models.dart';
 import 'backup_page.dart';
 import 'calendar_page.dart';
 import 'components.dart';
+import 'journal_appearance_page.dart';
 import 'journal_view_model.dart';
 import 'reminder_settings.dart';
 
@@ -98,6 +99,20 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.table_rows_outlined),
+            title: Text(s.journalAppearance),
+            subtitle: Text(s.appearanceHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => JournalAppearancePage(model),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         ReminderSettings(model),
         const SizedBox(height: 24),
         SectionTitle(s.dataSection),

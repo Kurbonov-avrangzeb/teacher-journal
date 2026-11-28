@@ -809,4 +809,85 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get monthNames =>
       'январь;февраль;март;апрель;май;июнь;июль;август;сентябрь;октябрь;ноябрь;декабрь';
+
+  @override
+  String get journalAppearance => 'Вид журнала';
+
+  @override
+  String get cellWidth => 'Ширина столбца';
+
+  @override
+  String get rowHeight => 'Высота строки';
+
+  @override
+  String get gradeSize => 'Размер оценки';
+
+  @override
+  String get journalFont => 'Шрифт журнала';
+
+  @override
+  String get systemFont => 'Системный';
+
+  @override
+  String get serifFont => 'С засечками';
+
+  @override
+  String get resetAppearance => 'Сбросить оформление';
+
+  @override
+  String get previewAppearance => 'Предпросмотр таблицы';
+
+  @override
+  String get appearanceHint => 'Настройки применяются к таблице журнала.';
+
+  @override
+  String get schedulePhoto => 'Фото расписания';
+
+  @override
+  String get schedulePhotoHint =>
+      'Добавьте фото расписания для справки. Откройте его, чтобы увеличить.';
+
+  @override
+  String get zoomPhoto => 'Увеличить фото';
+
+  @override
+  String get removeSchedulePhoto => 'Удалить фото расписания?';
+
+  @override
+  String get termGrades => 'Итоговые оценки';
+
+  @override
+  String get termGrade => 'Итоговая оценка';
+
+  @override
+  String get noTermGrade => 'Итоговая оценка не выставлена';
+
+  @override
+  String get termGradesHint =>
+      'Добавьте учебный период в настройках календаря.';
+
+  @override
+  String get deletePeriodDetails =>
+      'Учебный период и его итоговые оценки будут удалены. Оценки за отдельные уроки сохранятся.';
+
+  @override
+  String get groupStatistics => 'Статистика группы';
+
+  @override
+  String get yearStatistics => 'Весь учебный год';
+
+  @override
+  String get conductedLessons => 'Проведено занятий';
+
+  @override
+  String get gradedMarks => 'Числовых оценок';
+
+  @override
+  String get visitCount => 'Присутствий';
+
+  @override
+  String get selectSubject => 'Выберите предмет';
+
+  @override
+  String get chooseYear => 'Учебный год';
 }

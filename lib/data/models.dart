@@ -5,11 +5,29 @@ class JournalSettings {
     this.language = 'ru',
     this.theme = JournalTheme.system,
     this.reminderMinutes,
+    this.journal = const JournalAppearance(),
   });
 
   final String language;
   final JournalTheme theme;
   final int? reminderMinutes;
+  final JournalAppearance journal;
+}
+
+class JournalAppearance {
+  const JournalAppearance({
+    this.cellWidth = 112,
+    this.rowHeight = 56,
+    this.gradeSize = 16,
+    this.serif = false,
+  });
+
+  final int cellWidth;
+  final int rowHeight;
+  final int gradeSize;
+  final bool serif;
+
+  String? get fontFamily => serif ? 'Journal Serif' : null;
 }
 
 class JournalGroup {

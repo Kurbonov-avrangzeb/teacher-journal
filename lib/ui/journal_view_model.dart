@@ -5,6 +5,7 @@ import '../data/journal_repository.dart';
 import '../data/models.dart';
 import '../data/lesson_reminders.dart';
 import '../data/journal_backup.dart';
+import '../data/journal_extras.dart';
 import '../data/record_management.dart';
 import '../data/roster_import.dart';
 import '../data/teaching_repository.dart';
@@ -24,6 +25,13 @@ class JournalViewModel extends ChangeNotifier {
   int _teachingRevision = 0;
 
   JournalData? get data => _data;
+  JournalExtras get extras => _repository!.extras;
+  Future<bool> updateExtras(Future<void> Function(JournalExtras) action) =>
+      _change((repository) => action(repository.extras));
+
+  Future<bool> setJournalAppearance(JournalAppearance value) =>
+      _change((repository) => repository.saveJournalAppearance(value));
+
   JournalBackup get backup => _repository!.backup;
   Future<bool> restoreBackup(BackupContents contents) =>
       _change((repository) => repository.backup.restore(contents));

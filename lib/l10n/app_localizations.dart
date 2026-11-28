@@ -1604,6 +1604,162 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'январь;февраль;март;апрель;май;июнь;июль;август;сентябрь;октябрь;ноябрь;декабрь'**
   String get monthNames;
+
+  /// No description provided for @journalAppearance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид журнала'**
+  String get journalAppearance;
+
+  /// No description provided for @cellWidth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ширина столбца'**
+  String get cellWidth;
+
+  /// No description provided for @rowHeight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Высота строки'**
+  String get rowHeight;
+
+  /// No description provided for @gradeSize.
+  ///
+  /// In ru, this message translates to:
+  /// **'Размер оценки'**
+  String get gradeSize;
+
+  /// No description provided for @journalFont.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шрифт журнала'**
+  String get journalFont;
+
+  /// No description provided for @systemFont.
+  ///
+  /// In ru, this message translates to:
+  /// **'Системный'**
+  String get systemFont;
+
+  /// No description provided for @serifFont.
+  ///
+  /// In ru, this message translates to:
+  /// **'С засечками'**
+  String get serifFont;
+
+  /// No description provided for @resetAppearance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить оформление'**
+  String get resetAppearance;
+
+  /// No description provided for @previewAppearance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предпросмотр таблицы'**
+  String get previewAppearance;
+
+  /// No description provided for @appearanceHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки применяются к таблице журнала.'**
+  String get appearanceHint;
+
+  /// No description provided for @schedulePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото расписания'**
+  String get schedulePhoto;
+
+  /// No description provided for @schedulePhotoHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте фото расписания для справки. Откройте его, чтобы увеличить.'**
+  String get schedulePhotoHint;
+
+  /// No description provided for @zoomPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Увеличить фото'**
+  String get zoomPhoto;
+
+  /// No description provided for @removeSchedulePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить фото расписания?'**
+  String get removeSchedulePhoto;
+
+  /// No description provided for @termGrades.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоговые оценки'**
+  String get termGrades;
+
+  /// No description provided for @termGrade.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоговая оценка'**
+  String get termGrade;
+
+  /// No description provided for @noTermGrade.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоговая оценка не выставлена'**
+  String get noTermGrade;
+
+  /// No description provided for @termGradesHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте учебный период в настройках календаря.'**
+  String get termGradesHint;
+
+  /// No description provided for @deletePeriodDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебный период и его итоговые оценки будут удалены. Оценки за отдельные уроки сохранятся.'**
+  String get deletePeriodDetails;
+
+  /// No description provided for @groupStatistics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика группы'**
+  String get groupStatistics;
+
+  /// No description provided for @yearStatistics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Весь учебный год'**
+  String get yearStatistics;
+
+  /// No description provided for @conductedLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проведено занятий'**
+  String get conductedLessons;
+
+  /// No description provided for @gradedMarks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Числовых оценок'**
+  String get gradedMarks;
+
+  /// No description provided for @visitCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Присутствий'**
+  String get visitCount;
+
+  /// No description provided for @selectSubject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите предмет'**
+  String get selectSubject;
+
+  /// No description provided for @chooseYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебный год'**
+  String get chooseYear;
 }
 
 class _AppLocalizationsDelegate

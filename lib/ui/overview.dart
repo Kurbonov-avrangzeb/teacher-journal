@@ -10,6 +10,7 @@ import 'journal_page.dart';
 import 'journal_view_model.dart';
 import 'schedule_editor.dart';
 import 'schedule_management.dart';
+import 'schedule_photo_page.dart';
 import 'teaching_content.dart';
 
 class SchedulePage extends StatefulWidget {
@@ -224,6 +225,15 @@ class _WeekPageState extends State<WeekPage> {
           spacing: 8,
           runSpacing: 4,
           children: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.image_outlined),
+              label: Text(s.schedulePhoto),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SchedulePhotoPage(model),
+                ),
+              ),
+            ),
             FilledButton.icon(
               onPressed: () => editSchedule(
                 context,
@@ -621,7 +631,7 @@ class _WeekGrid extends StatelessWidget {
           for (final lesson in lessons)
             (lesson.time.number, lesson.time.start, lesson.time.end),
         }.toList()..sort(
-          (a, b) => a.$2 != b.$2 ? a.$2.compareTo(b.$2) : a.$1.compareTo(b.$1),
+          (a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2),
         );
     final days = {
       ...config.days,
@@ -639,13 +649,14 @@ class _WeekGrid extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
-        height: header + rowHeight * days.length,
+        height: header + rowHeight * slots.length,
         child: TableView.builder(
-          columnCount: slots.length + 1,
-          rowCount: days.length + 1,
+          columnCount: days.length + 1,
+          rowCount: slots.length + 1,
           pinnedColumnCount: 1,
           pinnedRowCount: 1,
-          columnBuilder: (index) => span(index == 0 ? 78 * scale : 152 * scale),
+          columnBuilder: (index) =>
+              span(index == 0 ? 108 * scale : 152 * scale),
           rowBuilder: (index) => span(index == 0 ? header : rowHeight),
           cellBuilder: (context, cell) {
             final column = cell.column;
@@ -655,27 +666,29 @@ class _WeekGrid extends StatelessWidget {
             VoidCallback? openActions;
             if (row == 0 && column == 0) {
               child = Text(
-                context.strings.week,
+                context.strings.lessonRecords,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               );
             } else if (row == 0) {
-              final (number, start, end) = slots[column - 1];
+              final day = days[column - 1];
               child = Text(
-                '${context.strings.lessonNumber} $number\n${minuteLabel(start)}–${minuteLabel(end)}',
+                '${dayNames(context)[day - 1]}\n${shortDate(shiftDay(start, day - 1))}',
+                textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               );
             } else if (column == 0) {
-              final day = days[row - 1];
+              final (number, from, to) = slots[row - 1];
               child = Text(
-                '${dayNames(context)[day - 1]}\n${shortDate(shiftDay(start, day - 1))}',
+                '№$number\n${minuteLabel(from)}–${minuteLabel(to)}',
+                textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               );
             } else {
-              final day = days[row - 1];
-              final (number, start, end) = slots[column - 1];
+              final day = days[column - 1];
+              final (number, start, end) = slots[row - 1];
               final items = lessons
                   .where(
                     (lesson) =>

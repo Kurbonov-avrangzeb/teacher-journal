@@ -147,6 +147,9 @@ class TeachingRepository {
   Future<List<TeachingGroup>> availableGroups() =>
       _groups(_db, activeOnly: true);
 
+  Future<List<TeachingGroup>> subjectsForGroup(int groupId) =>
+      _groups(_db, groupId: groupId);
+
   Future<List<TeachingGroup>> _groups(
     DatabaseExecutor db, {
     bool activeOnly = false,

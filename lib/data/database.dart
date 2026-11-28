@@ -16,16 +16,18 @@ Future<Database> openJournalDatabase({
         await _executeSchema(db, _schema);
         if (version >= 2) await _executeSchema(db, _teachingSchema);
         if (version >= 3) await _executeSchema(db, _managementSchema);
+        if (version >= 4) await _executeSchema(db, _journalExtrasSchema);
       },
       onUpgrade: (db, from, to) async {
         if (from < 2 && to >= 2) await _executeSchema(db, _teachingSchema);
         if (from < 3 && to >= 3) await _executeSchema(db, _managementSchema);
+        if (from < 4 && to >= 4) await _executeSchema(db, _journalExtrasSchema);
       },
     ),
   );
 }
 
-const journalSchemaVersion = 3;
+const journalSchemaVersion = 4;
 
 Future<void> _executeSchema(Database db, List<String> statements) async {
   final batch = db.batch();
@@ -187,4 +189,26 @@ const _managementSchema = [
     original_date TEXT NOT NULL,
     PRIMARY KEY(series_id, original_date)
   )''',
+];
+
+const _journalExtrasSchema = [
+  '''CREATE TABLE term_grades (
+    period_id INTEGER NOT NULL REFERENCES academic_periods(id) ON DELETE CASCADE,
+    group_subject_id INTEGER NOT NULL REFERENCES group_subjects(id) ON DELETE CASCADE,
+    membership_id INTEGER NOT NULL REFERENCES memberships(id) ON DELETE CASCADE,
+    scale INTEGER NOT NULL CHECK(scale IN (5, 100)),
+    value INTEGER NOT NULL CHECK(
+      (scale = 5 AND value BETWEEN 1 AND 5) OR (scale = 100 AND value BETWEEN 0 AND 100)
+    ),
+    PRIMARY KEY(period_id, group_subject_id, membership_id)
+  )''',
+  '''CREATE TRIGGER term_grade_membership BEFORE INSERT ON term_grades
+    WHEN NOT EXISTS (
+      SELECT 1 FROM memberships m JOIN group_subjects gs ON gs.group_id = m.group_id
+      JOIN academic_periods p ON p.id = NEW.period_id
+      WHERE m.id = NEW.membership_id AND gs.id = NEW.group_subject_id
+    )
+    BEGIN SELECT RAISE(ABORT, 'Student is not enrolled for the selected subject and period'); END''',
+  'CREATE INDEX term_grades_by_member ON term_grades(membership_id)',
+  'CREATE TABLE schedule_reference (id INTEGER PRIMARY KEY CHECK(id = 1), photo BLOB NOT NULL)',
 ];

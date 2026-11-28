@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'models.dart';
 import 'journal_backup.dart';
+import 'journal_extras.dart';
 import 'record_management.dart';
 import 'roster_import.dart';
 import 'teaching_repository.dart';
@@ -10,6 +11,7 @@ class JournalRepository {
   JournalRepository(this._database);
 
   final Database _database;
+  late final extras = JournalExtras(_database);
   late final backup = JournalBackup(_database);
   late final management = RecordManagement(_database);
   late final teaching = TeachingRepository(_database);
@@ -78,6 +80,8 @@ class JournalRepository {
       for (final row in await db.query('settings'))
         row['key'] as String: row['value'] as String,
     };
+    int preference(String key, int fallback, int min, int max) =>
+        (int.tryParse(values[key] ?? '') ?? fallback).clamp(min, max);
     final reminder = int.tryParse(values['reminder_minutes'] ?? '');
     return JournalData(
       groups: groups,
@@ -92,6 +96,12 @@ class JournalRepository {
           ),
       },
       settings: JournalSettings(
+        journal: JournalAppearance(
+          cellWidth: preference('journal_cell_width', 112, 88, 168),
+          rowHeight: preference('journal_row_height', 56, 48, 80),
+          gradeSize: preference('journal_grade_size', 16, 14, 24),
+          serif: values['journal_serif'] == '1',
+        ),
         reminderMinutes: reminder != null && reminder > 0 && reminder <= 60
             ? reminder
             : null,
@@ -222,6 +232,26 @@ class JournalRepository {
         for (final id in subjectIds) {
           await _attach(db, groupId, id);
         }
+      });
+
+  Future<void> saveJournalAppearance(JournalAppearance appearance) =>
+      _database.transaction((db) async {
+        await _writeSetting(
+          db,
+          'journal_cell_width',
+          appearance.cellWidth.toString(),
+        );
+        await _writeSetting(
+          db,
+          'journal_row_height',
+          appearance.rowHeight.toString(),
+        );
+        await _writeSetting(
+          db,
+          'journal_grade_size',
+          appearance.gradeSize.toString(),
+        );
+        await _writeSetting(db, 'journal_serif', appearance.serif ? '1' : '0');
       });
 
   Future<void> setSetting(String key, String value) =>

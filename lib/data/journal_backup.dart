@@ -56,8 +56,11 @@ class JournalBackup {
     'grades',
     'journal_preferences',
     'skipped_occurrences',
+    ..._newTables,
     'sqlite_sequence',
   ];
+
+  static const _newTables = ['term_grades', 'schedule_reference'];
 
   Future<DateTime?> lastBackup() async {
     final rows = await _database.query(
@@ -128,13 +131,21 @@ class JournalBackup {
     }
     final data =
         jsonDecode(utf8.decode(base64Decode(payload))) as Map<String, Object?>;
-    if (data['schema'] != journalSchemaVersion)
+    final version = data['schema'];
+    if (version != 3 && version != journalSchemaVersion)
       throw const FormatException('Unsupported schema');
     final tables = data['tables'] as Map<String, Object?>;
-    if (tables.length != _tables.length)
+    final expected = version == 3
+        ? _tables.length - _newTables.length
+        : _tables.length;
+    if (tables.length != expected)
       throw const FormatException('Invalid tables');
     final rows = <String, List<Map<String, Object?>>>{};
     for (final table in _tables) {
+      if (version == 3 && _newTables.contains(table)) {
+        rows[table] = [];
+        continue;
+      }
       final columns = {
         for (final column in await _database.rawQuery(
           'PRAGMA table_info($table)',

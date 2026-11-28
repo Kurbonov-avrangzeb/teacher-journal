@@ -794,4 +794,85 @@ class AppLocalizationsTg extends AppLocalizations {
   @override
   String get monthNames =>
       'январ;феврал;март;апрел;май;июн;июл;август;сентябр;октябр;ноябр;декабр';
+
+  @override
+  String get journalAppearance => 'Намуди дафтар';
+
+  @override
+  String get cellWidth => 'Паҳнои сутун';
+
+  @override
+  String get rowHeight => 'Баландии сатр';
+
+  @override
+  String get gradeSize => 'Андозаи баҳо';
+
+  @override
+  String get journalFont => 'Ҳуруфи дафтар';
+
+  @override
+  String get systemFont => 'Системавӣ';
+
+  @override
+  String get serifFont => 'Бо сарак';
+
+  @override
+  String get resetAppearance => 'Барқарор кардани намуди пешфарз';
+
+  @override
+  String get previewAppearance => 'Пешнамоиши ҷадвал';
+
+  @override
+  String get appearanceHint => 'Танзимот ба ҷадвали дафтар татбиқ мешавад.';
+
+  @override
+  String get schedulePhoto => 'Акси ҷадвали дарсҳо';
+
+  @override
+  String get schedulePhotoHint =>
+      'Барои маълумот акси ҷадвалро илова кунед. Барои калон кардан онро кушоед.';
+
+  @override
+  String get zoomPhoto => 'Калон кардани акс';
+
+  @override
+  String get removeSchedulePhoto => 'Акси ҷадвал ҳазф шавад?';
+
+  @override
+  String get termGrades => 'Баҳоҳои ҷамъбастӣ';
+
+  @override
+  String get termGrade => 'Баҳои ҷамъбастӣ';
+
+  @override
+  String get noTermGrade => 'Баҳои ҷамъбастӣ гузошта нашудааст';
+
+  @override
+  String get termGradesHint =>
+      'Дар танзимоти тақвим давраи таҳсилро илова кунед.';
+
+  @override
+  String get deletePeriodDetails =>
+      'Давраи таҳсил ва баҳоҳои ҷамъбастии он ҳазф мешаванд. Баҳоҳои дарсҳои алоҳида мемонанд.';
+
+  @override
+  String get groupStatistics => 'Омори гурӯҳ';
+
+  @override
+  String get yearStatistics => 'Тамоми соли таҳсил';
+
+  @override
+  String get conductedLessons => 'Дарсҳои гузаронидашуда';
+
+  @override
+  String get gradedMarks => 'Баҳоҳои ададӣ';
+
+  @override
+  String get visitCount => 'Ҳузурҳо';
+
+  @override
+  String get selectSubject => 'Фанро интихоб кунед';
+
+  @override
+  String get chooseYear => 'Соли таҳсил';
 }

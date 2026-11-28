@@ -1,0 +1,48 @@
+import 'teaching_models.dart';
+
+class GroupSummary {
+  const GroupSummary(
+    this.lessons,
+    this.possibleVisits,
+    this.visits,
+    this.scales,
+  );
+
+  final int lessons;
+  final int possibleVisits;
+  final int visits;
+  final Map<int, ({int count, double mean})> scales;
+
+  int get missed => possibleVisits - visits;
+
+  factory GroupSummary.fromSheet(JournalSheet sheet, DateTime today) {
+    final completed = sheet.lessons.where(
+      (lesson) =>
+          lesson.status == LessonStatus.held &&
+          !lesson.canceled &&
+          !lesson.date.isAfter(dayOnly(today)),
+    );
+    var lessons = 0;
+    var possibleVisits = 0;
+    var visits = 0;
+    final totals = <int, (int, int)>{};
+    for (final lesson in completed) {
+      lessons++;
+      for (final member in sheet.members) {
+        if (!member.includes(lesson.date)) continue;
+        possibleVisits++;
+        final entry = sheet.entries[(lesson.id, member.id)];
+        if (entry?.absent == true) continue;
+        visits++;
+        for (final grade in entry?.grades ?? const <Grade>[]) {
+          final (total, count) = totals[grade.scale] ?? (0, 0);
+          totals[grade.scale] = (total + grade.value, count + 1);
+        }
+      }
+    }
+    return GroupSummary(lessons, possibleVisits, visits, {
+      for (final MapEntry(key: scale, value: (total, count)) in totals.entries)
+        scale: (count: count, mean: total / count),
+    });
+  }
+}

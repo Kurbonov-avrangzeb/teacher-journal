@@ -1,0 +1,92 @@
+import 'dart:typed_data';
+
+import 'package:sqflite/sqflite.dart';
+
+import 'teaching_models.dart';
+
+class TermGradeRow {
+  const TermGradeRow(this.member, this.name, this.grade);
+
+  final int member;
+  final String name;
+  final Grade? grade;
+}
+
+class JournalExtras {
+  JournalExtras(this._db);
+  final Database _db;
+
+  Future<List<TermGradeRow>> termRoster(int period, int groupSubject) async {
+    final rows = await _db.rawQuery(
+      '''
+      SELECT m.id AS member, s.first_name, s.last_name, s.middle_name, g.value, g.scale
+      FROM group_subjects gs JOIN memberships m ON m.group_id = gs.group_id
+      JOIN students s ON s.id = m.student_id JOIN academic_periods p ON p.id = ?
+      LEFT JOIN term_grades g ON g.membership_id = m.id AND g.period_id = p.id
+        AND g.group_subject_id = gs.id
+      WHERE gs.id = ? AND (
+        (m.joined_on IS NULL OR m.joined_on <= p.ends_on)
+        AND (m.left_on IS NULL OR m.left_on >= p.starts_on)
+        OR g.value IS NOT NULL
+      )
+      ORDER BY s.last_name, s.first_name, m.id
+    ''',
+      [period, groupSubject],
+    );
+    return [
+      for (final row in rows)
+        TermGradeRow(
+          row['member'] as int,
+          [
+            row['last_name'],
+            row['first_name'],
+            row['middle_name'],
+          ].where((part) => part != '').join(' '),
+          row['value'] == null
+              ? null
+              : Grade(row['value'] as int, row['scale'] as int),
+        ),
+    ];
+  }
+
+  Future<void> setTermGrade(
+    int period,
+    int groupSubject,
+    int member,
+    Grade? grade,
+  ) async {
+    if (grade == null) {
+      await _db.delete(
+        'term_grades',
+        where: 'period_id = ? AND group_subject_id = ? AND membership_id = ?',
+        whereArgs: [period, groupSubject, member],
+      );
+    } else {
+      await _db.insert('term_grades', {
+        'period_id': period,
+        'group_subject_id': groupSubject,
+        'membership_id': member,
+        'scale': grade.scale,
+        'value': grade.value,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
+  }
+
+  Future<Uint8List?> schedulePhoto() async =>
+      (await _db.query(
+            'schedule_reference',
+            where: 'id = 1',
+          )).singleOrNull?['photo']
+          as Uint8List?;
+
+  Future<void> setSchedulePhoto(Uint8List? photo) async {
+    if (photo == null) {
+      await _db.delete('schedule_reference', where: 'id = 1');
+    } else {
+      await _db.insert('schedule_reference', {
+        'id': 1,
+        'photo': photo,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
+  }
+}

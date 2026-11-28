@@ -9,6 +9,7 @@ import 'components.dart';
 import 'editors.dart';
 import 'journal_page.dart';
 import 'import_students_page.dart';
+import 'group_insights_page.dart';
 import 'journal_view_model.dart';
 import 'record_actions.dart';
 import 'schedule_management.dart';
@@ -256,6 +257,39 @@ class GroupPage extends StatelessWidget {
                   label: Text(s.groupSchedule),
                 ),
               ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.insights_outlined),
+                    label: Text(s.groupStatistics),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => GroupInsightsPage(
+                          model: model,
+                          group: groupId,
+                          name: group.name,
+                        ),
+                      ),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.fact_check_outlined),
+                    label: Text(s.termGrades),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => GroupInsightsPage(
+                          model: model,
+                          group: groupId,
+                          name: group.name,
+                          termGrades: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
               SectionTitle(s.subjects),
               if (subjects.isEmpty)
                 Padding(

@@ -63,7 +63,7 @@ class CalendarPage extends StatelessWidget {
                       onPressed: () async {
                         if (await confirmAction(
                               context,
-                              '${s.remove}: ${period.title}?',
+                              s.deletePeriodDetails,
                             ) &&
                             context.mounted) {
                           await _change(

@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 
+import '../data/models.dart';
 import '../data/student_summary.dart';
 import '../data/teaching_models.dart';
 import 'components.dart';
 import 'entry_editor.dart';
 import 'export_journal.dart';
+import 'group_insights_page.dart';
 import 'journal_view_model.dart';
 import 'overview.dart';
 import 'student_photo_card.dart';
@@ -78,6 +80,23 @@ class _JournalPageState extends State<JournalPage> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          IconButton(
+            tooltip: s.termGrades,
+            icon: const Icon(Icons.fact_check_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => GroupInsightsPage(
+                  model: widget.model,
+                  group: widget.groupId,
+                  name: widget.groupName,
+                  termGrades: true,
+                  subject: _subject,
+                  anchor: _anchor,
+                ),
+              ),
+            ),
+          ),
+
           IconButton(
             tooltip: s.exportJournal,
             icon: const Icon(Icons.download_outlined),
@@ -297,6 +316,7 @@ class _JournalPageState extends State<JournalPage> {
                           ],
                         )
                       : _JournalGrid(
+                          appearance: widget.model.data!.settings.journal,
                           key: ValueKey(key),
                           sheet: sheet,
                           focus: _focus,
@@ -529,6 +549,7 @@ class _JournalGrid extends StatefulWidget {
   const _JournalGrid({
     super.key,
     required this.sheet,
+    required this.appearance,
     required this.focus,
     required this.focusMember,
     required this.reference,
@@ -538,6 +559,7 @@ class _JournalGrid extends StatefulWidget {
   });
 
   final JournalSheet sheet;
+  final JournalAppearance appearance;
   final int? focus;
   final int? focusMember;
   final DateTime? reference;
@@ -569,10 +591,10 @@ class _JournalGridState extends State<_JournalGrid> {
       final s = context.strings;
       final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
       final nameWidth = (136 * scale).clamp(0.0, bounds.maxWidth * .49);
-      final columnWidth = 108 * scale;
+      final appearance = widget.appearance;
+      final columnWidth = appearance.cellWidth * scale;
       final headerHeight = 84.0 * scale;
-      final rowHeight = 54.0 * scale;
-      final border = BorderSide(color: colors.outlineVariant);
+      final rowHeight = appearance.rowHeight * scale;
       final sheet = widget.sheet;
       var focusIndex = sheet.lessons.indexWhere(
         (lesson) => lesson.id == widget.focus,
@@ -606,156 +628,192 @@ class _JournalGridState extends State<_JournalGrid> {
           }
         });
       }
-      TableSpan span(double size) => TableSpan(
-        extent: FixedTableSpanExtent(size),
-        foregroundDecoration: TableSpanDecoration(
-          border: TableSpanBorder(trailing: border),
-        ),
-      );
-      return Scrollbar(
-        controller: _horizontal,
-        thumbVisibility: true,
-        notificationPredicate: (notification) =>
-            notification.metrics.axis == Axis.horizontal,
-        child: TableView.builder(
-          horizontalDetails: ScrollableDetails.horizontal(
-            controller: _horizontal,
-          ),
-          verticalDetails: ScrollableDetails.vertical(controller: _vertical),
-          diagonalDragBehavior: DiagonalDragBehavior.free,
-          columnCount: sheet.lessons.length + 1,
-          rowCount: sheet.members.length + 1,
-          pinnedColumnCount: 1,
-          pinnedRowCount: 1,
-          columnBuilder: (index) => span(index == 0 ? nameWidth : columnWidth),
-          rowBuilder: (index) => span(index == 0 ? headerHeight : rowHeight),
-          cellBuilder: (context, cell) {
-            final row = cell.row;
-            final col = cell.column;
-            final lesson = col == 0 ? null : sheet.lessons[col - 1];
-            final member = row == 0 ? null : sheet.members[row - 1];
-            var background = row == 0 || col == 0
-                ? colors.surfaceContainerHigh
-                : row.isEven
-                ? colors.surfaceContainerLow
-                : colors.surfaceContainerLowest;
-            Widget child;
-            VoidCallback? action;
-            if (lesson == null && member == null) {
-              child = Text(s.studentName, style: theme.textTheme.titleSmall);
-            } else if (member == null) {
-              final label =
-                  '${shortDate(lesson!.date)} · №${lesson.time.number}';
-              final status = statusLabel(context, lesson);
-              if (lesson.id == widget.focus)
-                background = colors.primaryContainer;
-              child = Tooltip(
-                message: '${lesson.subjects} · ${lesson.time.label} · $status',
-                child: Text(
-                  '$label\n${lesson.subjects}\n$status',
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall,
-                ),
-              );
-              action = () => widget.openLesson(lesson);
-            } else if (lesson == null) {
-              child = Tooltip(
-                message: member.name,
-                child: Text(
-                  member.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge,
-                ),
-              );
-              action = () => widget.openStudent(member);
-            } else {
-              final entry =
-                  sheet.entries[(lesson.id, member.id)] ?? const JournalEntry();
-              final label = entry.label(s.absence);
-              final eligible =
-                  member.includes(lesson.date) &&
-                  !lesson.canceled &&
-                  !lesson.archived &&
-                  !lesson.date.isAfter(dayOnly(schoolNow()));
-              final hasComment = entry.hasComment;
-              final focused =
-                  lesson.id == widget.focus && member.id == widget.focusMember;
-              if (focused) background = colors.primaryContainer;
-              if (hasComment) {
-                background = theme.brightness == Brightness.dark
-                    ? const Color(0xFF51431A)
-                    : const Color(0xFFFFEBAD);
-              }
-              child = Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      label.isEmpty ? (eligible ? '' : '—') : label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: hasComment
-                            ? (theme.brightness == Brightness.dark
-                                  ? const Color(0xFFFFF1BC)
-                                  : const Color(0xFF302000))
-                            : colors.onSurface,
+      TableSpan span(double size) =>
+          TableSpan(extent: FixedTableSpanExtent(size));
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: ColoredBox(
+            color: colors.surface,
+            child: DefaultTextStyle.merge(
+              style: TextStyle(fontFamily: appearance.fontFamily),
+              child: Scrollbar(
+                controller: _horizontal,
+                thumbVisibility: true,
+                notificationPredicate: (notification) =>
+                    notification.metrics.axis == Axis.horizontal,
+                child: TableView.builder(
+                  horizontalDetails: ScrollableDetails.horizontal(
+                    controller: _horizontal,
+                  ),
+                  verticalDetails: ScrollableDetails.vertical(
+                    controller: _vertical,
+                  ),
+                  diagonalDragBehavior: DiagonalDragBehavior.free,
+                  columnCount: sheet.lessons.length + 1,
+                  rowCount: sheet.members.length + 1,
+                  pinnedColumnCount: 1,
+                  pinnedRowCount: 1,
+                  columnBuilder: (index) =>
+                      span(index == 0 ? nameWidth : columnWidth),
+                  rowBuilder: (index) =>
+                      span(index == 0 ? headerHeight : rowHeight),
+                  cellBuilder: (context, cell) {
+                    final row = cell.row;
+                    final col = cell.column;
+                    final lesson = col == 0 ? null : sheet.lessons[col - 1];
+                    final member = row == 0 ? null : sheet.members[row - 1];
+                    var background = row == 0 || col == 0
+                        ? colors.surfaceContainerHigh
+                        : row.isEven
+                        ? colors.surfaceContainerLow
+                        : colors.surfaceContainerLowest;
+                    Widget child;
+                    VoidCallback? action;
+                    if (lesson == null && member == null) {
+                      child = Text(
+                        s.studentName,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontFamily: appearance.fontFamily,
+                        ),
+                      );
+                    } else if (member == null) {
+                      final label =
+                          '${shortDate(lesson!.date)} · №${lesson.time.number}';
+                      final status = statusLabel(context, lesson);
+                      if (lesson.id == widget.focus)
+                        background = colors.primaryContainer;
+                      child = Tooltip(
+                        message:
+                            '${lesson.subjects} · ${lesson.time.label} · $status',
+                        child: Text(
+                          '$label\n${lesson.subjects}\n$status',
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontFamily: appearance.fontFamily,
+                          ),
+                        ),
+                      );
+                      action = () => widget.openLesson(lesson);
+                    } else if (lesson == null) {
+                      child = Tooltip(
+                        message: member.name,
+                        child: Text(
+                          member.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontFamily: appearance.fontFamily,
+                          ),
+                        ),
+                      );
+                      action = () => widget.openStudent(member);
+                    } else {
+                      final entry =
+                          sheet.entries[(lesson.id, member.id)] ??
+                          const JournalEntry();
+                      final label = entry.label(s.absence);
+                      final eligible =
+                          member.includes(lesson.date) &&
+                          !lesson.canceled &&
+                          !lesson.archived &&
+                          !lesson.date.isAfter(dayOnly(schoolNow()));
+                      final hasComment = entry.hasComment;
+                      final focused =
+                          lesson.id == widget.focus &&
+                          member.id == widget.focusMember;
+                      if (focused) background = colors.primaryContainer;
+                      if (hasComment) {
+                        background = theme.brightness == Brightness.dark
+                            ? const Color(0xFF51431A)
+                            : const Color(0xFFFFEBAD);
+                      }
+                      child = Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              label.isEmpty ? (eligible ? '' : '—') : label,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: appearance.gradeSize.toDouble(),
+                                fontFamily: appearance.fontFamily,
+                                fontWeight: FontWeight.w600,
+                                color: hasComment
+                                    ? (theme.brightness == Brightness.dark
+                                          ? const Color(0xFFFFF1BC)
+                                          : const Color(0xFF302000))
+                                    : colors.onSurface,
+                              ),
+                            ),
+                          ),
+                          if (hasComment)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 3),
+                              child: Icon(
+                                Icons.sticky_note_2_outlined,
+                                size: 15,
+                                color: theme.brightness == Brightness.dark
+                                    ? const Color(0xFFFFF1BC)
+                                    : const Color(0xFF302000),
+                                semanticLabel: s.cellComment,
+                              ),
+                            ),
+                        ],
+                      );
+                      child = Semantics(
+                        label:
+                            '${member.name}, ${shortDate(lesson.date)}, ${lesson.subjects}',
+                        child: child,
+                      );
+                      if (focused) {
+                        child = DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: colors.primary, width: 2),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Center(child: child),
+                        );
+                      }
+                      if (eligible || !entry.isEmpty)
+                        action = () => widget.openEntry(lesson, member, entry);
+                    }
+                    return TableViewCell(
+                      child: Padding(
+                        padding: const EdgeInsets.all(2),
+                        child: Material(
+                          color: background,
+                          borderRadius: BorderRadius.circular(8),
+                          textStyle: theme.textTheme.bodyMedium?.copyWith(
+                            fontFamily: appearance.fontFamily,
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: action,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              child: Align(
+                                alignment: col == 0
+                                    ? Alignment.centerLeft
+                                    : Alignment.center,
+                                child: child,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  if (hasComment)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 3),
-                      child: Icon(
-                        Icons.sticky_note_2_outlined,
-                        size: 15,
-                        color: theme.brightness == Brightness.dark
-                            ? const Color(0xFFFFF1BC)
-                            : const Color(0xFF302000),
-                        semanticLabel: s.cellComment,
-                      ),
-                    ),
-                ],
-              );
-              child = Semantics(
-                label:
-                    '${member.name}, ${shortDate(lesson.date)}, ${lesson.subjects}',
-                child: child,
-              );
-              if (focused) {
-                child = DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: colors.primary, width: 2),
-                  ),
-                  child: Center(child: child),
-                );
-              }
-              if (eligible || !entry.isEmpty)
-                action = () => widget.openEntry(lesson, member, entry);
-            }
-            return TableViewCell(
-              child: Material(
-                color: background,
-                child: InkWell(
-                  onTap: action,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    child: Align(
-                      alignment: col == 0
-                          ? Alignment.centerLeft
-                          : Alignment.center,
-                      child: child,
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
-            );
-          },
+            ),
+          ),
         ),
       );
     },
@@ -836,6 +894,27 @@ class _StudentCardPageState extends State<StudentCardPage> {
                 Text(widget.groupName),
                 const SizedBox(height: 12),
                 StudentPhotoCard(model, member.studentId),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.fact_check_outlined),
+                    label: Text(s.termGrades),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => GroupInsightsPage(
+                          model: model,
+                          group: widget.groupId,
+                          name: member.name,
+                          termGrades: true,
+                          subject: _subject,
+                          member: member.id,
+                          anchor: widget.anchor,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
                 if (member.note.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),

@@ -11,6 +11,7 @@ import 'package:teacher_journal/data/teaching_models.dart';
 import 'package:teacher_journal/main.dart';
 import 'package:teacher_journal/ui/journal_view_model.dart';
 import 'package:teacher_journal/ui/teaching_content.dart';
+import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 import 'dart:io';
 
 void main() {
@@ -140,16 +141,36 @@ void main() {
       await tab(tester, 'Неделя');
       await tap(tester, find.byTooltip('Следующая неделя'));
       final weekTile = find.text('Физика\nПроверка\nЗапланировано');
-      expect(weekTile, findsNWidgets(2));
-      await tap(tester, weekTile.last);
+      final table = find.byType(TableView);
+      final mondayHeader = find.textContaining('Понедельник\n').first;
+      final tuesdayHeader = find.textContaining('Вторник\n').first;
+      expect(
+        tester.getCenter(mondayHeader).dy,
+        closeTo(tester.getCenter(tuesdayHeader).dy, 1),
+      );
+      final firstSlot = find.text('№1\n08:00–08:45');
+      final secondSlot = find.text('№2\n09:00–09:45');
+      expect(
+        tester.getCenter(firstSlot).dx,
+        closeTo(tester.getCenter(secondSlot).dx, 1),
+      );
+      expect(
+        tester.getCenter(firstSlot).dy,
+        lessThan(tester.getCenter(secondSlot).dy),
+      );
+      await tester.drag(table, const Offset(-395, 0));
+      await tester.pumpAndSettle();
+      await tap(tester, weekTile.hitTestable().first);
       expect(find.text('Холиқов Камол'), findsOneWidget);
       expect(find.textContaining('Физика\nЗапланировано'), findsOneWidget);
       await back(tester);
-      await tap(tester, weekTile.first);
+      await tester.drag(table, const Offset(780, 0));
+      await tester.pumpAndSettle();
+      await tap(tester, weekTile.hitTestable().first);
       expect(find.text('Холиқов Камол'), findsOneWidget);
       expect(find.textContaining('Физика\nЗапланировано'), findsOneWidget);
       await back(tester);
-      await hold(tester, weekTile.first);
+      await hold(tester, weekTile.hitTestable().first);
       await tap(tester, find.text('Отменить занятие'));
       await tap(tester, find.text('Подтвердить'));
       expect(find.text('Физика\nПроверка\nОтменено'), findsOneWidget);
