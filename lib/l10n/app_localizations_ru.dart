@@ -1485,4 +1485,102 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsPersonalizationHint =>
       'Темы, цвета, оформление журнала и значок';
+
+  @override
+  String get settingsTemplatesHint => 'Готовые формулировки для журнала';
+
+  @override
+  String get settingsImportExport => 'Импорт и экспорт';
+
+  @override
+  String get settingsTransferFormats => 'Ученики и журнал · XLSX, CSV, PDF';
+
+  @override
+  String get settingsImportFormats => 'Список из XLSX, CSV или текста';
+
+  @override
+  String get settingsExportFormats => 'Журнал группы в XLSX или PDF';
+
+  @override
+  String settingsReminderDelay(int minutes) {
+    return 'За $minutes мин';
+  }
+
+  @override
+  String get markGroupLabel => 'Отметки';
+
+  @override
+  String get gradesGroupLabel => 'Оценки';
+
+  @override
+  String get gradeExcellent => 'Отлично';
+
+  @override
+  String get gradeGood => 'Хорошо';
+
+  @override
+  String get gradeFair => 'Удовлетворительно';
+
+  @override
+  String get gradePoor => 'Неудовлетворительно';
+
+  @override
+  String get gradeVeryPoor => 'Очень плохо';
+
+  @override
+  String get paletteInkShort => 'Текст';
+
+  @override
+  String get paletteFillShort => 'Фон';
+
+  @override
+  String get paletteBothShort => 'Оба';
+
+  @override
+  String get paletteStyleHint => 'Меняет оформление отметок';
+
+  @override
+  String get extraSizes => 'Дополнительные размеры';
+
+  @override
+  String get backupContains => 'Что входит в копию';
+
+  @override
+  String get workWeightExample => 'Пример расчёта';
+
+  @override
+  String workWeightSummary(String average) {
+    return 'Средний балл: $average';
+  }
+
+  @override
+  String get subjectSearchHint => 'Найти предмет';
+
+  @override
+  String get activeCatalog => 'Активные';
+
+  @override
+  String get emptySubjectArchive => 'Архив предметов пуст';
+
+  @override
+  String subjectGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count группы',
+      many: '$count групп',
+      few: '$count группы',
+      one: '$count группа',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recurringShort => 'Регулярное';
+
+  @override
+  String get oneTimeShort => 'Разовое';
+
+  @override
+  String get recentLessonsLabel => 'Последние уроки';
 }

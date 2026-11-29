@@ -1,6 +1,7 @@
 // Android builds use the Material widgets bundled with the Flutter SDK.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/personalization.dart';
 import 'grade_cell_content.dart';
@@ -75,6 +76,10 @@ ThemeData journalTheme(
     colorScheme: colors,
     fontFamily: 'Roboto',
     scaffoldBackgroundColor: colors.surface,
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) => const Icon(LucideIcons.arrowLeft),
+      closeButtonIconBuilder: (_) => const Icon(LucideIcons.x),
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: colors.surface,
       foregroundColor: colors.onSurface,
@@ -124,6 +129,8 @@ ThemeData journalTheme(
       style: FilledButton.styleFrom(
         shape: shape,
         minimumSize: const Size(48, 48),
+        backgroundColor: journalControlFill(colors),
+        foregroundColor: journalControlInk(colors),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
@@ -141,6 +148,23 @@ ThemeData journalTheme(
       side: outline,
       shape: shape,
     ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) &&
+                !states.contains(WidgetState.disabled)
+            ? Colors.white
+            : null,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) &&
+                !states.contains(WidgetState.disabled)
+            ? journalControlFill(colors)
+            : null,
+      ),
+    ),
+    sliderTheme: SliderThemeData(tickMarkShape: SliderTickMarkShape.noTickMark),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         shape: shape,
@@ -227,3 +251,18 @@ Color journalActionForeground(BuildContext context) {
       ? const Color(0xff061528)
       : colors.onPrimary;
 }
+
+Color journalControlFill(ColorScheme colors) =>
+    colors.primary == const Color(0xff86B6FF)
+    ? const Color(0xff559FF5)
+    : colors.primary;
+
+Color journalControlInk(ColorScheme colors) =>
+    colors.primary == const Color(0xff86B6FF)
+    ? const Color(0xff08182B)
+    : colors.onPrimary;
+
+Color journalLessonNumber(ColorScheme colors) =>
+    colors.brightness == Brightness.dark
+    ? const Color(0xffFFAB72)
+    : const Color(0xff9A4716);

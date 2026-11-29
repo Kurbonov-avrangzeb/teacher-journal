@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:teacher_journal/data/database.dart';
@@ -110,7 +111,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
       await tester.pumpAndSettle();
       expect(find.text('4 / 5'), findsOneWidget);
-      expect(find.byIcon(Icons.sticky_note_2_outlined), findsOneWidget);
+      expect(find.byIcon(LucideIcons.stickyNote), findsOneWidget);
 
       await tester.tap(find.text('Учебный 00 Ученик'));
       await tester.pumpAndSettle();

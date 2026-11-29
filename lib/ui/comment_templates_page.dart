@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'components.dart';
 import 'journal_view_model.dart';
@@ -50,7 +51,7 @@ class _CommentTemplatesPageState extends State<CommentTemplatesPage> {
               onPressed: _busy || draft.length >= 30
                   ? null
                   : () => _edit(draft),
-              icon: const Icon(Icons.add),
+              icon: const Icon(LucideIcons.plus),
               label: Text(s.templateNew),
             ),
             if (draft.length >= 30) Text(s.templateLimit),

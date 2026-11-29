@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 
@@ -19,6 +20,7 @@ import 'student_photo_card.dart';
 import 'student_contacts_page.dart';
 import 'student_report_page.dart';
 import 'teaching_content.dart';
+import 'theme.dart';
 
 class JournalPage extends StatefulWidget {
   const JournalPage({
@@ -87,7 +89,7 @@ class _JournalPageState extends State<JournalPage> {
         actions: [
           IconButton(
             tooltip: s.termGrades,
-            icon: const Icon(Icons.fact_check_outlined),
+            icon: const Icon(LucideIcons.fileCheck),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => GroupInsightsPage(
@@ -104,7 +106,7 @@ class _JournalPageState extends State<JournalPage> {
 
           IconButton(
             tooltip: s.exportJournal,
-            icon: const Icon(Icons.download_outlined),
+            icon: const Icon(LucideIcons.download),
             onPressed: () => exportJournal(
               context,
               widget.model,
@@ -124,7 +126,7 @@ class _JournalPageState extends State<JournalPage> {
               _focusMember = null;
               _dates = null;
             }),
-            icon: const Icon(Icons.today_outlined),
+            icon: const Icon(LucideIcons.calendar),
           ),
         ],
       ),
@@ -183,7 +185,18 @@ class _JournalPageState extends State<JournalPage> {
                                 child: Text(subject.subjectName),
                               ),
                           ],
-                          child: Padding(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerLow,
+                              border: Border.all(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.outlineVariant,
+                              ),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
                               vertical: 12,
@@ -197,7 +210,7 @@ class _JournalPageState extends State<JournalPage> {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                const Icon(Icons.arrow_drop_down),
+                                const Icon(LucideIcons.chevronDown),
                               ],
                             ),
                           ),
@@ -226,23 +239,34 @@ class _JournalPageState extends State<JournalPage> {
                             child: Text(s.dateRange),
                           ),
                         ],
-                        child: Padding(
+                        child: Container(
+                          margin: const EdgeInsetsDirectional.only(start: 6),
+                          decoration: BoxDecoration(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                           padding: const EdgeInsets.all(8),
                           child: Text(
                             _dates == null ? limitLabel : s.dateRange,
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimaryContainer,
+                                ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ),
-                      IconButton(
+                      IconButton.outlined(
                         tooltip: _dates == null
                             ? s.anchorDate
                             : s.clearDateRange,
                         icon: Icon(
-                          _dates == null
-                              ? Icons.calendar_month_outlined
-                              : Icons.close,
+                          _dates == null ? LucideIcons.calendar : LucideIcons.x,
                         ),
                         onPressed: () async {
                           if (_dates != null) {
@@ -308,7 +332,7 @@ class _JournalPageState extends State<JournalPage> {
                       ? PageList(
                           children: [
                             EmptyCard(
-                              icon: Icons.table_chart_outlined,
+                              icon: LucideIcons.table2,
                               title: sheet.members.isEmpty
                                   ? s.noStudents
                                   : limit == null
@@ -1005,7 +1029,7 @@ class _StudentCardPageState extends State<StudentCardPage> {
         actions: [
           IconButton(
             tooltip: s.studentReport,
-            icon: const Icon(Icons.ios_share_outlined),
+            icon: const Icon(LucideIcons.share),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute<void>(
@@ -1112,7 +1136,7 @@ class _StudentCardPageState extends State<StudentCardPage> {
                       ),
                     ),
                     OutlinedButton.icon(
-                      icon: const Icon(Icons.date_range_outlined),
+                      icon: const Icon(LucideIcons.calendar),
                       onPressed: () async {
                         final current =
                             _range ??
@@ -1136,57 +1160,52 @@ class _StudentCardPageState extends State<StudentCardPage> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Card(
-                  child: ListTile(
-                    title: Text(s.averageGrade),
-                    subtitle: Text(
-                      summary.averages.isEmpty
-                          ? s.noGrades
-                          : summary.averages.entries
-                                .map(
-                                  (item) =>
-                                      '${item.value.toStringAsFixed(2)} / ${item.key}',
-                                )
-                                .join(' · '),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Card(
-                  child: ListTile(
-                    title: Text(s.attendance),
-                    subtitle: Text(
-                      summary.held == 0
-                          ? '—'
-                          : '${summary.attended} / ${summary.held} · '
-                                '${(summary.attended * 100 / summary.held).toStringAsFixed(0)}%\n'
-                                '${s.missed}: ${summary.missed}',
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final (index, title) in [
-                      s.studentHistoryTab,
-                      s.termGrades,
-                      s.studentContactsTab,
-                    ].indexed)
-                      ChoiceChip(
-                        label: Text(title),
-                        showCheckmark: false,
-                        selected: _section == index,
-                        onSelected: (_) => setState(() => _section = index),
+                    Expanded(
+                      child: JournalMetric(
+                        label: s.averageGrade,
+                        value: summary.averages.isEmpty
+                            ? '—'
+                            : summary.averages.entries
+                                  .map(
+                                    (item) =>
+                                        '${item.value.toStringAsFixed(2)} / ${item.key}',
+                                  )
+                                  .join(' · '),
+                        color: journalScheduleGreen(context),
+                        detail: summary.averages.isEmpty ? s.noGrades : null,
                       ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: JournalMetric(
+                        label: s.attendance,
+                        value: summary.held == 0
+                            ? '—'
+                            : '${(summary.attended * 100 / summary.held).toStringAsFixed(0)}%',
+                        detail: '${s.missed}: ${summary.missed}',
+                      ),
+                    ),
                   ],
+                ),
+                const SizedBox(height: 10),
+                JournalSegments<int>(
+                  options: [
+                    (0, s.studentHistoryTab),
+                    (1, s.termGrades),
+                    (2, s.studentContactsTab),
+                  ],
+                  selected: _section,
+                  onSelected: (index) => setState(() => _section = index),
                 ),
                 const SizedBox(height: 8),
                 if (_section == 1) ...[
                   Align(
                     alignment: Alignment.centerLeft,
                     child: OutlinedButton.icon(
-                      icon: const Icon(Icons.fact_check_outlined),
+                      icon: const Icon(LucideIcons.fileCheck),
                       label: Text(s.termGrades),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -1255,7 +1274,7 @@ class _StudentCardPageState extends State<StudentCardPage> {
               if (entry?.comment.isNotEmpty == true) entry!.comment,
             ].join('\n'),
           ),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(LucideIcons.chevronRight),
           onTap: () => Navigator.pop(context, lesson),
         ),
       ),

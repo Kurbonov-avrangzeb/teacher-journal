@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/student_attention.dart';
 import '../data/teaching_models.dart';
@@ -64,7 +65,7 @@ class _StudentAttentionPageState extends State<StudentAttentionPage> {
               children: [
                 SectionTitle(widget.name),
                 OutlinedButton.icon(
-                  icon: const Icon(Icons.date_range_outlined),
+                  icon: const Icon(LucideIcons.calendar),
                   label: Text(
                     '${fullDate(_range.start)} – ${fullDate(_range.end)}',
                   ),
@@ -118,7 +119,7 @@ class _StudentAttentionPageState extends State<StudentAttentionPage> {
                             .map((rule) => labels[rule])
                             .join(' · '),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(LucideIcons.chevronRight),
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute<Lesson>(

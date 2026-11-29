@@ -1,6 +1,7 @@
 // Android builds use the Material widgets bundled with the Flutter SDK.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/models.dart';
 import '../data/record_management.dart';
@@ -59,7 +60,7 @@ class _GroupsPageState extends State<GroupsPage> {
       builder: (context, bounds) {
         final gutter = bounds.maxWidth > 880
             ? (bounds.maxWidth - 816) / 2
-            : 20.0;
+            : 16.0;
         return CustomScrollView(
           slivers: [
             SliverPadding(
@@ -73,30 +74,23 @@ class _GroupsPageState extends State<GroupsPage> {
                           setState(() => _query = value.trim().toLowerCase()),
                       decoration: InputDecoration(
                         labelText: s.groupSearchPrompt,
-                        prefixIcon: const Icon(Icons.search),
+                        prefixIcon: const Icon(LucideIcons.search),
                       ),
                     ),
                     const SizedBox(height: 9),
-                    Wrap(
-                      spacing: 7,
-                      children: [
-                        for (final (filter, label) in [
-                          (_GroupFilter.all, s.groupFilterAll),
-                          (_GroupFilter.favorites, s.groupFilterFavorites),
-                          (_GroupFilter.archive, s.groupFilterArchive),
-                        ])
-                          ChoiceChip(
-                            label: Text(label),
-                            selected: _filter == filter,
-                            showCheckmark: false,
-                            onSelected: (_) => setState(() => _filter = filter),
-                          ),
+                    JournalSegments<_GroupFilter>(
+                      options: [
+                        (_GroupFilter.all, s.groupFilterAll),
+                        (_GroupFilter.favorites, s.groupFilterFavorites),
+                        (_GroupFilter.archive, s.groupFilterArchive),
                       ],
+                      selected: _filter,
+                      onSelected: (value) => setState(() => _filter = value),
                     ),
                     const SizedBox(height: 8),
                     if (groups.isEmpty)
                       EmptyCard(
-                        icon: Icons.groups_outlined,
+                        icon: LucideIcons.users,
                         title: _filter == _GroupFilter.archive && query.isEmpty
                             ? s.emptyGroupArchive
                             : data.groups.isEmpty
@@ -159,7 +153,7 @@ class _GroupsPageState extends State<GroupsPage> {
                           child: Padding(
                             padding: const EdgeInsets.all(9),
                             child: Icon(
-                              Icons.groups_outlined,
+                              LucideIcons.users,
                               color: colors.primary,
                             ),
                           ),
@@ -226,7 +220,7 @@ class _GroupsPageState extends State<GroupsPage> {
                                 icon: Icon(
                                   favorites.contains(group.id)
                                       ? Icons.star
-                                      : Icons.star_outline,
+                                      : LucideIcons.star,
                                 ),
                                 color: favorites.contains(group.id)
                                     ? (colors.brightness == Brightness.dark
@@ -245,7 +239,7 @@ class _GroupsPageState extends State<GroupsPage> {
                                           showSaveError(context);
                                       },
                               ),
-                            const Icon(Icons.chevron_right, size: 18),
+                            const Icon(LucideIcons.chevronRight, size: 18),
                           ],
                         ),
                         onTap: () => Navigator.of(context).push(
@@ -272,7 +266,7 @@ class _GroupsPageState extends State<GroupsPage> {
                           builder: (_) => StudentsPage(model),
                         ),
                       ),
-                      icon: const Icon(Icons.people_outline, size: 19),
+                      icon: const Icon(LucideIcons.users, size: 19),
                       label: Text(s.students),
                     ),
                     TextButton.icon(
@@ -281,7 +275,7 @@ class _GroupsPageState extends State<GroupsPage> {
                           builder: (_) => SubjectsPage(model),
                         ),
                       ),
-                      icon: const Icon(Icons.menu_book_outlined, size: 19),
+                      icon: const Icon(LucideIcons.bookOpen, size: 19),
                       label: Text(s.subjects),
                     ),
                   ],
@@ -341,11 +335,11 @@ class _GroupPageState extends State<GroupPage> {
               onPressed: model.busy
                   ? null
                   : () => editGroup(context, model, group),
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(LucideIcons.pencil),
             ),
             IconButton(
               tooltip: s.recordActions,
-              icon: const Icon(Icons.more_vert),
+              icon: const Icon(LucideIcons.ellipsisVertical),
               onPressed: model.busy
                   ? null
                   : () async {
@@ -386,7 +380,7 @@ class _GroupPageState extends State<GroupPage> {
                       ),
                     ),
                   ),
-                  icon: const Icon(Icons.table_chart_outlined),
+                  icon: const Icon(LucideIcons.table2),
                   label: Text(s.openJournal),
                 ),
               ),
@@ -405,26 +399,19 @@ class _GroupPageState extends State<GroupPage> {
                       ),
                     ),
                   ),
-                  icon: const Icon(Icons.calendar_month_outlined),
+                  icon: const Icon(LucideIcons.calendar),
                   label: Text(s.groupSchedule),
                 ),
               ),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final (index, label) in [
-                    s.students,
-                    s.subjects,
-                    s.groupOverview,
-                  ].indexed)
-                    ChoiceChip(
-                      showCheckmark: false,
-                      label: Text(label),
-                      selected: _section == index,
-                      onSelected: (_) => setState(() => _section = index),
-                    ),
+              JournalSegments<int>(
+                options: [
+                  (0, s.students),
+                  (1, s.subjects),
+                  (2, s.groupOverview),
                 ],
+                selected: _section,
+                onSelected: (index) => setState(() => _section = index),
               ),
               const SizedBox(height: 12),
               if (_section == 2) ...[
@@ -432,7 +419,7 @@ class _GroupPageState extends State<GroupPage> {
                   spacing: 8,
                   children: [
                     OutlinedButton.icon(
-                      icon: const Icon(Icons.insights_outlined),
+                      icon: const Icon(LucideIcons.chartNoAxesColumnIncreasing),
                       label: Text(s.groupStatistics),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -445,7 +432,7 @@ class _GroupPageState extends State<GroupPage> {
                       ),
                     ),
                     OutlinedButton.icon(
-                      icon: const Icon(Icons.flag_outlined),
+                      icon: const Icon(LucideIcons.flag),
                       label: Text(s.attention),
                       onPressed: () => Navigator.push(
                         context,
@@ -456,7 +443,7 @@ class _GroupPageState extends State<GroupPage> {
                       ),
                     ),
                     OutlinedButton.icon(
-                      icon: const Icon(Icons.fact_check_outlined),
+                      icon: const Icon(LucideIcons.fileCheck),
                       label: Text(s.termGrades),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -482,7 +469,7 @@ class _GroupPageState extends State<GroupPage> {
                   ),
                 for (final subject in subjects)
                   _RecordCard(
-                    icon: Icons.menu_book_outlined,
+                    icon: LucideIcons.bookOpen,
                     name: subject.name,
                     detail: subject.archived
                         ? s.archivedRecord
@@ -525,7 +512,7 @@ class _GroupPageState extends State<GroupPage> {
                       onPressed: model.busy || group.archived
                           ? null
                           : () => editSubject(context, model, groupId: groupId),
-                      icon: const Icon(Icons.add),
+                      icon: const Icon(LucideIcons.plus),
                       label: Text(s.newSubject),
                     ),
                   ],
@@ -533,37 +520,41 @@ class _GroupPageState extends State<GroupPage> {
                 const SizedBox(height: 24),
               ],
               if (_section == 0) ...[
-                TextField(
-                  onChanged: (value) => setState(
-                    () => _studentQuery = value.trim().toLowerCase(),
-                  ),
-                  decoration: InputDecoration(
-                    labelText: s.findStudent,
-                    prefixIcon: const Icon(Icons.search),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SectionTitle(s.students),
-                if (!group.archived)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => ImportStudentsPage(model, groupId),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        onChanged: (value) => setState(
+                          () => _studentQuery = value.trim().toLowerCase(),
+                        ),
+                        decoration: InputDecoration(
+                          labelText: s.findStudent,
+                          prefixIcon: const Icon(LucideIcons.search),
                         ),
                       ),
-                      icon: const Icon(Icons.playlist_add),
-                      label: Text(s.importStudents),
                     ),
-                  ),
+                    if (!group.archived) ...[
+                      const SizedBox(width: 6),
+                      IconButton.outlined(
+                        tooltip: s.importStudents,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ImportStudentsPage(model, groupId),
+                          ),
+                        ),
+                        icon: const Icon(LucideIcons.download, size: 20),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 8),
                 if (roster.students.isEmpty)
-                  EmptyCard(icon: Icons.person_outline, title: s.noStudents),
+                  EmptyCard(icon: LucideIcons.userRound, title: s.noStudents),
                 for (final student in roster.students.where(
                   (item) => item.fullName.toLowerCase().contains(_studentQuery),
                 ))
                   _RecordCard(
-                    icon: Icons.person_outline,
+                    icon: LucideIcons.userRound,
                     name: student.fullName,
                     detail: [
                       if (student.archived)
@@ -619,21 +610,23 @@ class _GroupPageState extends State<GroupPage> {
                     },
                     edit: () => editStudent(context, model, groupId, student),
                   ),
-                const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton.icon(
-                    onPressed: model.busy || group.archived
-                        ? null
-                        : () => editStudent(context, model, groupId),
-                    icon: const Icon(Icons.person_add_outlined),
-                    label: Text(s.newStudent),
-                  ),
-                ),
               ],
             ],
           ),
         ),
+        bottomNavigationBar: _section == 0 && !group.archived
+            ? SafeArea(
+                top: false,
+                minimum: const EdgeInsets.fromLTRB(16, 5, 16, 10),
+                child: FilledButton.icon(
+                  onPressed: model.busy
+                      ? null
+                      : () => editStudent(context, model, groupId),
+                  icon: const Icon(LucideIcons.userRoundPlus),
+                  label: Text(s.newStudent),
+                ),
+              )
+            : null,
       );
     },
   );
@@ -654,48 +647,94 @@ class _GroupPageState extends State<GroupPage> {
   }
 }
 
-class SubjectsPage extends StatelessWidget {
+class SubjectsPage extends StatefulWidget {
   const SubjectsPage(this.model, {super.key});
 
   final JournalViewModel model;
+
+  @override
+  State<SubjectsPage> createState() => _SubjectsPageState();
+}
+
+class _SubjectsPageState extends State<SubjectsPage> {
+  JournalViewModel get model => widget.model;
+  bool _archived = false;
+  String _query = '';
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model,
     builder: (context, _) {
       final s = context.strings;
-      final subjects = model.data!.subjects;
+      final subjects = model.data!.subjects
+          .where(
+            (subject) =>
+                subject.archived == _archived &&
+                subject.name.toLowerCase().contains(_query),
+          )
+          .toList();
       return Scaffold(
-        appBar: AppBar(title: Text(s.subjectCatalog)),
+        appBar: AppBar(
+          title: Text(s.subjects),
+          actions: [
+            IconButton(
+              tooltip: s.newSubject,
+              onPressed: model.busy ? null : () => editSubject(context, model),
+              icon: const Icon(LucideIcons.plus),
+            ),
+          ],
+        ),
         body: SafeArea(
           top: false,
           child: PageList(
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton.icon(
-                  onPressed: model.busy
-                      ? null
-                      : () => editSubject(context, model),
-                  icon: const Icon(Icons.add),
-                  label: Text(s.newSubject),
+              TextField(
+                decoration: InputDecoration(
+                  labelText: s.subjectSearchHint,
+                  prefixIcon: const Icon(LucideIcons.search),
                 ),
+                onChanged: (value) =>
+                    setState(() => _query = value.trim().toLowerCase()),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 6),
+              JournalSegments<bool>(
+                options: [
+                  (false, s.activeCatalog),
+                  (true, s.groupFilterArchive),
+                ],
+                selected: _archived,
+                onSelected: (value) => setState(() => _archived = value),
+              ),
+              const SizedBox(height: 8),
               if (subjects.isEmpty)
                 EmptyCard(
-                  icon: Icons.menu_book_outlined,
-                  title: s.noSubjects,
-                  description: s.subjectsHint,
+                  icon: LucideIcons.bookOpen,
+                  title: _archived
+                      ? s.emptySubjectArchive
+                      : _query.isEmpty
+                      ? s.noSubjects
+                      : s.noMatch,
+                  description: _archived || _query.isNotEmpty
+                      ? null
+                      : s.subjectsHint,
                 ),
               for (final subject in subjects)
                 _RecordCard(
-                  icon: Icons.menu_book_outlined,
+                  icon: LucideIcons.bookOpen,
                   name: subject.isDemo
                       ? '${subject.name} · ${s.demoLabel}'
                       : subject.name,
                   editLabel: s.editSubject,
-                  detail: subject.archived ? s.archivedRecord : null,
+                  detail: subject.archived
+                      ? s.archivedRecord
+                      : s.subjectGroupCount(
+                          model.data!.rosters.values
+                              .where(
+                                (roster) =>
+                                    roster.subjectIds.contains(subject.id),
+                              )
+                              .length,
+                        ),
                   manage: () => manageCatalogRecord(
                     context,
                     model,
@@ -756,7 +795,7 @@ class StudentsPage extends StatelessWidget {
               if (data.students.isEmpty) Text(s.noStudents),
               for (final student in data.students)
                 _RecordCard(
-                  icon: Icons.person_outline,
+                  icon: LucideIcons.userRound,
                   name: student.fullName,
                   detail: student.archived ? s.archivedRecord : null,
                   editLabel: s.editStudent,
@@ -854,13 +893,13 @@ class _RecordCard extends StatelessWidget {
             IconButton(
               tooltip: editLabel,
               onPressed: edit,
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(LucideIcons.pencil),
             ),
             if (manage != null)
               IconButton(
                 tooltip: context.strings.recordActions,
                 onPressed: manage,
-                icon: const Icon(Icons.more_vert),
+                icon: const Icon(LucideIcons.ellipsisVertical),
               ),
           ],
         ),

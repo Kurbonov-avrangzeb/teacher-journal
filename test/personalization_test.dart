@@ -2,6 +2,7 @@ import 'dart:io';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -136,7 +137,7 @@ void main() {
         spans()[0].style!.backgroundColor,
         isNot(spans()[1].style!.backgroundColor),
       );
-      expect(find.byIcon(Icons.sticky_note_2_outlined), findsOneWidget);
+      expect(find.byIcon(LucideIcons.stickyNote), findsOneWidget);
       await render(HighlightMode.background);
       expect(
         spans()[0].style!.backgroundColor,
@@ -146,9 +147,9 @@ void main() {
       expect(spans()[0].style!.color, spans()[1].style!.color);
       expect(spans()[0].style!.backgroundColor, isNull);
       expect(spans()[1].style!.backgroundColor, isNull);
-      expect(find.byIcon(Icons.sticky_note_2_outlined), findsOneWidget);
+      expect(find.byIcon(LucideIcons.stickyNote), findsOneWidget);
       await render(HighlightMode.off, notes: false);
-      expect(find.byIcon(Icons.sticky_note_2_outlined), findsNothing);
+      expect(find.byIcon(LucideIcons.stickyNote), findsNothing);
     },
   );
 
@@ -340,7 +341,7 @@ void main() {
           ),
         );
 
-        final scale = find.widgetWithText(ChoiceChip, '100-балльная');
+        final scale = find.text('100-балльная');
         await tester.scrollUntilVisible(scale, -190, scrollable: scroll);
         await tester.pumpAndSettle();
         await tap(scale);

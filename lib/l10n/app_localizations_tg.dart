@@ -1462,4 +1462,94 @@ class AppLocalizationsTg extends AppLocalizations {
   @override
   String get settingsPersonalizationHint =>
       'Мавзӯъҳо, рангҳо, намуди журнал ва нишона';
+
+  @override
+  String get settingsTemplatesHint => 'Ибораҳои омода барои журнал';
+
+  @override
+  String get settingsImportExport => 'Воридот ва содирот';
+
+  @override
+  String get settingsTransferFormats => 'Хонандагон ва журнал · XLSX, CSV, PDF';
+
+  @override
+  String get settingsImportFormats => 'Рӯйхат аз XLSX, CSV ё матн';
+
+  @override
+  String get settingsExportFormats => 'Журнали гурӯҳ дар XLSX ё PDF';
+
+  @override
+  String settingsReminderDelay(int minutes) {
+    return '$minutes дақ пеш';
+  }
+
+  @override
+  String get markGroupLabel => 'Қайдҳо';
+
+  @override
+  String get gradesGroupLabel => 'Баҳоҳо';
+
+  @override
+  String get gradeExcellent => 'Аъло';
+
+  @override
+  String get gradeGood => 'Хуб';
+
+  @override
+  String get gradeFair => 'Қаноатбахш';
+
+  @override
+  String get gradePoor => 'Ғайриқаноатбахш';
+
+  @override
+  String get gradeVeryPoor => 'Хеле бад';
+
+  @override
+  String get paletteInkShort => 'Матн';
+
+  @override
+  String get paletteFillShort => 'Замина';
+
+  @override
+  String get paletteBothShort => 'Ҳар ду';
+
+  @override
+  String get paletteStyleHint => 'Намуди қайдҳоро иваз мекунад';
+
+  @override
+  String get extraSizes => 'Андозаҳои иловагӣ';
+
+  @override
+  String get backupContains => 'Ба нусха чӣ дохил мешавад';
+
+  @override
+  String get workWeightExample => 'Намунаи ҳисоб';
+
+  @override
+  String workWeightSummary(String average) {
+    return 'Холи миёна: $average';
+  }
+
+  @override
+  String get subjectSearchHint => 'Ҷустуҷӯи фан';
+
+  @override
+  String get activeCatalog => 'Фаъол';
+
+  @override
+  String get emptySubjectArchive => 'Бойгонии фанҳо холӣ аст';
+
+  @override
+  String subjectGroupCount(int count) {
+    return '$count гурӯҳ';
+  }
+
+  @override
+  String get recurringShort => 'Мунтазам';
+
+  @override
+  String get oneTimeShort => 'Якдафъаина';
+
+  @override
+  String get recentLessonsLabel => 'Дарсҳои охирин';
 }

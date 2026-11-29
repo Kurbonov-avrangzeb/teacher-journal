@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 
 import '../data/teaching_models.dart';
@@ -159,7 +160,7 @@ class _EntryEditorState extends State<EntryEditor> {
           tooltip: context.strings.commentTemplates,
           onPressed: () =>
               insertCommentTemplate(context, controller, widget.templates),
-          icon: const Icon(Icons.notes_outlined),
+          icon: const Icon(LucideIcons.messagesSquare),
         );
 
   Widget _gradeFields(BuildContext context, int index) {
@@ -285,7 +286,7 @@ class _EntryEditorState extends State<EntryEditor> {
                     ),
                     IconButton(
                       tooltip: s.close,
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(LucideIcons.x),
                       onPressed: _dismiss,
                     ),
                   ],

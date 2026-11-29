@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/journal_search.dart';
 import '../data/teaching_models.dart';
@@ -142,7 +143,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                 autofocus: true,
                 decoration: InputDecoration(
                   labelText: s.globalSearch,
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const Icon(LucideIcons.search),
                 ),
                 onChanged: (value) => setState(
                   () => _results = value.trim().isEmpty
@@ -168,11 +169,11 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                         final hit = hits[index];
                         return ListTile(
                           leading: Icon(switch (hit.kind) {
-                            SearchKind.student => Icons.person_outline,
-                            SearchKind.group => Icons.groups_outlined,
-                            SearchKind.subject => Icons.menu_book_outlined,
-                            SearchKind.topic => Icons.event_note_outlined,
-                            SearchKind.comment => Icons.comment_outlined,
+                            SearchKind.student => LucideIcons.userRound,
+                            SearchKind.group => LucideIcons.users,
+                            SearchKind.subject => LucideIcons.bookOpen,
+                            SearchKind.topic => LucideIcons.calendarDays,
+                            SearchKind.comment => LucideIcons.messageSquare,
                           }),
                           title: Text(
                             hit.title,

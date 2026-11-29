@@ -161,7 +161,7 @@ void main() {
       await tap(tester, find.byType(BackButton));
       expect(find.text('4'), findsOneWidget);
       await tap(tester, find.byType(BackButton));
-      await tap(tester, find.widgetWithText(ChoiceChip, 'Обзор'));
+      await tap(tester, find.text('Обзор').hitTestable().first);
       await tap(tester, find.text('Статистика группы'));
       expect(find.text('100%'), findsOneWidget);
       expect(find.text('4.00'), findsOneWidget);

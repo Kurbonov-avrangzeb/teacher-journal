@@ -488,5 +488,54 @@
   "settingsCalendarHint": "Периоды, каникулы и выходные",
   "settingsBellsHint": "Время начала и окончания уроков",
   "settingsWorkTypesHint": "Типы оценок и их вклад в средний балл",
-  "settingsPersonalizationHint": "Темы, цвета, оформление журнала и значок"
+  "settingsPersonalizationHint": "Темы, цвета, оформление журнала и значок",
+  "settingsTemplatesHint": "Готовые формулировки для журнала",
+  "settingsImportExport": "Импорт и экспорт",
+  "settingsTransferFormats": "Ученики и журнал · XLSX, CSV, PDF",
+  "settingsImportFormats": "Список из XLSX, CSV или текста",
+  "settingsExportFormats": "Журнал группы в XLSX или PDF",
+  "settingsReminderDelay": "За {minutes} мин",
+  "markGroupLabel": "Отметки",
+  "gradesGroupLabel": "Оценки",
+  "gradeExcellent": "Отлично",
+  "gradeGood": "Хорошо",
+  "gradeFair": "Удовлетворительно",
+  "gradePoor": "Неудовлетворительно",
+  "gradeVeryPoor": "Очень плохо",
+  "paletteInkShort": "Текст",
+  "paletteFillShort": "Фон",
+  "paletteBothShort": "Оба",
+  "paletteStyleHint": "Меняет оформление отметок",
+  "extraSizes": "Дополнительные размеры",
+  "backupContains": "Что входит в копию",
+  "workWeightExample": "Пример расчёта",
+  "workWeightSummary": "Средний балл: {average}",
+  "@settingsReminderDelay": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@workWeightSummary": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectSearchHint": "Найти предмет",
+  "activeCatalog": "Активные",
+  "emptySubjectArchive": "Архив предметов пуст",
+  "subjectGroupCount": "{count, plural, one{{count} группа} few{{count} группы} many{{count} групп} other{{count} группы}}",
+  "@subjectGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recurringShort": "Регулярное",
+  "oneTimeShort": "Разовое",
+  "recentLessonsLabel": "Последние уроки"
 }

@@ -1,6 +1,7 @@
 // Android builds use the Material widgets bundled with the Flutter SDK.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 
 import '../data/teaching_models.dart';
@@ -170,11 +171,7 @@ class TodayPage extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 12),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.calendar_today_outlined,
-                      color: colors.primary,
-                      size: 19,
-                    ),
+                    Icon(LucideIcons.calendar, color: colors.primary, size: 19),
                     const SizedBox(width: 9),
                     Expanded(
                       child: Text(
@@ -190,7 +187,7 @@ class TodayPage extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: s.topicSearch,
-                      icon: const Icon(Icons.search),
+                      icon: const Icon(LucideIcons.search),
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute<void>(
@@ -216,11 +213,11 @@ class TodayPage extends StatelessWidget {
             if (todayLessons.isEmpty)
               Card(
                 child: ListTile(
-                  leading: const Icon(Icons.event_available_outlined),
+                  leading: const Icon(LucideIcons.calendarCheck),
                   title: Text(s.noLessons),
                   trailing: IconButton(
                     tooltip: s.oneOff,
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(LucideIcons.plus),
                     onPressed: () =>
                         editSchedule(context, model, today, recurring: false),
                   ),
@@ -266,7 +263,7 @@ class _WeekPageState extends State<WeekPage> {
           children: [
             _PeriodArrow(
               tooltip: s.previousWeek,
-              icon: Icons.chevron_left,
+              icon: LucideIcons.chevronLeft,
               onPressed: () =>
                   setState(() => _selectedWeek = shiftDay(start, -7)),
             ),
@@ -292,7 +289,7 @@ class _WeekPageState extends State<WeekPage> {
             ),
             _PeriodArrow(
               tooltip: s.nextWeek,
-              icon: Icons.chevron_right,
+              icon: LucideIcons.chevronRight,
               onPressed: () =>
                   setState(() => _selectedWeek = shiftDay(start, 7)),
             ),
@@ -303,7 +300,7 @@ class _WeekPageState extends State<WeekPage> {
                 foregroundColor: Theme.of(context).colorScheme.onSurface,
               ),
               onPressed: () => setState(() => _selectedWeek = null),
-              icon: const Icon(Icons.calendar_today_outlined, size: 16),
+              icon: const Icon(LucideIcons.calendar, size: 16),
               label: Text(s.today),
             ),
           ],
@@ -325,11 +322,11 @@ class _WeekPageState extends State<WeekPage> {
                   builder: (_) => SchedulePhotoPage(model),
                 ),
               ),
-              icon: const Icon(Icons.image_outlined, size: 20),
+              icon: const Icon(LucideIcons.image, size: 20),
             ),
             PopupMenuButton<bool>(
               tooltip: s.addScheduleLesson,
-              icon: const Icon(Icons.add),
+              icon: const Icon(LucideIcons.plus),
               onSelected: (recurring) => editSchedule(
                 context,
                 model,
@@ -343,7 +340,7 @@ class _WeekPageState extends State<WeekPage> {
             ),
             PopupMenuButton<int>(
               tooltip: s.scheduleActions,
-              icon: const Icon(Icons.more_horiz),
+              icon: const Icon(LucideIcons.ellipsis),
               onSelected: (action) => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => switch (action) {
@@ -394,7 +391,7 @@ class _WeekPageState extends State<WeekPage> {
               children: [
                 if (lessons.isEmpty && config.bells.isEmpty)
                   EmptyCard(
-                    icon: Icons.calendar_view_week_outlined,
+                    icon: LucideIcons.calendarDays,
                     title: s.noSchedule,
                     description: s.weekHint,
                   )
@@ -466,7 +463,7 @@ class _MonthPageState extends State<MonthPage> {
                       onPressed: () => setState(
                         () => _selected = DateTime(start.year, start.month - 1),
                       ),
-                      icon: const Icon(Icons.chevron_left),
+                      icon: const Icon(LucideIcons.chevronLeft),
                     ),
                     Expanded(
                       child: Tooltip(
@@ -490,7 +487,7 @@ class _MonthPageState extends State<MonthPage> {
                       onPressed: () => setState(
                         () => _selected = DateTime(start.year, start.month + 1),
                       ),
-                      icon: const Icon(Icons.chevron_right),
+                      icon: const Icon(LucideIcons.chevronRight),
                     ),
                   ],
                 ),
@@ -553,7 +550,7 @@ class _MonthPageState extends State<MonthPage> {
                     ),
                     IconButton(
                       tooltip: s.oneOff,
-                      icon: const Icon(Icons.add),
+                      icon: const Icon(LucideIcons.plus),
                       onPressed: () => editSchedule(
                         context,
                         widget.model,
@@ -575,7 +572,7 @@ class _MonthPageState extends State<MonthPage> {
                   ),
                 if (selectedLessons.isEmpty)
                   EmptyCard(
-                    icon: Icons.event_available_outlined,
+                    icon: LucideIcons.calendarCheck,
                     title: s.noLessonsForDate,
                   ),
                 for (final lesson in selectedLessons)
@@ -755,7 +752,11 @@ class _NextLessonCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.schedule, size: 18, color: colors.onSurface),
+                      Icon(
+                        LucideIcons.clock3,
+                        size: 18,
+                        color: colors.onSurface,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(child: Text(shortDate(lesson.date))),
                     ],
@@ -778,7 +779,7 @@ class _NextLessonCard extends StatelessWidget {
                   const SizedBox(height: 11),
                   FilledButton.icon(
                     onPressed: () => openLessonJournal(context, model, lesson),
-                    icon: const Icon(Icons.menu_book_outlined),
+                    icon: const Icon(LucideIcons.bookOpen),
                     label: Text(s.openJournal),
                   ),
                 ],
@@ -830,8 +831,8 @@ class _WeekViewSwitch extends StatelessWidget {
       child: Row(
         children: [
           for (final (value, icon, label) in [
-            (true, Icons.grid_view_rounded, s.scheduleGrid),
-            (false, Icons.format_list_bulleted_rounded, s.scheduleList),
+            (true, LucideIcons.layoutGrid, s.scheduleGrid),
+            (false, LucideIcons.list, s.scheduleList),
           ])
             Expanded(
               child: Semantics(
@@ -954,7 +955,7 @@ class _LessonTile extends StatelessWidget {
                 IconButton(
                   tooltip: context.strings.lessonActions,
                   onPressed: () => showLesson(context, model, lesson),
-                  icon: const Icon(Icons.chevron_right),
+                  icon: const Icon(LucideIcons.chevronRight),
                 ),
               ],
             ),
@@ -1113,14 +1114,30 @@ class _WeekGrid extends StatelessWidget {
                       : bySlot[(date.weekday, number, from, to)];
                   if (date == null) {
                     content = Center(
-                      child: Text(
-                        '${minuteLabel(from)}\n${minuteLabel(to)}',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          height: 1.32,
-                          color: colors.onSurfaceVariant,
-                        ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '№$number',
+                            semanticsLabel:
+                                '${context.strings.lessonNumber} $number',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: journalLessonNumber(colors),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${minuteLabel(from)}\n${minuteLabel(to)}',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.23,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     );
                   } else if (items == null) {

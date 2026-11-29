@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 
 import '../data/student_contacts.dart';
@@ -113,7 +114,7 @@ class _StudentContactsPageState extends State<_StudentContactsPage> {
                               : () => _edit(contact.slot, contact),
                           trailing: IconButton(
                             tooltip: s.deleteForever,
-                            icon: const Icon(Icons.delete_outline),
+                            icon: const Icon(LucideIcons.trash2),
                             onPressed: _busy
                                 ? null
                                 : () async {
@@ -173,7 +174,7 @@ class _StudentContactsPageState extends State<_StudentContactsPage> {
                               ),
                             ),
                           ),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(LucideIcons.plus),
                     label: Text(s.contactAdd),
                   ),
               ],

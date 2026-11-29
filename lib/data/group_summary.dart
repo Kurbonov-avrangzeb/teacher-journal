@@ -6,12 +6,17 @@ class GroupSummary {
     this.possibleVisits,
     this.visits,
     this.scales,
+    this.gradeCounts,
+    this.recent,
   );
 
   final int lessons;
   final int possibleVisits;
   final int visits;
   final Map<int, ({int count, double mean})> scales;
+
+  final Map<int, Map<int, int>> gradeCounts;
+  final List<Lesson> recent;
 
   int get missed => possibleVisits - visits;
 
@@ -26,7 +31,13 @@ class GroupSummary {
     var possibleVisits = 0;
     var visits = 0;
     final totals = <int, (int, int, int)>{};
-    for (final lesson in completed) {
+    final gradeCounts = <int, Map<int, int>>{};
+    final recent = completed.toList()
+      ..sort((a, b) {
+        final dates = b.date.compareTo(a.date);
+        return dates != 0 ? dates : b.time.start.compareTo(a.time.start);
+      });
+    for (final lesson in recent) {
       lessons++;
       for (final member in sheet.members) {
         if (!member.includes(lesson.date)) continue;
@@ -35,6 +46,8 @@ class GroupSummary {
         if (entry?.absent == true) continue;
         visits++;
         for (final grade in entry?.grades ?? const <Grade>[]) {
+          final scale = gradeCounts.putIfAbsent(grade.scale, () => {});
+          scale.update(grade.value, (count) => count + 1, ifAbsent: () => 1);
           final (total, count, weights) = totals[grade.scale] ?? (0, 0, 0);
           totals[grade.scale] = (
             total + grade.value * grade.weight,
@@ -44,10 +57,17 @@ class GroupSummary {
         }
       }
     }
-    return GroupSummary(lessons, possibleVisits, visits, {
-      for (final MapEntry(key: scale, value: (total, count, weights))
-          in totals.entries)
-        scale: (count: count, mean: total / weights),
-    });
+    return GroupSummary(
+      lessons,
+      possibleVisits,
+      visits,
+      {
+        for (final MapEntry(key: scale, value: (total, count, weights))
+            in totals.entries)
+          scale: (count: count, mean: total / weights),
+      },
+      gradeCounts,
+      recent.take(3).toList(),
+    );
   }
 }

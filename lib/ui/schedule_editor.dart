@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 
 import '../data/teaching_models.dart';
@@ -16,6 +17,7 @@ class LessonDraft {
     this.room,
     this.groupIds,
     this.additionalWeekdays,
+    this.mode,
   );
 
   final DateRange range;
@@ -24,6 +26,7 @@ class LessonDraft {
   final String room;
   final Set<int> groupIds;
   final Set<int> additionalWeekdays;
+  final ScheduleEditMode mode;
 }
 
 Future<LessonDraft?> openScheduleEditor(
@@ -47,6 +50,7 @@ class ScheduleEditor extends StatefulWidget {
     required this.defaultDate,
     required this.initialTime,
     this.endDate,
+    this.otherModeDate,
     this.weekday,
     this.room = '',
     this.groups = const [],
@@ -63,6 +67,7 @@ class ScheduleEditor extends StatefulWidget {
   final ScheduleEditMode mode;
   final DateTime defaultDate;
   final DateTime? endDate;
+  final DateTime? otherModeDate;
   final LessonTime initialTime;
   final int? weekday;
   final String room;
@@ -86,6 +91,8 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
   );
   late final _room = TextEditingController(text: widget.room);
   late DateTime _date = widget.defaultDate;
+  late DateTime? _otherDate = widget.otherModeDate;
+  late ScheduleEditMode _mode = widget.mode;
   late DateTime _end = widget.endDate ?? _date;
   late int _weekday =
       widget.weekday ??
@@ -103,10 +110,10 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
   String? _error;
   bool _saving = false;
 
-  bool get _recurring => widget.mode == ScheduleEditMode.recurring;
+  bool get _recurring => _mode == ScheduleEditMode.recurring;
   bool get _multipleDays => _recurring && !widget.editingRule;
   bool get _bell => widget.mode == ScheduleEditMode.bell;
-  bool get _pickGroups => _recurring || widget.mode == ScheduleEditMode.oneTime;
+  bool get _pickGroups => _recurring || _mode == ScheduleEditMode.oneTime;
 
   @override
   void dispose() {
@@ -142,7 +149,7 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
     setState(() {
       if (start) {
         _date = date;
-        if (_end.isBefore(date)) _end = date;
+        if (_recurring && _end.isBefore(date)) _end = date;
       } else {
         _end = date;
       }
@@ -173,6 +180,7 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
       _room.text.trim(),
       {..._selected},
       _multipleDays ? _days.skip(1).toSet() : const {},
+      _mode,
     );
     final save = widget.onSave;
     if (save != null) {
@@ -194,6 +202,7 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
   }
 
   bool get _dirty =>
+      _mode != widget.mode ||
       _number.text != '${widget.initialTime.number}' ||
       _room.text != widget.room ||
       _date != widget.defaultDate ||
@@ -255,6 +264,26 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
       for (final group in widget.groups) group.subjectId: group.subjectName,
     };
     final fields = <Widget>[
+      if (widget.otherModeDate != null) ...[
+        JournalSegments<ScheduleEditMode>(
+          options: [
+            (ScheduleEditMode.recurring, s.recurringShort),
+            (ScheduleEditMode.oneTime, s.oneTimeShort),
+          ],
+          selected: _mode,
+          onSelected: _saving
+              ? null
+              : (mode) => setState(() {
+                  if (mode == _mode) return;
+                  final previous = _date;
+                  _date = _otherDate ?? _date;
+                  _otherDate = previous;
+                  _mode = mode;
+                  _error = null;
+                }),
+        ),
+        const SizedBox(height: 8),
+      ],
       if (_pickGroups) ...[
         if (subjectNames.length > 1)
           DropdownButtonFormField<int>(
@@ -464,7 +493,7 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
           ),
           leading: IconButton(
             tooltip: s.close,
-            icon: const Icon(Icons.close),
+            icon: const Icon(LucideIcons.x),
             onPressed: _close,
           ),
         ),
@@ -502,7 +531,7 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: _save,
-                      icon: const Icon(Icons.check),
+                      icon: const Icon(LucideIcons.save),
                       label: Text(s.save),
                     ),
                   ),

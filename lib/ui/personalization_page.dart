@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 
 import '../data/models.dart';
 import '../data/personalization.dart';
+import '../data/teaching_models.dart';
 import 'components.dart';
 import 'grade_cell_content.dart';
 import 'journal_appearance_page.dart';
@@ -29,27 +31,20 @@ class PersonalizationPage extends StatelessWidget {
           child: PageList(
             children: [
               SectionTitle(s.themeModeLabel),
-              Wrap(
-                spacing: 7,
-                children: [
-                  for (final (mode, label) in [
-                    (JournalTheme.light, s.lightTheme),
-                    (JournalTheme.dark, s.darkTheme),
-                    (JournalTheme.system, s.systemTheme),
-                  ])
-                    ChoiceChip(
-                      label: Text(label),
-                      selected: mode == settings.theme,
-                      showCheckmark: false,
-                      onSelected: model.busy
-                          ? null
-                          : (_) async {
-                              if (!await model.setTheme(mode) &&
-                                  context.mounted)
-                                showSaveError(context);
-                            },
-                    ),
+              JournalSegments<JournalTheme>(
+                options: [
+                  (JournalTheme.light, s.lightTheme),
+                  (JournalTheme.dark, s.darkTheme),
+                  (JournalTheme.system, s.systemTheme),
                 ],
+                selected: settings.theme,
+                onSelected: model.busy
+                    ? null
+                    : (mode) async {
+                        if (!await model.setTheme(mode) && context.mounted) {
+                          showSaveError(context);
+                        }
+                      },
               ),
               const SizedBox(height: 12),
               SectionTitle(s.theme),
@@ -96,38 +91,51 @@ class PersonalizationPage extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 12),
-              Card(
-                child: Column(
-                  children: [
-                    for (final (icon, label, page) in [
-                      (
-                        Icons.palette_outlined,
-                        s.gradeColors,
-                        _PalettePage(model),
+              JournalRows(
+                children: [
+                  for (final (icon, label, subtitle, page) in [
+                    (
+                      LucideIcons.palette,
+                      s.gradeColors,
+                      s.paletteStyleHint,
+                      _PalettePage(model),
+                    ),
+                    (
+                      LucideIcons.table2,
+                      s.journalLayout,
+                      s.previewAppearance,
+                      JournalAppearancePage(model),
+                    ),
+                    (
+                      LucideIcons.bookOpen,
+                      s.branding,
+                      settings.personalization.title,
+                      _BrandingPage(model),
+                    ),
+                    (
+                      LucideIcons.pipette,
+                      s.accentColor,
+                      null,
+                      _ThemesPage(model),
+                    ),
+                  ])
+                    ListTile(
+                      leading: Icon(icon),
+                      title: Text(label),
+                      subtitle: subtitle == null
+                          ? null
+                          : Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                      trailing: const Icon(LucideIcons.chevronRight),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(builder: (_) => page),
                       ),
-                      (
-                        Icons.colorize_outlined,
-                        s.accentColor,
-                        _ThemesPage(model),
-                      ),
-                      (Icons.style_outlined, s.branding, _BrandingPage(model)),
-                      (
-                        Icons.table_rows_outlined,
-                        s.journalLayout,
-                        JournalAppearancePage(model),
-                      ),
-                    ])
-                      ListTile(
-                        leading: Icon(icon),
-                        title: Text(label),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(builder: (_) => page),
-                        ),
-                      ),
-                  ],
-                ),
+                    ),
+                ],
               ),
               const SizedBox(height: 20),
               SectionTitle(s.previewAppearance),
@@ -136,7 +144,8 @@ class PersonalizationPage extends StatelessWidget {
                 palette: settings.personalization.palette,
               ),
               const SizedBox(height: 16),
-              OutlinedButton(
+              TextButton.icon(
+                icon: const Icon(LucideIcons.refreshCcw, size: 18),
                 onPressed: model.busy
                     ? null
                     : () async {
@@ -157,7 +166,7 @@ class PersonalizationPage extends StatelessWidget {
                           _launcherMessage(context, model);
                         }
                       },
-                child: Text(s.resetPersonalization),
+                label: Text(s.resetPersonalization),
               ),
             ],
           ),
@@ -206,39 +215,50 @@ class _ThemeTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
+                  clipBehavior: Clip.antiAlias,
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: preview.surface,
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Stack(
                     children: [
-                      Container(
-                        width: 37,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: preview.primary,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          for (final color in [
-                            preview.primaryContainer,
-                            preview.surfaceContainerHighest,
-                            preview.secondaryContainer,
-                          ])
-                            Expanded(
-                              child: Container(
-                                height: 9,
-                                margin: const EdgeInsets.only(right: 3),
-                                color: color,
-                              ),
-                            ),
+                          _PreviewBar(color: preview.primary, width: 34),
+                          const SizedBox(height: 4),
+                          _PreviewBar(color: preview.surfaceContainerHighest),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              for (final color in [
+                                preview.primaryContainer,
+                                preview.surfaceContainerHighest,
+                                preview.secondaryContainer,
+                                preview.outlineVariant,
+                              ])
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                      end: 3,
+                                    ),
+                                    child: _PreviewBar(color: color),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ],
                       ),
+                      if (selected)
+                        Align(
+                          alignment: AlignmentDirectional.topEnd,
+                          child: Icon(
+                            LucideIcons.circleCheck,
+                            size: 15,
+                            color: preview.primary,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -256,6 +276,23 @@ class _ThemeTile extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PreviewBar extends StatelessWidget {
+  const _PreviewBar({required this.color, this.width = double.infinity});
+
+  final Color color;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: 7,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(4),
+    ),
+  );
 }
 
 bool get _android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -336,7 +373,14 @@ class _ColorButton extends StatelessWidget {
         message: code,
         child: Semantics(
           label: context.strings.chooseColor,
-          child: _Swatch(value: value),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _Swatch(value: value),
+              const SizedBox(width: 5),
+              const Icon(LucideIcons.chevronRight, size: 15),
+            ],
+          ),
         ),
       ),
     );
@@ -349,12 +393,12 @@ class _Swatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 24,
-    height: 24,
+    width: 19,
+    height: 19,
     decoration: BoxDecoration(
       color: preferenceColor(value),
-      borderRadius: BorderRadius.circular(6),
-      border: Border.all(color: Theme.of(context).colorScheme.outline),
+      shape: BoxShape.circle,
+      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
     ),
   );
 }
@@ -465,12 +509,19 @@ class _PalettePageState extends State<_PalettePage> {
       null => null,
     };
     final marks = {
-      'absence': '${s.absenceColor} (${s.absence})',
-      'question': s.questionColor,
-      'plus': s.plusColor,
-      'minus': s.minusColor,
-      'text': s.textColorMark,
+      'absence': (s.absence, s.absenceColor),
+      'question': ('•', s.questionColor),
+      'plus': ('+', s.plusColor),
+      'minus': ('−', s.minusColor),
+      'text': ('Aa', s.textColorMark),
     };
+    final gradeLabels = [
+      s.gradeVeryPoor,
+      s.gradePoor,
+      s.gradeFair,
+      s.gradeGood,
+      s.gradeExcellent,
+    ];
     return _PreferencePage(
       title: s.gradeColors,
       onSave: error != null || _saving
@@ -490,6 +541,7 @@ class _PalettePageState extends State<_PalettePage> {
         Card(
           child: SwitchListTile(
             title: Text(s.highlightMode),
+            subtitle: Text(s.paletteStyleHint),
             value: _draft.mode != HighlightMode.off,
             onChanged: (enabled) {
               if (!enabled) _lastMode = _draft.mode;
@@ -501,55 +553,35 @@ class _PalettePageState extends State<_PalettePage> {
             },
           ),
         ),
-        if (_draft.mode != HighlightMode.off)
-          Wrap(
-            spacing: 6,
+        if (_draft.mode != HighlightMode.off) ...[
+          const SizedBox(height: 4),
+          JournalSegments<HighlightMode>(
+            options: [
+              (HighlightMode.text, s.paletteInkShort),
+              (HighlightMode.background, s.paletteFillShort),
+              (HighlightMode.both, s.paletteBothShort),
+            ],
+            selected: _draft.mode,
+            onSelected: (mode) =>
+                setState(() => _draft = _draft.copyWith(mode: mode)),
+          ),
+        ],
+        const SizedBox(height: 4),
+        JournalSegments<bool>(
+          options: [(false, s.gradeScale5), (true, s.gradeScale100)],
+          selected: _hundred,
+          onSelected: (value) => setState(() => _hundred = value),
+        ),
+        const SizedBox(height: 8),
+        if (!_hundred) ...[
+          SectionTitle(s.gradesGroupLabel),
+          JournalRows(
             children: [
-              for (final (mode, label) in [
-                (HighlightMode.text, s.inkHighlight),
-                (HighlightMode.background, s.fillHighlight),
-                (HighlightMode.both, s.bothHighlight),
-              ])
-                ChoiceChip(
-                  label: Text(label),
-                  selected: _draft.mode == mode,
-                  showCheckmark: false,
-                  onSelected: (_) =>
-                      setState(() => _draft = _draft.copyWith(mode: mode)),
-                ),
+              for (var grade = 5; grade >= 1; grade--)
+                _markRow('$grade', '$grade', gradeLabels[grade - 1]),
             ],
           ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          children: [
-            ChoiceChip(
-              label: Text(s.gradeScale5),
-              selected: !_hundred,
-              showCheckmark: false,
-              onSelected: (_) => setState(() => _hundred = false),
-            ),
-            ChoiceChip(
-              label: Text(s.gradeScale100),
-              selected: _hundred,
-              showCheckmark: false,
-              onSelected: (_) => setState(() => _hundred = true),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (!_hundred)
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (var grade = 5; grade >= 1; grade--) ...[
-                  if (grade != 5) const Divider(height: 1),
-                  _markRow('$grade', '$grade'),
-                ],
-              ],
-            ),
-          ),
+        ],
         if (_hundred) ...[
           SectionTitle(s.hundredPointColors),
           if (error != null)
@@ -595,7 +627,7 @@ class _PalettePageState extends State<_PalettePage> {
                         bands: [..._draft.bands]..removeAt(index),
                       );
                     }),
-                    icon: const Icon(Icons.remove_circle_outline),
+                    icon: const Icon(LucideIcons.circleMinus),
                   ),
                 ],
               ),
@@ -612,34 +644,26 @@ class _PalettePageState extends State<_PalettePage> {
                       ],
                     );
                   }),
-            icon: const Icon(Icons.add),
+            icon: const Icon(LucideIcons.plus),
             label: Text(s.addBand),
           ),
         ],
         const SizedBox(height: 12),
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (final (index, item) in marks.entries.indexed) ...[
-                if (index != 0) const Divider(height: 1),
-                _markRow(item.key, item.value),
-              ],
-            ],
-          ),
-        ),
-        SwitchListTile(
-          title: Text(s.commentIndicators),
-          value: _draft.comments,
-          onChanged: (value) =>
-              setState(() => _draft = _draft.copyWith(comments: value)),
+        SectionTitle(s.markGroupLabel),
+        JournalRows(
+          children: [
+            for (final item in marks.entries)
+              _markRow(item.key, item.value.$1, item.value.$2),
+            SwitchListTile(
+              title: Text(s.commentIndicators),
+              value: _draft.comments,
+              onChanged: (value) =>
+                  setState(() => _draft = _draft.copyWith(comments: value)),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
-        SectionTitle(s.previewAppearance),
-        JournalSample(
-          appearance: widget.model.data!.settings.journal,
-          palette: _draft,
-        ),
+        _PaletteSample(palette: _draft),
         const SizedBox(height: 12),
         OutlinedButton(
           onPressed: () => setState(() {
@@ -652,22 +676,28 @@ class _PalettePageState extends State<_PalettePage> {
     );
   }
 
-  Widget _markRow(String key, String label) {
+  Widget _markRow(String key, String glyph, String label) {
     final color = _draft.colors[key]!;
     final scheme = Theme.of(context).colorScheme;
     return ListTile(
-      title: Text(
-        label,
-        style: int.tryParse(key) == null
-            ? null
-            : TextStyle(
-                fontWeight: FontWeight.w700,
-                color: readableColor(
-                  preferenceColor(color),
-                  scheme.surfaceContainerLowest,
-                ),
-              ),
+      minTileHeight: 48,
+      minLeadingWidth: 22,
+      leading: SizedBox(
+        width: 26,
+        child: Text(
+          glyph,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: readableColor(
+              preferenceColor(color),
+              scheme.surfaceContainerLowest,
+            ),
+          ),
+        ),
       ),
+      title: Text(label),
       trailing: _ColorButton(
         key: ValueKey('palette-$key'),
         value: color,
@@ -695,6 +725,54 @@ class _PalettePageState extends State<_PalettePage> {
         ],
         onChanged: (value) => update(int.tryParse(value) ?? -1),
       );
+}
+
+class _PaletteSample extends StatelessWidget {
+  const _PaletteSample({required this.palette});
+
+  final ScorePalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(9),
+        child: Wrap(
+          spacing: 5,
+          runSpacing: 5,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(context.strings.previewAppearance),
+            for (final entry in [
+              const JournalEntry(grades: [Grade(5, 5)]),
+              const JournalEntry(grades: [Grade(4, 5)]),
+              const JournalEntry(grades: [Grade(3, 5)]),
+              const JournalEntry(absent: true),
+              JournalEntry(
+                question: QuestionStatus.open,
+                comment: context.strings.exampleComment,
+              ),
+            ])
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainer,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: colors.outlineVariant),
+                ),
+                child: GradeCellContent(
+                  entry: entry,
+                  palette: palette,
+                  appearance: const JournalAppearance(),
+                  surface: colors.surfaceContainer,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ThemesPage extends StatefulWidget {
@@ -835,17 +913,19 @@ class _BrandingPageState extends State<_BrandingPage> {
               if (mounted) setState(() => _saving = false);
             },
       children: [
-        SectionTitle(s.branding),
-        Card(
-          child: ListTile(
-            leading: _image(_icon, 52),
-            title: Text(
-              title.isEmpty ? Personalization.standardTitle : title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleLarge,
-            ),
-            subtitle: Text(labels[_icon]!),
+        Center(
+          child: Column(
+            children: [
+              _image(_icon, 64),
+              const SizedBox(height: 6),
+              Text(
+                title.isEmpty ? Personalization.standardTitle : title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge,
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 14),

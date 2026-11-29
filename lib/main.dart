@@ -4,6 +4,7 @@ import 'dart:convert';
 // Android builds use the Material widgets bundled with the Flutter SDK.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
@@ -26,6 +27,7 @@ import 'ui/settings.dart';
 import 'ui/theme.dart';
 
 void main() async {
+  LucideIcons.forceCompileTimeTreeShaking();
   WidgetsFlutterBinding.ensureInitialized();
   final reminders = LessonReminders();
   final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -246,13 +248,9 @@ class _JournalHomeState extends State<_JournalHome> {
       );
     }
     final sections = [
-      (
-        s.schedule,
-        Icons.calendar_month_outlined,
-        Icons.calendar_month_outlined,
-      ),
-      (s.groups, Icons.people_outline, Icons.people_outline),
-      (s.settings, Icons.settings_outlined, Icons.settings_outlined),
+      (s.schedule, LucideIcons.calendar, LucideIcons.calendar),
+      (s.groups, LucideIcons.users, LucideIcons.users),
+      (s.settings, LucideIcons.settings, LucideIcons.settings),
     ];
     final now = schoolNow();
     return LayoutBuilder(
@@ -273,7 +271,7 @@ class _JournalHomeState extends State<_JournalHome> {
               if (_section == 1)
                 IconButton(
                   tooltip: s.newGroup,
-                  icon: const Icon(Icons.add),
+                  icon: const Icon(LucideIcons.plus),
                   onPressed: model.busy
                       ? null
                       : () => editGroup(context, model),
@@ -281,7 +279,7 @@ class _JournalHomeState extends State<_JournalHome> {
               else
                 IconButton(
                   tooltip: s.globalSearch,
-                  icon: const Icon(Icons.search),
+                  icon: const Icon(LucideIcons.search),
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute<void>(

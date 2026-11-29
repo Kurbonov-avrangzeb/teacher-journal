@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -127,7 +128,7 @@ class _StudentPhotoCardState extends State<StudentPhotoCard> {
               child: PopupMenuButton<bool>(
                 tooltip: photo == null ? s.addPhoto : s.changePhoto,
                 enabled: !_loading && !_saving,
-                icon: const Icon(Icons.photo_camera_outlined, size: 20),
+                icon: const Icon(LucideIcons.camera, size: 20),
                 onSelected: (add) => add ? _pick() : _remove(),
                 itemBuilder: (_) => [
                   PopupMenuItem(
@@ -153,7 +154,7 @@ class _StudentPhotoCardState extends State<StudentPhotoCard> {
             radius: 44,
             foregroundImage: photo == null ? null : MemoryImage(photo),
             child: photo == null
-                ? const Icon(Icons.person_outline, size: 38)
+                ? const Icon(LucideIcons.userRound, size: 38)
                 : null,
           ),
         ),

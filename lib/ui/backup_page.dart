@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 
 import '../data/journal_backup.dart';
@@ -19,6 +20,7 @@ class BackupPage extends StatefulWidget {
 class _BackupPageState extends State<BackupPage> {
   final _documents = const JournalDocuments();
   bool _working = false;
+  bool _encrypted = false;
   late Future<(DateTime?, bool)> _metadata = _load();
 
   Future<(DateTime?, bool)> _load() async => (
@@ -166,44 +168,72 @@ class _BackupPageState extends State<BackupPage> {
       body: SafeArea(
         child: PageList(
           children: [
-            Text(s.backupInfo),
-            const SizedBox(height: 12),
-            if (_working) const LinearProgressIndicator(),
-            FilledButton.icon(
-              onPressed: _working ? null : () => _save(),
-              icon: const Icon(Icons.save_outlined),
-              label: Text(s.makeBackup),
-            ),
-            OutlinedButton.icon(
-              onPressed: _working ? null : () => _save(encrypted: true),
-              icon: const Icon(Icons.lock_outline),
-              label: Text(s.backupEncrypted),
-            ),
-            OutlinedButton.icon(
-              onPressed: _working ? null : _restore,
-              icon: const Icon(Icons.restore),
-              label: Text(s.restoreBackup),
-            ),
             FutureBuilder<(DateTime?, bool)>(
               future: _metadata,
               builder: (context, snapshot) {
                 final (date, hasRecovery) = snapshot.data ?? (null, false);
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                final local = date?.toLocal();
+                return JournalRows(
                   children: [
-                    Text(
-                      date == null
-                          ? s.noBackup
-                          : '${s.lastBackup}: ${fullDate(date.toLocal())}',
+                    ListTile(
+                      leading: Icon(
+                        date == null
+                            ? LucideIcons.cloudUpload
+                            : LucideIcons.cloudCheck,
+                      ),
+                      title: Text(date == null ? s.noBackup : s.lastBackup),
+                      subtitle: local == null
+                          ? null
+                          : Text(
+                              '${fullDate(local)} · ${TimeOfDay.fromDateTime(local).format(context)}',
+                            ),
                     ),
                     if (hasRecovery)
-                      OutlinedButton(
-                        onPressed: _working ? null : () => _save(safety: true),
-                        child: Text(s.saveRecovery),
+                      ListTile(
+                        leading: const Icon(LucideIcons.download),
+                        title: Text(s.saveRecovery),
+                        trailing: const Icon(LucideIcons.chevronRight),
+                        onTap: _working ? null : () => _save(safety: true),
                       ),
                   ],
                 );
               },
+            ),
+            const SizedBox(height: 10),
+            if (_working) const LinearProgressIndicator(),
+            FilledButton.icon(
+              onPressed: _working ? null : () => _save(encrypted: _encrypted),
+              icon: const Icon(LucideIcons.cloudUpload),
+              label: Text(s.makeBackup),
+            ),
+            const SizedBox(height: 8),
+            JournalRows(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(LucideIcons.lockKeyhole),
+                  title: Text(s.backupEncrypted),
+                  value: _encrypted,
+                  onChanged: _working
+                      ? null
+                      : (value) => setState(() => _encrypted = value),
+                ),
+                ExpansionTile(
+                  leading: const Icon(LucideIcons.info),
+                  title: Text(s.backupContains),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                      child: Text(s.backupInfo),
+                    ),
+                  ],
+                ),
+                ListTile(
+                  leading: const Icon(LucideIcons.folderOpen),
+                  title: Text(s.restoreBackup),
+                  trailing: const Icon(LucideIcons.chevronRight),
+                  onTap: _working ? null : _restore,
+                ),
+              ],
             ),
           ],
         ),

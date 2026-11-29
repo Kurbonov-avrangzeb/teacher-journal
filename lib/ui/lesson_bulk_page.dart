@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 
 import '../data/teaching_models.dart';
@@ -240,7 +241,7 @@ class _LessonBulkPageState extends State<LessonBulkPage> {
                                   (int.tryParse(_input.text) ?? 101) > 100
                               ? null
                               : () => _next(members, int.parse(_input.text)),
-                          icon: const Icon(Icons.check),
+                          icon: const Icon(LucideIcons.check),
                         ),
                       ],
                     ),

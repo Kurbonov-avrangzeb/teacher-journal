@@ -22,7 +22,7 @@ class JournalSample extends StatefulWidget {
 }
 
 class _JournalSampleState extends State<JournalSample> {
-  int selectedRow = 0, selectedColumn = 0;
+  int selectedRow = 2, selectedColumn = -1;
 
   @override
   Widget build(BuildContext context) {
@@ -56,29 +56,38 @@ class _JournalSampleState extends State<JournalSample> {
     final line = BorderSide(
       color: colors.outline.withValues(alpha: layout.lineStrength / 100),
     );
+    var widthFactor = 1.0;
     Widget cell(int row, int col, Widget Function(Color) child) {
       final header = row == 0 || col == 0;
       var surface = header
           ? colors.surfaceContainerHigh
           : colors.surfaceContainerLow;
-      if (layout.highlightCurrent && col == 2)
-        surface = colors.tertiaryContainer;
+      if (layout.highlightCurrent && col == 3) {
+        surface = Color.alphaBlend(
+          colors.primary.withValues(alpha: .12),
+          surface,
+        );
+      }
       if (layout.highlightSelection &&
           (row == selectedRow || col == selectedColumn)) {
-        surface = colors.secondaryContainer;
+        surface = Color.alphaBlend(
+          colors.primary.withValues(alpha: .22),
+          surface,
+        );
       }
       return Container(
-        width: (col == 0 ? layout.nameWidth : layout.cellWidth) * scale,
+        width:
+            (col == 0 ? layout.nameWidth : layout.cellWidth) *
+            scale *
+            widthFactor,
         height:
-            (row == 0 ? layout.dateSize * 2.2 + 18 : layout.rowHeight) * scale,
+            (row == 0 ? layout.dateSize * 1.6 + 10 : layout.rowHeight * .76) *
+            scale,
         decoration: BoxDecoration(
           border: layout.gridLines ? Border(right: line, bottom: line) : null,
         ),
-        padding: const EdgeInsets.all(2),
         child: Material(
           color: surface,
-          borderRadius: BorderRadius.circular(7),
-          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: header
                 ? null
@@ -120,46 +129,52 @@ class _JournalSampleState extends State<JournalSample> {
       ),
     );
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  cell(0, 0, (_) => label(s.studentName, layout.nameSize)),
-                  for (var col = 1; col <= 3; col++)
-                    cell(
-                      0,
-                      col,
-                      (_) => label('${11 + col}.09', layout.dateSize),
-                    ),
-                ],
-              ),
-              for (final (index, name) in names.indexed)
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        const defaults = JournalAppearance();
+        final baseline = (defaults.nameWidth + 3 * defaults.cellWidth)
+            .toDouble();
+        widthFactor = (bounds.maxWidth / baseline).clamp(.65, 1.0);
+        return Card(
+          clipBehavior: Clip.antiAlias,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Row(
                   children: [
-                    cell(index + 1, 0, (_) => label(name, layout.nameSize)),
-                    for (final (col, entry) in entries[index].indexed)
+                    cell(0, 0, (_) => label(s.studentName, layout.nameSize)),
+                    for (var col = 1; col <= 3; col++)
                       cell(
-                        index + 1,
-                        col + 1,
-                        (surface) => GradeCellContent(
-                          entry: entry,
-                          palette: widget.palette,
-                          appearance: layout,
-                          surface: surface,
-                        ),
+                        0,
+                        col,
+                        (_) => label('${11 + col}.09', layout.dateSize),
                       ),
                   ],
                 ),
-            ],
+                for (final (index, name) in names.indexed)
+                  Row(
+                    children: [
+                      cell(index + 1, 0, (_) => label(name, layout.nameSize)),
+                      for (final (col, entry) in entries[index].indexed)
+                        cell(
+                          index + 1,
+                          col + 1,
+                          (surface) => GradeCellContent(
+                            entry: entry,
+                            palette: widget.palette,
+                            appearance: layout,
+                            surface: surface,
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

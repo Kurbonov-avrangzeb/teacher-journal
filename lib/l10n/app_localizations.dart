@@ -2906,6 +2906,174 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Темы, цвета, оформление журнала и значок'**
   String get settingsPersonalizationHint;
+
+  /// No description provided for @settingsTemplatesHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готовые формулировки для журнала'**
+  String get settingsTemplatesHint;
+
+  /// No description provided for @settingsImportExport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт и экспорт'**
+  String get settingsImportExport;
+
+  /// No description provided for @settingsTransferFormats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ученики и журнал · XLSX, CSV, PDF'**
+  String get settingsTransferFormats;
+
+  /// No description provided for @settingsImportFormats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список из XLSX, CSV или текста'**
+  String get settingsImportFormats;
+
+  /// No description provided for @settingsExportFormats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал группы в XLSX или PDF'**
+  String get settingsExportFormats;
+
+  /// No description provided for @settingsReminderDelay.
+  ///
+  /// In ru, this message translates to:
+  /// **'За {minutes} мин'**
+  String settingsReminderDelay(int minutes);
+
+  /// No description provided for @markGroupLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметки'**
+  String get markGroupLabel;
+
+  /// No description provided for @gradesGroupLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценки'**
+  String get gradesGroupLabel;
+
+  /// No description provided for @gradeExcellent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отлично'**
+  String get gradeExcellent;
+
+  /// No description provided for @gradeGood.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хорошо'**
+  String get gradeGood;
+
+  /// No description provided for @gradeFair.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удовлетворительно'**
+  String get gradeFair;
+
+  /// No description provided for @gradePoor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неудовлетворительно'**
+  String get gradePoor;
+
+  /// No description provided for @gradeVeryPoor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очень плохо'**
+  String get gradeVeryPoor;
+
+  /// No description provided for @paletteInkShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст'**
+  String get paletteInkShort;
+
+  /// No description provided for @paletteFillShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фон'**
+  String get paletteFillShort;
+
+  /// No description provided for @paletteBothShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оба'**
+  String get paletteBothShort;
+
+  /// No description provided for @paletteStyleHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Меняет оформление отметок'**
+  String get paletteStyleHint;
+
+  /// No description provided for @extraSizes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнительные размеры'**
+  String get extraSizes;
+
+  /// No description provided for @backupContains.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что входит в копию'**
+  String get backupContains;
+
+  /// No description provided for @workWeightExample.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пример расчёта'**
+  String get workWeightExample;
+
+  /// No description provided for @workWeightSummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средний балл: {average}'**
+  String workWeightSummary(String average);
+
+  /// No description provided for @subjectSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти предмет'**
+  String get subjectSearchHint;
+
+  /// No description provided for @activeCatalog.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активные'**
+  String get activeCatalog;
+
+  /// No description provided for @emptySubjectArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив предметов пуст'**
+  String get emptySubjectArchive;
+
+  /// No description provided for @subjectGroupCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} группа} few{{count} группы} many{{count} групп} other{{count} группы}}'**
+  String subjectGroupCount(int count);
+
+  /// No description provided for @recurringShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярное'**
+  String get recurringShort;
+
+  /// No description provided for @oneTimeShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разовое'**
+  String get oneTimeShort;
+
+  /// No description provided for @recentLessonsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последние уроки'**
+  String get recentLessonsLabel;
 }
 
 class _AppLocalizationsDelegate

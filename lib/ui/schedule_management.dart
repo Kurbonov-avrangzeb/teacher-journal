@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/teaching_models.dart';
 import 'components.dart';
@@ -60,6 +61,9 @@ Future<void> editSchedule(
           : s.editRule,
       mode: recurring ? ScheduleEditMode.recurring : ScheduleEditMode.oneTime,
       defaultDate: start,
+      otherModeDate: rule == null
+          ? (recurring ? dayOnly(anchor) : config.year.start)
+          : null,
       endDate: end.isBefore(start) ? start : end,
       initialTime:
           rule?.time ??
@@ -81,7 +85,7 @@ Future<void> editSchedule(
       editingRule: rule != null,
       earliestDate: rule == null ? null : today,
       onSave: (draft) => model.updateTeaching((db) async {
-        if (recurring) {
+        if (draft.mode == ScheduleEditMode.recurring) {
           await db.saveRule(
             weekday: draft.weekday,
             range: draft.range,
@@ -147,7 +151,7 @@ class GroupSchedulePage extends StatelessWidget {
                       groupId: groupId,
                       subjectId: subjectId,
                     ),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(LucideIcons.plus),
                     label: Text(s.assignSchedule),
                   ),
                 ),
@@ -195,7 +199,7 @@ class RuleCard extends StatelessWidget {
           onTap: () => _manage(context, editable),
           trailing: IconButton(
             tooltip: s.recordActions,
-            icon: const Icon(Icons.more_vert),
+            icon: const Icon(LucideIcons.ellipsisVertical),
             onPressed: () => _manage(context, editable),
           ),
         ),

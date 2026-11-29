@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/teaching_models.dart';
 import 'components.dart';
@@ -66,7 +67,7 @@ class _LessonDetailsPageState extends State<LessonDetailsPage> {
                           );
                         }
                       },
-                icon: const Icon(Icons.history),
+                icon: const Icon(LucideIcons.history),
                 label: Text(s.copyPriorTopic),
               ),
             ),
@@ -161,7 +162,7 @@ class _LessonTopicSearchPageState extends State<LessonTopicSearchPage> {
             children: [
               TextField(
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const Icon(LucideIcons.search),
                   labelText: s.lessonTopic,
                 ),
                 onChanged: (value) => setState(() {
@@ -180,7 +181,7 @@ class _LessonTopicSearchPageState extends State<LessonTopicSearchPage> {
                   ListTile(
                     title: Text(topic),
                     subtitle: Text(fullDate(date)),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: const Icon(LucideIcons.chevronRight),
                     onTap: () async {
                       final lessons = await widget.model.teaching.lessons(
                         DateRange(date, date),

@@ -75,7 +75,7 @@ void main() {
     await tap(tester, find.text('Сохранить'));
     expect(find.text('Ҷӯраева Нигора'), findsOneWidget);
 
-    await tap(tester, find.widgetWithText(ChoiceChip, 'Предметы'));
+    await tap(tester, find.text('Предметы').hitTestable().first);
     await tap(tester, find.text('Новый предмет'));
     await tester.enterText(fields, 'Физика');
     await tap(tester, find.text('Сохранить'));
@@ -90,7 +90,7 @@ void main() {
       model.data!.settings.favoriteGroups,
       contains(model.data!.groups.single.id),
     );
-    await tap(tester, find.widgetWithText(ChoiceChip, 'Избранные'));
+    await tap(tester, find.text('Избранные').hitTestable().first);
     await tester.enterText(find.byType(TextField), 'ҷӯра');
     await tester.pumpAndSettle();
     expect(find.text('11 «В»'), findsOneWidget);
@@ -122,7 +122,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Персонализация').hitTestable(), findsOneWidget);
       await tap(tester, find.text('Персонализация'));
-      await tap(tester, find.widgetWithText(ChoiceChip, 'Тёмная'));
+      await tap(tester, find.text('Тёмная'));
       await tap(tester, find.byType(BackButton));
       expect(model.data!.settings.theme, JournalTheme.dark);
       expect(

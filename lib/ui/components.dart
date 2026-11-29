@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import 'theme.dart';
 
 extension JournalStrings on BuildContext {
   AppLocalizations get strings => AppLocalizations.of(this)!;
@@ -110,4 +111,125 @@ void showSaveError(BuildContext context) {
   ScaffoldMessenger.of(
     context,
   ).showSnackBar(SnackBar(content: Text(context.strings.saveError)));
+}
+
+class JournalRows extends StatelessWidget {
+  const JournalRows({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        for (final (index, child) in children.indexed) ...[
+          if (index > 0) const Divider(height: 1),
+          child,
+        ],
+      ],
+    ),
+  );
+}
+
+class JournalSegments<T> extends StatelessWidget {
+  const JournalSegments({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<(T, String)> options;
+  final T selected;
+  final ValueChanged<T>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: SegmentedButton<T>(
+        showSelectedIcon: false,
+        expandedInsets: EdgeInsets.zero,
+        segments: [
+          for (final (value, label) in options)
+            ButtonSegment(
+              value: value,
+              label: Text(label, textAlign: TextAlign.center),
+            ),
+        ],
+        selected: {selected},
+        onSelectionChanged: onSelected == null
+            ? null
+            : (values) => onSelected!(values.single),
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+          ),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: colors.outlineVariant),
+          ),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+          ),
+          minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+          textStyle: WidgetStatePropertyAll(theme.textTheme.labelLarge),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? journalControlFill(colors)
+                : Colors.transparent,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? journalControlInk(colors)
+                : colors.onSurface,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class JournalMetric extends StatelessWidget {
+  const JournalMetric({
+    super.key,
+    required this.label,
+    required this.value,
+    this.detail,
+    this.color,
+  });
+
+  final String label;
+  final String value;
+  final String? detail;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: theme.textTheme.labelMedium),
+            const SizedBox(height: 3),
+            Text(
+              value,
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: color ?? theme.colorScheme.primary,
+              ),
+            ),
+            if (detail != null) Text(detail!, style: theme.textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
 }

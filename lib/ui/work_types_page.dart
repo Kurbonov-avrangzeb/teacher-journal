@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/database.dart';
 import 'components.dart';
@@ -18,12 +19,12 @@ String workTypeLabel(BuildContext context, String id) {
 }
 
 IconData workTypeIcon(String id) => switch (id) {
-  'oral' => Icons.record_voice_over_outlined,
-  'independent' => Icons.edit_outlined,
-  'test' => Icons.fact_check_outlined,
-  'dictation' => Icons.hearing,
-  'report' => Icons.article_outlined,
-  _ => Icons.bookmark_outline,
+  'oral' => LucideIcons.mic,
+  'independent' => LucideIcons.pencil,
+  'test' => LucideIcons.fileCheck,
+  'dictation' => LucideIcons.ear,
+  'report' => LucideIcons.fileText,
+  _ => LucideIcons.bookmark,
 };
 
 class WorkTypesPage extends StatefulWidget {
@@ -55,53 +56,108 @@ class _WorkTypesPageState extends State<WorkTypesPage> {
                     ? Text(s.loadError)
                     : const CircularProgressIndicator(),
               );
+            final currentWeight = values['current'] ?? 1;
+            final testWeight = values['test'] ?? 1;
+            final example =
+                (4 * currentWeight + 5 * testWeight) /
+                (currentWeight + testWeight);
             return PageList(
               children: [
-                for (final id in defaultWorkTypes)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: DropdownButtonFormField<int>(
-                      initialValue: values[id] ?? 1,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: workTypeLabel(context, id),
-                        prefixIcon: Icon(workTypeIcon(id)),
-                      ),
-                      items: [
-                        for (var weight = 1; weight <= 5; weight++)
-                          DropdownMenuItem(
-                            value: weight,
-                            child: Text('${s.workWeight} · $weight'),
-                          ),
-                      ],
-                      onChanged: _saving
-                          ? null
-                          : (value) => setState(
-                              () => _draft = {...values, id: value!},
+                Text(
+                  s.settingsWorkTypesHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                JournalRows(
+                  children: [
+                    for (final id in defaultWorkTypes)
+                      ListTile(
+                        leading: Icon(workTypeIcon(id)),
+                        title: Text(workTypeLabel(context, id)),
+                        trailing: SizedBox(
+                          width: 72,
+                          child: DropdownButtonFormField<int>(
+                            key: ValueKey((id, values[id])),
+                            initialValue: values[id] ?? 1,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 8,
+                              ),
                             ),
+                            items: [
+                              for (var weight = 1; weight <= 5; weight++)
+                                DropdownMenuItem(
+                                  value: weight,
+                                  child: Text(
+                                    '$weight',
+                                    semanticsLabel: '${s.workWeight} $weight',
+                                  ),
+                                ),
+                            ],
+                            onChanged: _saving
+                                ? null
+                                : (value) => setState(
+                                    () => _draft = {...values, id: value!},
+                                  ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(LucideIcons.calculator),
+                    title: Text(s.workWeightExample),
+                    subtitle: Text(
+                      '4 × $currentWeight + 5 × $testWeight · ${s.workWeightSummary(example.toStringAsFixed(2))}',
                     ),
                   ),
-                FilledButton(
-                  onPressed: _saving || _draft == null
-                      ? null
-                      : () async {
-                          setState(() => _saving = true);
-                          final ok = await widget.model.updateExtras(
-                            (db) => db.saveWorkWeights(values),
-                          );
-                          if (!context.mounted) return;
-                          if (ok) {
-                            Navigator.pop(context);
-                          } else {
-                            setState(() => _saving = false);
-                            showSaveError(context);
-                          }
-                        },
-                  child: Text(s.save),
                 ),
               ],
             );
           },
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(16, 5, 16, 10),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: s.resetAppearance,
+              onPressed: _saving
+                  ? null
+                  : () => setState(
+                      () => _draft = {for (final id in defaultWorkTypes) id: 1},
+                    ),
+              icon: const Icon(LucideIcons.refreshCcw),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: FilledButton(
+                onPressed: _saving || _draft == null
+                    ? null
+                    : () async {
+                        setState(() => _saving = true);
+                        final ok = await widget.model.updateExtras(
+                          (db) => db.saveWorkWeights(_draft!),
+                        );
+                        if (!mounted) return;
+                        if (ok) {
+                          Navigator.pop(context);
+                        } else {
+                          setState(() => _saving = false);
+                          showSaveError(context);
+                        }
+                      },
+                child: Text(s.save),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/teaching_models.dart';
 import 'components.dart';
@@ -44,6 +45,8 @@ Future<DateTime?> pickDay(
   initialDate: dayOnly(date),
   firstDate: earliest ?? DateTime(1900),
   lastDate: DateTime(2200),
+  switchToInputEntryModeIcon: const Icon(LucideIcons.pencil),
+  switchToCalendarEntryModeIcon: const Icon(LucideIcons.calendar),
 );
 
 Future<DateRange?> pickRange(BuildContext context, DateRange range) async {

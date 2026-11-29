@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/models.dart';
 import '../data/personalization.dart';
@@ -139,7 +140,7 @@ class GradeCellContent extends StatelessWidget {
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 4),
             child: Icon(
-              Icons.sticky_note_2_outlined,
+              LucideIcons.stickyNote,
               size: 15,
               color: readableColor(const Color(0xffD7A80A), surface),
               semanticLabel: s.cellComment,

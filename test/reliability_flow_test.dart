@@ -124,7 +124,7 @@ void main() {
     (tester) async {
       await launch(tester, 'Группы');
       await tap(tester, find.text('Проверка'));
-      await tap(tester, find.text('Импорт учеников'));
+      await tap(tester, find.byTooltip('Импорт учеников'));
       await tester.enterText(
         find.byType(TextField),
         'Ҷӯраев Камол\nСаидова Марям\nОшибочная',

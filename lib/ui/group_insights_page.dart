@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 
 import '../data/group_summary.dart';
@@ -9,6 +10,8 @@ import '../data/teaching_models.dart';
 import 'components.dart';
 import 'journal_view_model.dart';
 import 'teaching_content.dart';
+import 'theme.dart';
+import 'grade_cell_content.dart';
 
 class GroupInsightsPage extends StatefulWidget {
   const GroupInsightsPage({
@@ -73,7 +76,7 @@ class _GroupInsightsPageState extends State<GroupInsightsPage> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton.icon(
-                    icon: const Icon(Icons.calendar_month_outlined),
+                    icon: const Icon(LucideIcons.calendar),
                     label: Text(
                       '${s.chooseYear} · ${calendar.year.start.year}/${calendar.year.end.year}',
                     ),
@@ -174,12 +177,12 @@ class _GroupInsightsPageState extends State<GroupInsightsPage> {
                   )
                 else if (period == null)
                   EmptyCard(
-                    icon: Icons.event_outlined,
+                    icon: LucideIcons.calendar,
                     title: s.noPeriods,
                     description: s.termGradesHint,
                   )
                 else if (subject == null)
-                  EmptyCard(icon: Icons.menu_book_outlined, title: s.noAssigned)
+                  EmptyCard(icon: LucideIcons.bookOpen, title: s.noAssigned)
                 else
                   _TermRoster(
                     key: ValueKey((subject.id, period.id, widget.member)),
@@ -230,39 +233,82 @@ class _Statistics extends StatelessWidget {
       ),
       builder: (context, summary) => Column(
         children: [
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.event_available_outlined),
-              title: Text(s.conductedLessons),
-              trailing: Text('${summary.lessons}'),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.how_to_reg_outlined),
-              title: Text(s.attendance),
-              subtitle: Text(
-                '${s.visitCount}: ${summary.visits} / ${summary.possibleVisits}\n${s.missed}: ${summary.missed}',
-              ),
-              trailing: Text(
-                summary.possibleVisits == 0
-                    ? '—'
-                    : '${(100 * summary.visits / summary.possibleVisits).toStringAsFixed(0)}%',
-              ),
-            ),
-          ),
-          for (final entry in summary.scales.entries) ...[
-            const SizedBox(height: 8),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.insights_outlined),
-                title: Text(
-                  '${s.averageGrade} · ${entry.key == 5 ? s.gradeScale5 : s.gradeScale100}',
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: JournalMetric(
+                  label: s.averageGrade,
+                  value: summary.scales.isEmpty
+                      ? '—'
+                      : summary.scales.entries
+                            .map(
+                              (score) =>
+                                  '${score.value.mean.toStringAsFixed(2)} / ${score.key}',
+                            )
+                            .join(' · '),
+                  color: journalScheduleGreen(context),
                 ),
-                subtitle: Text('${s.gradedMarks}: ${entry.value.count}'),
-                trailing: Text(entry.value.mean.toStringAsFixed(2)),
               ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: JournalMetric(
+                  label: s.attendance,
+                  value: summary.possibleVisits == 0
+                      ? '—'
+                      : '${(100 * summary.visits / summary.possibleVisits).toStringAsFixed(0)}%',
+                  detail: '${summary.visits} / ${summary.possibleVisits}',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          JournalRows(
+            children: [
+              ListTile(
+                leading: const Icon(LucideIcons.calendarCheck),
+                title: Text(s.conductedLessons),
+                trailing: Text('${summary.lessons}'),
+              ),
+              ListTile(
+                leading: const Icon(LucideIcons.listChecks),
+                title: Text(s.missed),
+                trailing: Text('${summary.missed}'),
+              ),
+              for (final entry in summary.scales.entries)
+                ListTile(
+                  leading: const Icon(LucideIcons.chartNoAxesColumnIncreasing),
+                  title: Text(entry.key == 5 ? s.gradeScale5 : s.gradeScale100),
+                  subtitle: Text('${s.gradedMarks}: ${entry.value.count}'),
+                  trailing: Text(entry.value.mean.toStringAsFixed(2)),
+                ),
+            ],
+          ),
+          for (final counts in summary.gradeCounts.entries) ...[
+            const SizedBox(height: 8),
+            _GradeDistribution(
+              scale: counts.key,
+              counts: counts.value,
+              model: model,
+            ),
+          ],
+          if (summary.recent.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SectionTitle(s.recentLessonsLabel),
+            ),
+            JournalRows(
+              children: [
+                for (final lesson in summary.recent)
+                  ListTile(
+                    leading: const Icon(LucideIcons.calendar),
+                    title: Text(lesson.subjects),
+                    subtitle: Text(
+                      '${shortDate(lesson.date)} · ${lesson.time.label}',
+                    ),
+                  ),
+              ],
             ),
           ],
           if (summary.scales.isEmpty)
@@ -271,6 +317,86 @@ class _Statistics extends StatelessWidget {
               child: Text(s.noGrades),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _GradeDistribution extends StatelessWidget {
+  const _GradeDistribution({
+    required this.scale,
+    required this.counts,
+    required this.model,
+  });
+
+  final int scale;
+  final Map<int, int> counts;
+  final JournalViewModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final colors = Theme.of(context).colorScheme;
+    final palette = model.data!.settings.personalization.palette;
+    final buckets = scale == 5
+        ? [for (var value = 1; value <= 5; value++) (value, value)]
+        : [(0, 19), (20, 39), (40, 59), (60, 79), (80, 100)];
+    final totals = [
+      for (final (low, high) in buckets)
+        counts.entries
+            .where((item) => item.key >= low && item.key <= high)
+            .fold(0, (total, item) => total + item.value),
+    ];
+    final max = totals.reduce((a, b) => a > b ? a : b);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '${s.gradeRecords} · ${scale == 5 ? s.gradeScale5 : s.gradeScale100}',
+            ),
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final (index, (low, high)) in buckets.indexed)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${totals[index]}',
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                          Container(
+                            height: max == 0 ? 3 : 3 + 42 * totals[index] / max,
+                            decoration: BoxDecoration(
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(4),
+                              ),
+                              color: preferenceColor(
+                                palette.grade(high, scale) ??
+                                    colors.primary.toARGB32(),
+                              ),
+                            ),
+                          ),
+                          Text(
+                            low == high ? '$high' : '$low–$high',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -312,26 +438,30 @@ class _TermRoster extends StatelessWidget {
           if (rows.isNotEmpty)
             OutlinedButton.icon(
               onPressed: model.busy ? null : () => _suggest(context, rows),
-              icon: const Icon(Icons.calculate_outlined),
+              icon: const Icon(LucideIcons.calculator),
               label: Text(s.suggestTerm),
             ),
           if (rows.isEmpty)
-            EmptyCard(icon: Icons.people_outline, title: s.noStudents),
-          for (final row in rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Card(
-                child: ListTile(
-                  title: Text(row.name),
-                  subtitle: Text(
-                    row.grade == null
-                        ? s.noTermGrade
-                        : '${row.grade!.value} / ${row.grade!.scale}',
+            EmptyCard(icon: LucideIcons.users, title: s.noStudents),
+          if (rows.isNotEmpty)
+            JournalRows(
+              children: [
+                for (final row in rows)
+                  ListTile(
+                    title: Text(row.name),
+                    subtitle: row.grade == null ? Text(s.noTermGrade) : null,
+                    trailing: row.grade == null
+                        ? const Icon(LucideIcons.pencil, size: 18)
+                        : Text(
+                            '${row.grade!.value} / ${row.grade!.scale}',
+                            style: TextStyle(
+                              color: journalScheduleGreen(context),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                    onTap: () => _edit(context, row),
                   ),
-                  trailing: const Icon(Icons.edit_outlined),
-                  onTap: () => _edit(context, row),
-                ),
-              ),
+              ],
             ),
         ],
       );

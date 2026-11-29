@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 
 import '../data/student_report.dart';
@@ -98,7 +99,7 @@ class _StudentReportPageState extends State<StudentReportPage> {
               children: [
                 SectionTitle(widget.member.name),
                 OutlinedButton.icon(
-                  icon: const Icon(Icons.calendar_month_outlined),
+                  icon: const Icon(LucideIcons.calendar),
                   label: Text(
                     '${fullDate(_range.start)} – ${fullDate(_range.end)}',
                   ),

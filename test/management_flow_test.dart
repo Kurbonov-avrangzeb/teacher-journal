@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
@@ -10,6 +11,7 @@ import 'package:teacher_journal/data/journal_repository.dart';
 import 'package:teacher_journal/data/teaching_models.dart';
 import 'package:teacher_journal/main.dart';
 import 'package:teacher_journal/ui/journal_view_model.dart';
+import 'package:teacher_journal/ui/schedule_editor.dart';
 import 'package:teacher_journal/ui/teaching_content.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 import 'dart:io';
@@ -103,6 +105,7 @@ void main() {
       final monday = shiftDay(today, 1 - today.weekday);
       final time = LessonTime(1, 540, 585);
       await repository.teaching.saveBell(time);
+      await repository.teaching.saveBell(const LessonTime(6, 735, 780));
       await repository.teaching.addLesson(monday, time, '', {pairing.id});
       await model.load();
     });
@@ -113,6 +116,19 @@ void main() {
 
     final grid = find.byType(TableView);
     expect(grid, findsOneWidget);
+    final number = find.descendant(of: grid, matching: find.text('№6'));
+    final lastTime = find.descendant(
+      of: grid,
+      matching: find.text('12:15\n13:00'),
+    );
+    final numberStyle = tester.widget<Text>(number).style!;
+    final timeStyle = tester.widget<Text>(lastTime).style!;
+    expect(
+      tester.getCenter(number).dy,
+      lessThan(tester.getCenter(lastTime).dy),
+    );
+    expect(numberStyle.fontSize, lessThan(timeStyle.fontSize!));
+    expect(numberStyle.color, isNot(timeStyle.color));
     expect(
       find.descendant(of: grid, matching: find.text('09:00\n09:45')),
       findsOneWidget,
@@ -162,7 +178,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(0), 'Холиқов');
       await tester.enterText(find.byType(TextFormField).at(1), 'Камол');
       await tap(tester, find.text('Сохранить'));
-      await tap(tester, find.widgetWithText(ChoiceChip, 'Предметы'));
+      await tap(tester, find.text('Предметы').hitTestable().first);
       await tap(tester, find.text('Новый предмет'));
       await tester.enterText(find.byType(TextFormField), 'Физика');
       await tap(tester, find.text('Сохранить'));
@@ -254,7 +270,7 @@ void main() {
       await back(tester);
       await tab(tester, 'Группы');
       await tap(tester, find.text('Проверка'));
-      await tap(tester, find.widgetWithText(ChoiceChip, 'Предметы'));
+      await tap(tester, find.text('Предметы').hitTestable().first);
       await tap(tester, find.text('Физика'));
       await tap(tester, find.textContaining('Четверг · 08:00–08:45'));
       await tap(tester, find.text('Прекратить будущие повторения'));
@@ -316,7 +332,7 @@ void main() {
       final dialog = find.byType(DatePickerDialog);
       final toggle = find.descendant(
         of: dialog,
-        matching: find.byIcon(Icons.edit_outlined),
+        matching: find.byIcon(LucideIcons.pencil),
       );
       await tap(tester, toggle);
       final field = find.descendant(
@@ -489,13 +505,13 @@ void main() {
       await tap(tester, find.text('Удалить навсегда'));
       await tap(tester, find.text('Подтвердить'));
       expect(find.text('Ошибочный Ученик'), findsNothing);
-      await tap(tester, find.widgetWithText(ChoiceChip, 'Предметы'));
+      await tap(tester, find.text('Предметы').hitTestable().first);
       await tap(tester, actionFor('Ошибочный предмет'));
       await tap(tester, find.text('Удалить навсегда'));
       await tap(tester, find.text('Подтвердить'));
       expect(find.text('Ошибочный предмет'), findsNothing);
 
-      await tap(tester, find.widgetWithText(ChoiceChip, 'Ученики'));
+      await tap(tester, find.text('Ученики').hitTestable().first);
       await tap(tester, actionFor('История Ученик'));
       expect(find.textContaining('Есть история занятий'), findsOneWidget);
       await tap(tester, find.text('Исключить из группы'));
@@ -505,7 +521,7 @@ void main() {
       expect(find.text('Исключить из группы'), findsNothing);
       await tap(tester, find.text('В архив'));
       expect(find.text('В архиве'), findsOneWidget);
-      await tap(tester, find.widgetWithText(ChoiceChip, 'Предметы'));
+      await tap(tester, find.text('Предметы').hitTestable().first);
       await tap(tester, find.text('Физика'));
       await tap(tester, actionFor('Физика'));
       await tap(tester, find.text('Удалить навсегда'));
@@ -549,9 +565,17 @@ void main() {
       await launch(tester);
       await tab(tester, 'Неделя');
       await tap(tester, find.byTooltip('Добавить занятие'));
-      await tap(tester, find.text('Добавить разовый урок'));
+      await tap(tester, find.text('Добавить в расписание'));
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(SegmentedButton<ScheduleEditMode>),
+          matching: find.text('Разовое'),
+        ),
+      );
       await tap(tester, find.widgetWithText(CheckboxListTile, 'Физика'));
       await tap(tester, find.text('Сохранить'));
+      expect(await database.query('schedule_rules'), isEmpty);
       await tab(tester, 'Сегодня');
 
       await hold(tester, find.text('Физика').last);

@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/teaching_models.dart';
 import 'components.dart';
@@ -40,31 +41,25 @@ class _CalendarPageState extends State<CalendarPage> {
           load: () => model.teaching.calendar(schoolNow()),
           builder: (context, config) => PageList(
             children: [
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final (index, label) in [
-                    s.calendarPeriods,
-                    s.calendarBells,
-                    s.calendarHolidays,
-                  ].indexed)
-                    ChoiceChip(
-                      label: Text(label),
-                      selected: _section == index,
-                      onSelected: (_) => setState(() => _section = index),
-                    ),
+              JournalSegments<int>(
+                options: [
+                  (0, s.calendarPeriods),
+                  (1, s.calendarBells),
+                  (2, s.calendarHolidays),
                 ],
+                selected: _section,
+                onSelected: (index) => setState(() => _section = index),
               ),
               const SizedBox(height: 12),
               if (_section == 0) ...[
-                SectionTitle(s.schoolYear),
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.date_range_outlined),
+                    leading: const Icon(LucideIcons.calendar),
                     title: Text(
-                      '${fullDate(config.year.start)} — ${fullDate(config.year.end)}',
+                      '${config.year.start.year}–${config.year.end.year}',
                     ),
-                    trailing: const Icon(Icons.edit_outlined),
+                    subtitle: Text(s.schoolYear),
+                    trailing: const Icon(LucideIcons.chevronRight),
                     onTap: () async {
                       final range = await pickRange(context, config.year);
                       if (range != null && context.mounted) {
@@ -85,6 +80,7 @@ class _CalendarPageState extends State<CalendarPage> {
                 for (final period in config.periods)
                   Card(
                     child: ListTile(
+                      leading: const Icon(LucideIcons.graduationCap),
                       title: Text(period.title),
                       subtitle: Text(
                         '${fullDate(period.range.start)} — ${fullDate(period.range.end)}',
@@ -92,7 +88,7 @@ class _CalendarPageState extends State<CalendarPage> {
                       onTap: () => _editPeriod(context, config.year, period),
                       trailing: IconButton(
                         tooltip: s.remove,
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(LucideIcons.trash2),
                         onPressed: () async {
                           if (await confirmAction(
                                 context,
@@ -114,7 +110,7 @@ class _CalendarPageState extends State<CalendarPage> {
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton.icon(
                     onPressed: () => _editPeriod(context, config.year),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(LucideIcons.plus),
                     label: Text(s.newPeriod),
                   ),
                 ),
@@ -155,7 +151,7 @@ class _CalendarPageState extends State<CalendarPage> {
                     child: ListTile(
                       title: Text('${s.lessonNumber} ${bell.number}'),
                       subtitle: Text(bell.label),
-                      trailing: const Icon(Icons.edit_outlined),
+                      trailing: const Icon(LucideIcons.pencil),
                       onTap: () => _editBell(context, existing: bell),
                     ),
                   ),
@@ -166,7 +162,7 @@ class _CalendarPageState extends State<CalendarPage> {
                       context,
                       nextNumber: (config.bells.lastOrNull?.number ?? 0) + 1,
                     ),
-                    icon: const Icon(Icons.add_alarm_outlined),
+                    icon: const Icon(LucideIcons.bellPlus),
                     label: Text(s.setBell),
                   ),
                 ),
@@ -185,7 +181,7 @@ class _CalendarPageState extends State<CalendarPage> {
                       onTap: () => _editHoliday(context, item),
                       trailing: IconButton(
                         tooltip: s.removeHoliday,
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(LucideIcons.trash2),
                         onPressed: () async {
                           if (await confirmAction(
                                 context,
@@ -207,7 +203,7 @@ class _CalendarPageState extends State<CalendarPage> {
                   alignment: Alignment.centerLeft,
                   child: FilledButton.icon(
                     onPressed: () => _editHoliday(context),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(LucideIcons.plus),
                     label: Text(s.newHoliday),
                   ),
                 ),
@@ -354,7 +350,7 @@ class _NamedRangeEditorState extends State<_NamedRangeEditor> {
                 if (selected != null && mounted)
                   setState(() => _range = selected);
               },
-              icon: const Icon(Icons.date_range_outlined),
+              icon: const Icon(LucideIcons.calendar),
               label: Text(
                 '${fullDate(_range.start)} — ${fullDate(_range.end)}',
               ),

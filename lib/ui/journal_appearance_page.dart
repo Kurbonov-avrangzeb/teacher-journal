@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/models.dart';
 import 'components.dart';
@@ -47,28 +48,15 @@ class _JournalAppearancePageState extends State<JournalAppearancePage> {
               palette: widget.model.data!.settings.personalization.palette,
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<JournalDensity>(
-              key: ValueKey(_draft.density),
-              initialValue: _draft.density,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: s.density),
-              items: [
-                DropdownMenuItem(
-                  value: JournalDensity.compact,
-                  child: Text(s.densityCompact),
-                ),
-                DropdownMenuItem(
-                  value: JournalDensity.normal,
-                  child: Text(s.densityNormal),
-                ),
-                DropdownMenuItem(
-                  value: JournalDensity.spacious,
-                  child: Text(s.densitySpacious),
-                ),
+            SectionTitle(s.density),
+            JournalSegments<JournalDensity>(
+              options: [
+                (JournalDensity.compact, s.densityCompact),
+                (JournalDensity.normal, s.densityNormal),
+                (JournalDensity.spacious, s.densitySpacious),
               ],
-              onChanged: (value) {
-                if (value != null) _set(_draft.withDensity(value));
-              },
+              selected: _draft.density,
+              onSelected: (value) => _set(_draft.withDensity(value)),
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<bool>(
@@ -91,82 +79,91 @@ class _JournalAppearancePageState extends State<JournalAppearancePage> {
               },
             ),
             const SizedBox(height: 14),
-            _slider(
-              s.nameWidth,
-              _draft.nameWidth,
-              96,
-              220,
-              (v) => _set(_draft.copyWith(nameWidth: v)),
+            JournalRows(
+              children: [
+                _slider(
+                  s.nameSize,
+                  _draft.nameSize,
+                  12,
+                  22,
+                  (v) => _set(_draft.copyWith(nameSize: v)),
+                ),
+                _slider(
+                  s.gradeSize,
+                  _draft.gradeSize,
+                  14,
+                  24,
+                  (v) => _set(_draft.copyWith(gradeSize: v)),
+                  key: const ValueKey('journal-grade-size'),
+                ),
+                _slider(
+                  s.nameWidth,
+                  _draft.nameWidth,
+                  96,
+                  220,
+                  (v) => _set(_draft.copyWith(nameWidth: v)),
+                ),
+                ExpansionTile(
+                  title: Text(s.extraSizes),
+                  children: [
+                    _slider(
+                      s.cellWidth,
+                      _draft.cellWidth,
+                      88,
+                      168,
+                      (v) => _set(_draft.copyWith(cellWidth: v)),
+                    ),
+                    _slider(
+                      s.rowHeight,
+                      _draft.rowHeight,
+                      44,
+                      80,
+                      (v) => _set(_draft.copyWith(rowHeight: v)),
+                    ),
+                    _slider(
+                      s.dateSize,
+                      _draft.dateSize,
+                      11,
+                      22,
+                      (v) => _set(_draft.copyWith(dateSize: v)),
+                    ),
+                    SwitchListTile(
+                      title: Text(s.showWorkTypes),
+                      value: _draft.showWorkTypes,
+                      onChanged: (v) => _set(_draft.copyWith(showWorkTypes: v)),
+                    ),
+                    if (_draft.gridLines)
+                      _slider(
+                        s.lineStrength,
+                        _draft.lineStrength,
+                        10,
+                        100,
+                        (v) => _set(_draft.copyWith(lineStrength: v)),
+                      ),
+                  ],
+                ),
+              ],
             ),
-            _slider(
-              s.cellWidth,
-              _draft.cellWidth,
-              88,
-              168,
-              (v) => _set(_draft.copyWith(cellWidth: v)),
-            ),
-            _slider(
-              s.rowHeight,
-              _draft.rowHeight,
-              44,
-              80,
-              (v) => _set(_draft.copyWith(rowHeight: v)),
-            ),
-            _slider(
-              s.nameSize,
-              _draft.nameSize,
-              12,
-              24,
-              (v) => _set(_draft.copyWith(nameSize: v)),
-            ),
-            _slider(
-              s.dateSize,
-              _draft.dateSize,
-              11,
-              22,
-              (v) => _set(_draft.copyWith(dateSize: v)),
-            ),
-            _slider(
-              s.gradeSize,
-              _draft.gradeSize,
-              14,
-              24,
-              (v) => _set(_draft.copyWith(gradeSize: v)),
-              key: const ValueKey('journal-grade-size'),
-            ),
-            SwitchListTile(
-              title: Text(s.showWorkTypes),
-              value: _draft.showWorkTypes,
-              onChanged: (value) => setState(
-                () => _draft = _draft.copyWith(showWorkTypes: value),
-              ),
-            ),
-            SwitchListTile(
-              title: Text(s.gridLines),
-              value: _draft.gridLines,
-              onChanged: (v) => _set(_draft.copyWith(gridLines: v)),
-            ),
-            if (_draft.gridLines)
-              _slider(
-                s.lineStrength,
-                _draft.lineStrength,
-                10,
-                100,
-                (v) => _set(_draft.copyWith(lineStrength: v)),
-              ),
-            SwitchListTile(
-              title: Text(s.highlightSelection),
-              value: _draft.highlightSelection,
-              onChanged: (v) => _set(_draft.copyWith(highlightSelection: v)),
-            ),
-            SwitchListTile(
-              title: Text(s.highlightCurrent),
-              value: _draft.highlightCurrent,
-              onChanged: (v) => _set(_draft.copyWith(highlightCurrent: v)),
-            ),
-            OutlinedButton(
-              onPressed: () => _set(const JournalAppearance()),
-              child: Text(s.resetAppearance),
+            const SizedBox(height: 10),
+            JournalRows(
+              children: [
+                SwitchListTile(
+                  title: Text(s.gridLines),
+                  value: _draft.gridLines,
+                  onChanged: (v) => _set(_draft.copyWith(gridLines: v)),
+                ),
+                SwitchListTile(
+                  title: Text(s.highlightSelection),
+                  value: _draft.highlightSelection,
+                  onChanged: (v) =>
+                      _set(_draft.copyWith(highlightSelection: v)),
+                ),
+                SwitchListTile(
+                  title: Text(s.highlightCurrent),
+                  value: _draft.highlightCurrent,
+                  onChanged: (v) => _set(_draft.copyWith(highlightCurrent: v)),
+                ),
+              ],
             ),
           ],
         ),
@@ -174,9 +171,21 @@ class _JournalAppearancePageState extends State<JournalAppearancePage> {
       bottomNavigationBar: SafeArea(
         top: false,
         minimum: const EdgeInsets.fromLTRB(20, 4, 20, 10),
-        child: FilledButton(
-          onPressed: _saving ? null : _save,
-          child: Text(s.save),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: s.resetAppearance,
+              onPressed: _saving ? null : () => _set(const JournalAppearance()),
+              icon: const Icon(LucideIcons.refreshCcw),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: FilledButton(
+                onPressed: _saving ? null : _save,
+                child: Text(s.save),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -189,20 +198,45 @@ class _JournalAppearancePageState extends State<JournalAppearancePage> {
     int max,
     ValueChanged<int> update, {
     Key? key,
-  }) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text('$label · $value'),
-      Slider(
-        key: key,
-        value: value.toDouble(),
-        min: min.toDouble(),
-        max: max.toDouble(),
-        divisions: max - min,
-        label: '$value',
-        semanticFormatterCallback: (number) => '$label ${number.round()}',
-        onChanged: (number) => update(number.round()),
-      ),
-    ],
+  }) => Padding(
+    padding: const EdgeInsets.fromLTRB(10, 7, 10, 2),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(label)),
+            Text('$value', style: Theme.of(context).textTheme.labelLarge),
+          ],
+        ),
+        Row(
+          children: [
+            IconButton(
+              tooltip: '− $label',
+              icon: const Icon(LucideIcons.minus, size: 16),
+              onPressed: value > min ? () => update(value - 1) : null,
+            ),
+            Expanded(
+              child: Slider(
+                key: key,
+                value: value.toDouble(),
+                min: min.toDouble(),
+                max: max.toDouble(),
+                divisions: max - min,
+                label: '$value',
+                semanticFormatterCallback: (number) =>
+                    '$label ${number.round()}',
+                onChanged: (number) => update(number.round()),
+              ),
+            ),
+            IconButton(
+              tooltip: '+ $label',
+              icon: const Icon(LucideIcons.plus, size: 16),
+              onPressed: value < max ? () => update(value + 1) : null,
+            ),
+          ],
+        ),
+      ],
+    ),
   );
 }
