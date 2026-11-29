@@ -173,7 +173,9 @@ void main() {
       payload['schema'] = 3;
       (payload['tables'] as Map)
         ..remove('term_grades')
-        ..remove('schedule_reference');
+        ..remove('schedule_reference')
+        ..remove('lesson_topics')
+        ..remove('student_contacts');
       final oldBytes = base64Encode(utf8.encode(jsonEncode(payload)));
       source['payload'] = oldBytes;
       source['checksum'] = sha256.convert(ascii.encode(oldBytes)).toString();
@@ -198,7 +200,7 @@ void main() {
         databasePath: dbPath,
       );
       addTearDown(migrated.close);
-      expect(await migrated.getVersion(), 4);
+      expect(await migrated.getVersion(), journalSchemaVersion);
       expect(
         (await JournalRepository(migrated).read()).groups.single.name,
         'До обновления',

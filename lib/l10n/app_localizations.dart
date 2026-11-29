@@ -2282,6 +2282,210 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{count, plural, one{{count} урок} few{{count} урока} many{{count} уроков} other{{count} урока}}'**
   String todayLessonCount(int count);
+
+  /// No description provided for @lessonTopic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема урока'**
+  String get lessonTopic;
+
+  /// No description provided for @lessonHomework.
+  ///
+  /// In ru, this message translates to:
+  /// **'Домашнее задание'**
+  String get lessonHomework;
+
+  /// No description provided for @homeworkDue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок сдачи'**
+  String get homeworkDue;
+
+  /// No description provided for @copyPriorTopic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как в прошлый раз'**
+  String get copyPriorTopic;
+
+  /// No description provided for @noPriorTopic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущая тема не найдена'**
+  String get noPriorTopic;
+
+  /// No description provided for @topicSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по темам уроков'**
+  String get topicSearch;
+
+  /// No description provided for @bulkInput.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрый ввод по уроку'**
+  String get bulkInput;
+
+  /// No description provided for @bulkEveryonePresent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Урок проведён, все присутствуют'**
+  String get bulkEveryonePresent;
+
+  /// No description provided for @bulkByRoster.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввод по списку'**
+  String get bulkByRoster;
+
+  /// No description provided for @bulkAbsent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить отсутствующих'**
+  String get bulkAbsent;
+
+  /// No description provided for @bulkNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий ученик'**
+  String get bulkNext;
+
+  /// No description provided for @bulkReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записи сохранены'**
+  String get bulkReady;
+
+  /// No description provided for @bulkClearGrade.
+  ///
+  /// In ru, this message translates to:
+  /// **'При отметке отсутствия оценки этих учеников за урок будут сняты.'**
+  String get bulkClearGrade;
+
+  /// No description provided for @entrySaving.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранение записей…'**
+  String get entrySaving;
+
+  /// No description provided for @commentTemplates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблоны комментариев'**
+  String get commentTemplates;
+
+  /// No description provided for @templateNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить шаблон'**
+  String get templateNew;
+
+  /// No description provided for @templateText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст шаблона'**
+  String get templateText;
+
+  /// No description provided for @templateStarterOne.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хорошая работа!'**
+  String get templateStarterOne;
+
+  /// No description provided for @templateStarterTwo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повтори тему и исправь ошибки.'**
+  String get templateStarterTwo;
+
+  /// No description provided for @templateStarterThree.
+  ///
+  /// In ru, this message translates to:
+  /// **'Домашнее задание выполнено.'**
+  String get templateStarterThree;
+
+  /// No description provided for @templateLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно сохранить до 30 шаблонов.'**
+  String get templateLimit;
+
+  /// No description provided for @moveUp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переместить выше'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переместить ниже'**
+  String get moveDown;
+
+  /// No description provided for @parentContacts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контакты родителей'**
+  String get parentContacts;
+
+  /// No description provided for @contactAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить контакт'**
+  String get contactAdd;
+
+  /// No description provided for @contactName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя контакта'**
+  String get contactName;
+
+  /// No description provided for @contactRole.
+  ///
+  /// In ru, this message translates to:
+  /// **'Роль'**
+  String get contactRole;
+
+  /// No description provided for @contactMother.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мать'**
+  String get contactMother;
+
+  /// No description provided for @contactFather.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отец'**
+  String get contactFather;
+
+  /// No description provided for @contactGuardian.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опекун'**
+  String get contactGuardian;
+
+  /// No description provided for @contactPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер телефона'**
+  String get contactPhone;
+
+  /// No description provided for @contactPhoneInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте номер телефона.'**
+  String get contactPhoneInvalid;
+
+  /// No description provided for @contactCall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвонить'**
+  String get contactCall;
+
+  /// No description provided for @contactAppUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение для этого действия недоступно.'**
+  String get contactAppUnavailable;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'name_order.dart';
+import 'student_contacts.dart';
 
 import 'package:sqflite/sqflite.dart';
 
@@ -14,6 +17,7 @@ class JournalRepository {
   JournalRepository(this._database);
 
   final Database _database;
+  late final contacts = StudentContacts(_database);
   late final extras = JournalExtras(_database);
   late final backup = JournalBackup(_database);
   late final management = RecordManagement(_database);
@@ -99,6 +103,7 @@ class JournalRepository {
           ),
       },
       settings: JournalSettings(
+        commentTemplates: _commentTemplates(values['comment_templates']),
         favoriteGroups: {
           for (final group in groups)
             if (values['favorite_group_${group.id}'] == '1') group.id,
@@ -134,6 +139,27 @@ class JournalRepository {
       hasDemo: values['demo_added'] == '1',
     );
   });
+
+  static List<String>? _commentTemplates(String? source) {
+    if (source == null) return null;
+    try {
+      final value = jsonDecode(source);
+      if (value is! List ||
+          value.length > 30 ||
+          value.any((item) => item is! String || item.trim().isEmpty))
+        return null;
+      return List.unmodifiable(value.cast<String>());
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> saveCommentTemplates(List<String> values) {
+    final encoded = jsonEncode(values);
+    if (_commentTemplates(encoded) == null)
+      throw ArgumentError('Invalid templates');
+    return setSetting('comment_templates', encoded);
+  }
 
   static Student _student(Map<String, Object?> row) => Student(
     row['id'] as int,

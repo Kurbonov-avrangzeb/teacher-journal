@@ -9,12 +9,14 @@ import 'grade_cell_content.dart';
 import '../data/student_summary.dart';
 import '../data/teaching_models.dart';
 import 'components.dart';
+import 'comment_templates_page.dart';
 import 'entry_editor.dart';
 import 'export_journal.dart';
 import 'group_insights_page.dart';
 import 'journal_view_model.dart';
 import 'overview.dart';
 import 'student_photo_card.dart';
+import 'student_contacts_page.dart';
 import 'teaching_content.dart';
 
 class JournalPage extends StatefulWidget {
@@ -146,6 +148,17 @@ class _JournalPageState extends State<JournalPage> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                ListenableBuilder(
+                  listenable: widget.model,
+                  builder: (context, _) => widget.model.busy
+                      ? Column(
+                          children: [
+                            const LinearProgressIndicator(),
+                            Text(s.entrySaving),
+                          ],
+                        )
+                      : const SizedBox.shrink(),
+                ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -335,7 +348,7 @@ class _JournalPageState extends State<JournalPage> {
                           openStudent: (member) =>
                               _openStudent(context, member),
                           openEntry: (lesson, member, entry) =>
-                              _editEntry(context, lesson, member, entry),
+                              _editEntry(context, lesson, member, entry, sheet),
                         ),
                 ),
               ],
@@ -416,6 +429,7 @@ class _JournalPageState extends State<JournalPage> {
     Lesson lesson,
     JournalMember member,
     JournalEntry previous,
+    JournalSheet sheet,
   ) async {
     final s = context.strings;
     final group = lesson.groups.firstWhere(
@@ -438,6 +452,7 @@ class _JournalPageState extends State<JournalPage> {
         entry: previous,
         defaultScale: group.scale,
         readOnly: readOnly,
+        templates: commentTemplates(context, widget.model),
       ),
     );
     if (entry == null || !context.mounted) return;
@@ -445,37 +460,55 @@ class _JournalPageState extends State<JournalPage> {
         (!await confirmAction(context, s.markHeldPrompt) || !context.mounted))
       return;
     final model = widget.model;
-    final ok = await model.updateTeaching(
-      (db) => db.saveEntry(lesson.id, member.id, entry, markHeld: wasPlanned),
-    );
-    if (!context.mounted) return;
-    if (!ok) {
-      showSaveError(context);
-      return;
-    }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(s.recordSaved),
-          action: SnackBarAction(
-            label: s.undo,
-            onPressed: () async {
-              if (!await model.updateTeaching(
-                    (db) => db.undoEntry(
-                      lesson.id,
-                      member.id,
-                      previous,
-                      restorePlanned: wasPlanned,
-                    ),
-                  ) &&
-                  context.mounted) {
-                showSaveError(context);
-              }
-            },
-          ),
-        ),
+    Future<void> persist() async {
+      final ok = await model.updateEntry(
+        (db) => db.saveEntry(lesson.id, member.id, entry, markHeld: wasPlanned),
+        changesStatus: wasPlanned,
       );
+      if (!context.mounted) return;
+      if (!ok) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(s.saveError),
+            action: SnackBarAction(label: s.retry, onPressed: persist),
+          ),
+        );
+        return;
+      }
+      if (!wasPlanned)
+        setState(() => sheet.entries[(lesson.id, member.id)] = entry);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(s.recordSaved),
+            action: SnackBarAction(
+              label: s.undo,
+              onPressed: () async {
+                final undone = await model.updateEntry(
+                  (db) => db.undoEntry(
+                    lesson.id,
+                    member.id,
+                    previous,
+                    restorePlanned: wasPlanned,
+                  ),
+                  changesStatus: wasPlanned,
+                );
+                if (undone && !wasPlanned && context.mounted) {
+                  setState(
+                    () => sheet.entries[(lesson.id, member.id)] = previous,
+                  );
+                }
+                if (!undone && context.mounted) {
+                  showSaveError(context);
+                }
+              },
+            ),
+          ),
+        );
+    }
+
+    await persist();
   }
 
   Future<void> _openStudent(BuildContext context, JournalMember member) async {
@@ -737,8 +770,14 @@ class _JournalGridState extends State<_JournalGrid> {
                         message:
                             '${lesson.subjects} · ${lesson.time.label} · $status',
                         child: Text(
-                          '$label\n${lesson.subjects}\n$status',
-                          maxLines: 3,
+                          [
+                            label,
+                            lesson.subjects,
+                            if (lesson.details.topic.isNotEmpty)
+                              lesson.details.topic,
+                            status,
+                          ].join('\n'),
+                          maxLines: 4,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontFamily: appearance.fontFamily,
@@ -919,6 +958,7 @@ class _StudentCardPageState extends State<StudentCardPage> {
                 Text(widget.groupName),
                 const SizedBox(height: 12),
                 StudentPhotoCard(model, member.studentId),
+                StudentContactsButton(model, member.studentId),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton.icon(

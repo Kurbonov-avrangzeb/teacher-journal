@@ -7,6 +7,8 @@ import '../data/teaching_models.dart';
 import 'calendar_page.dart';
 import 'components.dart';
 import 'journal_page.dart';
+import 'lesson_details_page.dart';
+import 'lesson_bulk_page.dart';
 import 'journal_view_model.dart';
 import 'schedule_editor.dart';
 import 'schedule_management.dart';
@@ -179,6 +181,19 @@ class TodayPage extends StatelessWidget {
                 Text(
                   s.todayLessonCount(todayLessons.length),
                   style: theme.textTheme.titleMedium,
+                ),
+                IconButton(
+                  tooltip: s.topicSearch,
+                  icon: const Icon(Icons.search),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => LessonTopicSearchPage(
+                        model,
+                        (context, lesson) => showLesson(context, model, lesson),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -947,9 +962,31 @@ Future<void> showLesson(
               lesson.groupNames,
               if (lesson.room.isNotEmpty) '${s.room}: ${lesson.room}',
               statusLabel(context, lesson),
+              if (lesson.details.topic.isNotEmpty)
+                '${s.lessonTopic} · ${lesson.details.topic}',
+              if (lesson.details.homework.isNotEmpty)
+                '${s.lessonHomework} · ${lesson.details.homework}',
+              if (lesson.details.dueOn != null)
+                '${s.homeworkDue} · ${fullDate(lesson.details.dueOn!)}',
             ].join('\n'),
           ),
         ),
+        SimpleDialogOption(
+          onPressed: () => Navigator.pop(context, ('details', null)),
+          child: Text(s.lessonDetails),
+        ),
+        if (!lesson.archived &&
+            !lesson.canceled &&
+            !lesson.date.isAfter(dayOnly(schoolNow())))
+          for (final group in lesson.groups)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, ('bulk', group)),
+              child: Text(
+                lesson.groups.length == 1
+                    ? s.bulkInput
+                    : '${s.bulkInput} · ${group.groupName}',
+              ),
+            ),
         for (final group in lesson.groups)
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, ('journal', group)),
@@ -1005,6 +1042,20 @@ Future<void> showLesson(
   );
   if (action == null || !context.mounted) return;
   switch (action.$1) {
+    case 'details':
+      await Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => LessonDetailsPage(model, lesson),
+        ),
+      );
+    case 'bulk':
+      await Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => LessonBulkPage(model, lesson, action.$2!),
+        ),
+      );
     case 'journal':
       await openLessonJournal(context, model, lesson, group: action.$2);
     case 'edit':

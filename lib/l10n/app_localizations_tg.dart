@@ -1146,4 +1146,108 @@ class AppLocalizationsTg extends AppLocalizations {
   String todayLessonCount(int count) {
     return '$count дарс';
   }
+
+  @override
+  String get lessonTopic => 'Мавзӯи дарс';
+
+  @override
+  String get lessonHomework => 'Вазифаи хонагӣ';
+
+  @override
+  String get homeworkDue => 'Муҳлати супоридан';
+
+  @override
+  String get copyPriorTopic => 'Мисли дафъаи гузашта';
+
+  @override
+  String get noPriorTopic => 'Мавзӯи пешина ёфт нашуд';
+
+  @override
+  String get topicSearch => 'Ҷустуҷӯи мавзӯъҳои дарс';
+
+  @override
+  String get bulkInput => 'Сабти фаврии дарс';
+
+  @override
+  String get bulkEveryonePresent => 'Дарс гузашт, ҳама ҳозиранд';
+
+  @override
+  String get bulkByRoster => 'Сабт аз рӯйи рӯйхат';
+
+  @override
+  String get bulkAbsent => 'Ғоибонро қайд кардан';
+
+  @override
+  String get bulkNext => 'Хонандаи навбатӣ';
+
+  @override
+  String get bulkReady => 'Сабтҳо захира шуданд';
+
+  @override
+  String get bulkClearGrade =>
+      'Ҳангоми қайди ғоибӣ баҳои ин хонандагон барои дарс ҳазф мешавад.';
+
+  @override
+  String get entrySaving => 'Сабтҳо захира мешаванд…';
+
+  @override
+  String get commentTemplates => 'Қолабҳои шарҳ';
+
+  @override
+  String get templateNew => 'Илова кардани қолаб';
+
+  @override
+  String get templateText => 'Матни қолаб';
+
+  @override
+  String get templateStarterOne => 'Кори хуб!';
+
+  @override
+  String get templateStarterTwo =>
+      'Мавзӯъро такрор кун ва хатоҳоро ислоҳ намо.';
+
+  @override
+  String get templateStarterThree => 'Вазифаи хонагӣ иҷро шуд.';
+
+  @override
+  String get templateLimit => 'То 30 қолаб сабт кардан мумкин аст.';
+
+  @override
+  String get moveUp => 'Ба боло гузарондан';
+
+  @override
+  String get moveDown => 'Ба поён гузарондан';
+
+  @override
+  String get parentContacts => 'Тамосҳои волидайн';
+
+  @override
+  String get contactAdd => 'Илова кардани тамос';
+
+  @override
+  String get contactName => 'Номи шахс';
+
+  @override
+  String get contactRole => 'Нақш';
+
+  @override
+  String get contactMother => 'Модар';
+
+  @override
+  String get contactFather => 'Падар';
+
+  @override
+  String get contactGuardian => 'Парастор';
+
+  @override
+  String get contactPhone => 'Рақами телефон';
+
+  @override
+  String get contactPhoneInvalid => 'Рақами телефонро санҷед.';
+
+  @override
+  String get contactCall => 'Занг задан';
+
+  @override
+  String get contactAppUnavailable => 'Барнома барои ин амал дастрас нест.';
 }

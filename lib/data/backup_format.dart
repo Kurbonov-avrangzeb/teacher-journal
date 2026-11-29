@@ -97,15 +97,16 @@ class BackupFormat {
     String? password,
     Map<String, Map<String, String>> columns,
     int schema,
-    List<String> newTables,
-  ) => Isolate.run(() => _decode(bytes, password, columns, schema, newTables));
+    Map<int, List<String>> addedTables,
+  ) =>
+      Isolate.run(() => _decode(bytes, password, columns, schema, addedTables));
 
   static Future<(DateTime, BackupRows)> _decode(
     Uint8List bytes,
     String? password,
     Map<String, Map<String, String>> columns,
     int schema,
-    List<String> newTables,
+    Map<int, List<String>> addedTables,
   ) async {
     if (bytes.length > backupSizeLimit) throw BackupTooLarge(bytes.length);
     final Map<String, Object?> data;
@@ -171,19 +172,17 @@ class BackupFormat {
               as Map<String, Object?>;
     }
     final version = data['schema'];
-    if (version != 3 && version != schema)
-      throw const FormatException('Unsupported schema');
+    final missing = version == schema ? const <String>[] : addedTables[version];
+    if (missing == null) throw const FormatException('Unsupported schema');
     final tables = data['tables'] as Map<String, Object?>;
-    final expected = version == 3
-        ? columns.length - newTables.length
-        : columns.length;
+    final expected = columns.length - missing.length;
     if (tables.length != expected)
       throw const FormatException('Invalid tables');
     return (
       DateTime.parse(data['createdAt'] as String),
       <String, List<Map<String, Object?>>>{
         for (final table in columns.entries)
-          table.key: version == 3 && newTables.contains(table.key)
+          table.key: missing.contains(table.key)
               ? []
               : [
                   for (final row in tables[table.key] as List<Object?>)

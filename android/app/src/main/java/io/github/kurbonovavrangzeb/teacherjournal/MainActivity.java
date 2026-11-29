@@ -28,6 +28,40 @@ public class MainActivity extends FlutterActivity {
     public void configureFlutterEngine(FlutterEngine engine) {
         super.configureFlutterEngine(engine);
         new MethodChannel(engine.getDartExecutor().getBinaryMessenger(),
+                "teacher_journal/contacts").setMethodCallHandler((call, result) -> {
+            String number = call.arguments instanceof String ? (String) call.arguments : "";
+            if (!number.matches("\\+?[0-9]{5,15}")) {
+                result.success(false);
+                return;
+            }
+            Intent intent;
+            switch (call.method) {
+                case "call":
+                    intent = new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null));
+                    break;
+                case "sms":
+                    intent = new Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null));
+                    break;
+                case "telegram":
+                    intent = new Intent(Intent.ACTION_VIEW, Uri.parse("tg://resolve").buildUpon()
+                            .appendQueryParameter("phone", number.replace("+", "")).build());
+                    break;
+                case "whatsapp":
+                    intent = new Intent(Intent.ACTION_VIEW, Uri.parse("whatsapp://send").buildUpon()
+                            .appendQueryParameter("phone", number.replace("+", "")).build());
+                    break;
+                default:
+                    result.notImplemented();
+                    return;
+            }
+            try {
+                startActivity(intent);
+                result.success(true);
+            } catch (android.content.ActivityNotFoundException | SecurityException error) {
+                result.success(false);
+            }
+        });
+        new MethodChannel(engine.getDartExecutor().getBinaryMessenger(),
                 "teacher_journal/settings").setMethodCallHandler((call, result) -> {
             if (!call.method.equals("notifications")) {
                 result.notImplemented();

@@ -1170,4 +1170,108 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get lessonTopic => 'Тема урока';
+
+  @override
+  String get lessonHomework => 'Домашнее задание';
+
+  @override
+  String get homeworkDue => 'Срок сдачи';
+
+  @override
+  String get copyPriorTopic => 'Как в прошлый раз';
+
+  @override
+  String get noPriorTopic => 'Предыдущая тема не найдена';
+
+  @override
+  String get topicSearch => 'Поиск по темам уроков';
+
+  @override
+  String get bulkInput => 'Быстрый ввод по уроку';
+
+  @override
+  String get bulkEveryonePresent => 'Урок проведён, все присутствуют';
+
+  @override
+  String get bulkByRoster => 'Ввод по списку';
+
+  @override
+  String get bulkAbsent => 'Отметить отсутствующих';
+
+  @override
+  String get bulkNext => 'Следующий ученик';
+
+  @override
+  String get bulkReady => 'Записи сохранены';
+
+  @override
+  String get bulkClearGrade =>
+      'При отметке отсутствия оценки этих учеников за урок будут сняты.';
+
+  @override
+  String get entrySaving => 'Сохранение записей…';
+
+  @override
+  String get commentTemplates => 'Шаблоны комментариев';
+
+  @override
+  String get templateNew => 'Добавить шаблон';
+
+  @override
+  String get templateText => 'Текст шаблона';
+
+  @override
+  String get templateStarterOne => 'Хорошая работа!';
+
+  @override
+  String get templateStarterTwo => 'Повтори тему и исправь ошибки.';
+
+  @override
+  String get templateStarterThree => 'Домашнее задание выполнено.';
+
+  @override
+  String get templateLimit => 'Можно сохранить до 30 шаблонов.';
+
+  @override
+  String get moveUp => 'Переместить выше';
+
+  @override
+  String get moveDown => 'Переместить ниже';
+
+  @override
+  String get parentContacts => 'Контакты родителей';
+
+  @override
+  String get contactAdd => 'Добавить контакт';
+
+  @override
+  String get contactName => 'Имя контакта';
+
+  @override
+  String get contactRole => 'Роль';
+
+  @override
+  String get contactMother => 'Мать';
+
+  @override
+  String get contactFather => 'Отец';
+
+  @override
+  String get contactGuardian => 'Опекун';
+
+  @override
+  String get contactPhone => 'Номер телефона';
+
+  @override
+  String get contactPhoneInvalid => 'Проверьте номер телефона.';
+
+  @override
+  String get contactCall => 'Позвонить';
+
+  @override
+  String get contactAppUnavailable =>
+      'Приложение для этого действия недоступно.';
 }

@@ -21,8 +21,12 @@ class JournalExport {
   final String absence;
   final String Function(Lesson) status;
 
-  String _header(Lesson lesson) =>
-      '${dateKey(lesson.date)} №${lesson.time.number}\n${lesson.subjects}\n${status(lesson)}';
+  String _header(Lesson lesson) => [
+    '${dateKey(lesson.date)} №${lesson.time.number}',
+    lesson.subjects,
+    if (lesson.details.topic.isNotEmpty) lesson.details.topic,
+    status(lesson),
+  ].join('\n');
 
   String _value(JournalMember member, Lesson lesson, {required bool notes}) {
     final entry = sheet.entries[(lesson.id, member.id)];

@@ -113,6 +113,14 @@ enum LessonMark { none, plus, minus, text }
 
 enum QuestionStatus { none, open, closed }
 
+class LessonDetails {
+  const LessonDetails({this.topic = '', this.homework = '', this.dueOn});
+  final String topic;
+  final String homework;
+  final DateTime? dueOn;
+  bool get isEmpty => topic.isEmpty && homework.isEmpty && dueOn == null;
+}
+
 class Lesson {
   const Lesson({
     required this.id,
@@ -125,6 +133,7 @@ class Lesson {
     this.ruleId,
     this.holiday,
     this.archived = false,
+    this.details = const LessonDetails(),
   });
 
   final int id;
@@ -137,6 +146,7 @@ class Lesson {
   final List<TeachingGroup> groups;
   final String? holiday;
   final bool archived;
+  final LessonDetails details;
 
   bool get canceled => status == LessonStatus.canceled || holiday != null;
   String get subjects =>

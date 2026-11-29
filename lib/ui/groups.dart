@@ -14,6 +14,7 @@ import 'journal_view_model.dart';
 import 'record_actions.dart';
 import 'schedule_management.dart';
 import 'student_photo_card.dart';
+import 'student_contacts_page.dart';
 
 class GroupsPage extends StatefulWidget {
   const GroupsPage(this.model, {super.key});
@@ -661,6 +662,7 @@ class StudentsPage extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             StudentPhotoCard(model, student.id),
+                            StudentContactsButton(model, student.id),
                             if (student.note.isNotEmpty) Text(student.note),
                             for (final group in data.groups.where(
                               (group) => data.rosters[group.id]!.students.any(

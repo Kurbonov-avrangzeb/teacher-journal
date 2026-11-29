@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
@@ -11,23 +13,41 @@ Future<Database> openJournalDatabase({
     databasePath ?? path.join(await dbFactory.getDatabasesPath(), 'journal.db'),
     options: OpenDatabaseOptions(
       version: schemaVersion,
-      onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+      onConfigure: (db) async {
+        await db.execute('PRAGMA foreign_keys = ON');
+        final oldVersion = await db.getVersion();
+        if (oldVersion > 0 &&
+            oldVersion < 5 &&
+            schemaVersion >= 5 &&
+            db.path != inMemoryDatabasePath) {
+          final checkpoint = (await db.rawQuery(
+            'PRAGMA wal_checkpoint(TRUNCATE)',
+          )).single;
+          if (checkpoint.values.first != 0)
+            throw StateError('Database checkpoint is busy');
+          final original = File(db.path);
+          final temporary = await original.copy('${db.path}.before-v5.tmp');
+          await temporary.rename('${db.path}.before-v5');
+        }
+      },
       onCreate: (db, version) async {
         await _executeSchema(db, _schema);
         if (version >= 2) await _executeSchema(db, _teachingSchema);
         if (version >= 3) await _executeSchema(db, _managementSchema);
         if (version >= 4) await _executeSchema(db, _journalExtrasSchema);
+        if (version >= 5) await _executeSchema(db, _learningSchema);
       },
       onUpgrade: (db, from, to) async {
         if (from < 2 && to >= 2) await _executeSchema(db, _teachingSchema);
         if (from < 3 && to >= 3) await _executeSchema(db, _managementSchema);
         if (from < 4 && to >= 4) await _executeSchema(db, _journalExtrasSchema);
+        if (from < 5 && to >= 5) await _executeSchema(db, _learningSchema);
       },
     ),
   );
 }
 
-const journalSchemaVersion = 4;
+const journalSchemaVersion = 5;
 
 Future<void> _executeSchema(Database db, List<String> statements) async {
   final batch = db.batch();
@@ -211,4 +231,21 @@ const _journalExtrasSchema = [
     BEGIN SELECT RAISE(ABORT, 'Student is not enrolled for the selected subject and period'); END''',
   'CREATE INDEX term_grades_by_member ON term_grades(membership_id)',
   'CREATE TABLE schedule_reference (id INTEGER PRIMARY KEY CHECK(id = 1), photo BLOB NOT NULL)',
+];
+
+const _learningSchema = [
+  '''CREATE TABLE lesson_topics (
+    lesson_id INTEGER PRIMARY KEY REFERENCES lessons(id) ON DELETE CASCADE,
+    topic TEXT NOT NULL CHECK(length(topic) <= 300),
+    homework TEXT NOT NULL CHECK(length(homework) <= 300),
+    due_on TEXT
+  )''',
+  '''CREATE TABLE student_contacts (
+    student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    slot INTEGER NOT NULL CHECK(slot BETWEEN 1 AND 3),
+    name TEXT NOT NULL,
+    role TEXT NOT NULL CHECK(role IN ('mother', 'father', 'guardian')),
+    phone TEXT NOT NULL,
+    PRIMARY KEY(student_id, slot)
+  )''',
 ];

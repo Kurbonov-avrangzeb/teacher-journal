@@ -280,6 +280,7 @@ class TeachingRepository {
         DELETE FROM lessons WHERE rule_id = ? AND original_date >= ?
           AND overridden = 0 AND status = 'planned'
           AND NOT EXISTS (SELECT 1 FROM journal_entries WHERE lesson_id = lessons.id)
+          AND NOT EXISTS (SELECT 1 FROM lesson_topics WHERE lesson_id = lessons.id)
       ''',
         [previousId, start],
       );
@@ -333,6 +334,7 @@ class TeachingRepository {
         SELECT 1 FROM lessons l WHERE $selector AND (
           l.lesson_date < ? OR l.original_date < ? OR l.status <> 'planned' OR l.archived_on IS NOT NULL
           OR EXISTS (SELECT 1 FROM journal_entries e WHERE e.lesson_id = l.id)
+          OR EXISTS (SELECT 1 FROM lesson_topics t WHERE t.lesson_id = l.id)
         ) LIMIT 1
       ''',
         [id, dateKey(schoolNow()), dateKey(schoolNow())],
@@ -358,6 +360,7 @@ class TeachingRepository {
       AND original_date >= ? AND lesson_date >= ? AND status = 'planned'
       AND archived_on IS NULL
       AND NOT EXISTS (SELECT 1 FROM journal_entries WHERE lesson_id = lessons.id)
+          AND NOT EXISTS (SELECT 1 FROM lesson_topics WHERE lesson_id = lessons.id)
     ''',
           [root, day, day],
         );
@@ -664,7 +667,8 @@ class TeachingRepository {
     final to = dateKey(range.end);
     final rows = await db.rawQuery(
       '''
-      SELECT l.* FROM lessons l WHERE l.lesson_date BETWEEN ? AND ?
+      SELECT l.*, t.topic, t.homework, t.due_on FROM lessons l
+      LEFT JOIN lesson_topics t ON t.lesson_id = l.id WHERE l.lesson_date BETWEEN ? AND ?
       ${groupId == null ? '' : '''
         AND EXISTS (
           SELECT 1 FROM lesson_groups lg JOIN group_subjects gs ON gs.id = lg.group_subject_id
@@ -713,6 +717,11 @@ class TeachingRepository {
             room: row['room'] as String,
             status: status,
             archived: row['archived_on'] != null,
+            details: LessonDetails(
+              topic: row['topic'] as String? ?? '',
+              homework: row['homework'] as String? ?? '',
+              dueOn: DateTime.tryParse(row['due_on'] as String? ?? ''),
+            ),
             groups: byLesson[row['id']] ?? const [],
             holiday: status == LessonStatus.planned && row['overridden'] == 0
                 ? _holiday(date, config)
@@ -904,12 +913,78 @@ class TeachingRepository {
     };
   }
 
+  Future<List<(int, DateTime, String)>> findLessonTopics(String query) async {
+    String normalize(String value) =>
+        value.toLowerCase().replaceAll('ё', 'е').trim();
+    final needle = normalize(query);
+    final rows = await _db.rawQuery("""
+      SELECT l.id, l.lesson_date, t.topic FROM lesson_topics t JOIN lessons l ON l.id = t.lesson_id
+      WHERE t.topic <> ''
+      ORDER BY l.lesson_date DESC, l.start_minute DESC, l.id DESC
+    """);
+    return rows
+        .where((row) => normalize(row['topic'] as String).contains(needle))
+        .take(50)
+        .map(
+          (row) => (
+            row['id'] as int,
+            DateTime.parse(row['lesson_date'] as String),
+            row['topic'] as String,
+          ),
+        )
+        .toList();
+  }
+
+  Future<void> saveLessonDetails(int lessonId, LessonDetails details) async {
+    if (details.isEmpty) {
+      await _db.delete(
+        'lesson_topics',
+        where: 'lesson_id = ?',
+        whereArgs: [lessonId],
+      );
+      return;
+    }
+    await _db.insert('lesson_topics', {
+      'lesson_id': lessonId,
+      'topic': details.topic.trim(),
+      'homework': details.homework.trim(),
+      'due_on': details.dueOn == null ? null : dateKey(details.dueOn!),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<String?> previousTopic(int lessonId) async {
+    final rows = await _db.rawQuery(
+      """
+      SELECT t.topic FROM lesson_topics t JOIN lessons l ON l.id = t.lesson_id
+      JOIN lessons current ON current.id = ?
+      WHERE t.topic <> '' AND l.status = 'held' AND
+        (l.lesson_date, l.start_minute) < (current.lesson_date, current.start_minute)
+        AND EXISTS (SELECT 1 FROM lesson_groups previous
+          JOIN lesson_groups target ON target.group_subject_id = previous.group_subject_id
+          WHERE previous.lesson_id = l.id AND target.lesson_id = current.id)
+      ORDER BY l.lesson_date DESC, l.start_minute DESC, l.id DESC LIMIT 1
+    """,
+      [lessonId],
+    );
+    return rows.firstOrNull?['topic'] as String?;
+  }
+
   Future<void> saveEntry(
     int lessonId,
     int memberId,
     JournalEntry entry, {
     bool markHeld = false,
-  }) => _db.transaction((db) async {
+  }) => _db.transaction(
+    (db) => _saveEntry(db, lessonId, memberId, entry, markHeld: markHeld),
+  );
+
+  Future<void> _saveEntry(
+    DatabaseExecutor db,
+    int lessonId,
+    int memberId,
+    JournalEntry entry, {
+    required bool markHeld,
+  }) async {
     if (entry.grades.length > 2 || (entry.absent && entry.grades.isNotEmpty)) {
       throw ArgumentError('Invalid attendance and grade combination');
     }
@@ -944,7 +1019,60 @@ class TeachingRepository {
       );
     }
     await _writeEntry(db, lessonId, memberId, entry);
+  }
+
+  Future<void> saveLessonEntries(
+    int lessonId,
+    Map<int, JournalEntry> entries,
+  ) => _db.transaction((db) async {
+    await _requireMarkableLesson(db, lessonId);
+    await db.update(
+      'lessons',
+      {'status': 'held'},
+      where: 'id = ?',
+      whereArgs: [lessonId],
+    );
+    for (final item in entries.entries) {
+      await _saveEntry(db, lessonId, item.key, item.value, markHeld: false);
+    }
   });
+
+  Future<void> undoLessonEntries(
+    int lessonId,
+    Map<int, JournalEntry> previous, {
+    required bool restorePlanned,
+  }) => _db.transaction((db) async {
+    await _requireMarkableLesson(db, lessonId);
+    for (final item in previous.entries) {
+      await _saveEntry(db, lessonId, item.key, item.value, markHeld: false);
+    }
+    if (restorePlanned) {
+      await db.rawUpdate(
+        """
+            UPDATE lessons SET status = 'planned' WHERE id = ?
+              AND NOT EXISTS (SELECT 1 FROM journal_entries WHERE lesson_id = lessons.id)
+          """,
+        [lessonId],
+      );
+    }
+  });
+
+  Future<void> _requireMarkableLesson(DatabaseExecutor db, int id) async {
+    final lesson = (await db.query(
+      'lessons',
+      where: 'id = ?',
+      whereArgs: [id],
+    )).single;
+    final date = DateTime.parse(lesson['lesson_date'] as String);
+    if (lesson['status'] == 'canceled' ||
+        lesson['archived_on'] != null ||
+        date.isAfter(dayOnly(schoolNow())) ||
+        (lesson['status'] == 'planned' &&
+            lesson['overridden'] == 0 &&
+            _holiday(date, await _calendar(db, date)) != null)) {
+      throw StateError('The lesson is unavailable for entry');
+    }
+  }
 
   Future<void> undoEntry(
     int lessonId,

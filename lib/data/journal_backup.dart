@@ -60,11 +60,13 @@ class JournalBackup {
     'grades',
     'journal_preferences',
     'skipped_occurrences',
-    ..._newTables,
+    ..._schemaFourTables,
+    ..._schemaFiveTables,
     'sqlite_sequence',
   ];
 
-  static const _newTables = ['term_grades', 'schedule_reference'];
+  static const _schemaFiveTables = ['lesson_topics', 'student_contacts'];
+  static const _schemaFourTables = ['term_grades', 'schedule_reference'];
 
   Future<DateTime?> lastBackup() async {
     final rows = await _database.query(
@@ -121,7 +123,10 @@ class JournalBackup {
       password,
       columns,
       journalSchemaVersion,
-      _newTables,
+      {
+        3: [..._schemaFourTables, ..._schemaFiveTables],
+        4: _schemaFiveTables,
+      },
     );
     return BackupContents._(date, rows);
   }

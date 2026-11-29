@@ -10,6 +10,7 @@ import '../data/journal_extras.dart';
 import '../data/record_management.dart';
 import '../data/roster_import.dart';
 import '../data/teaching_repository.dart';
+import '../data/student_contacts.dart';
 
 class JournalViewModel extends ChangeNotifier {
   JournalViewModel({
@@ -28,10 +29,20 @@ class JournalViewModel extends ChangeNotifier {
   JournalRepository? _repository;
   JournalData? _data;
   bool _loadFailed = false;
-  bool _busy = false;
+  bool _loading = false;
+  int _writes = 0;
+  Future<bool>? _writeTail;
   int _teachingRevision = 0;
 
   JournalData? get data => _data;
+  StudentContacts get contacts => _repository!.contacts;
+  Future<bool> updateContacts(Future<void> Function(StudentContacts) run) =>
+      _change(
+        (repository) => run(repository.contacts),
+        reload: false,
+        refreshTeaching: false,
+      );
+
   JournalExtras get extras => _repository!.extras;
   Future<bool> updateExtras(Future<void> Function(JournalExtras) action) =>
       _change((repository) => action(repository.extras));
@@ -72,15 +83,15 @@ class JournalViewModel extends ChangeNotifier {
 
   TeachingRepository get teaching => _repository!.teaching;
   bool get loadFailed => _loadFailed;
-  bool get busy => _busy;
+  bool get busy => _loading || _writes > 0;
   int get teachingRevision => _teachingRevision;
 
   static Future<JournalRepository> _openLocalRepository() async =>
       JournalRepository(await openJournalDatabase());
 
   Future<void> load() async {
-    if (_busy) return;
-    _busy = true;
+    if (busy) return;
+    _loading = true;
     _loadFailed = false;
     notifyListeners();
     try {
@@ -91,33 +102,55 @@ class JournalViewModel extends ChangeNotifier {
       debugPrint('Could not open journal (${error.runtimeType})');
       _loadFailed = true;
     } finally {
-      _busy = false;
+      _loading = false;
       notifyListeners();
     }
   }
 
   Future<bool> _change(
-    Future<void> Function(JournalRepository) operation,
-  ) async {
+    Future<void> Function(JournalRepository) operation, {
+    bool reload = true,
+    bool refreshTeaching = true,
+  }) {
     final repository = _repository;
-    if (repository == null || _busy) return false;
-    _busy = true;
-    notifyListeners();
-    try {
-      await operation(repository);
-      _data = await repository.read();
-      await _syncLauncherIcon();
-      _teachingRevision++;
-      refreshReminders();
-      return true;
-    } catch (error) {
-      debugPrint('Could not update journal (${error.runtimeType})');
-      return false;
-    } finally {
-      _busy = false;
-      notifyListeners();
+    if (repository == null) return Future.value(false);
+    final previous = _writes == 0 ? null : _writeTail;
+    _writes++;
+    Future<bool> write() async {
+      try {
+        await operation(repository);
+        if (reload) {
+          _data = await repository.read();
+          await _syncLauncherIcon();
+        }
+        if (refreshTeaching) {
+          _teachingRevision++;
+          refreshReminders();
+        }
+        return true;
+      } catch (error) {
+        debugPrint('Could not update journal (${error.runtimeType})');
+        return false;
+      } finally {
+        _writes--;
+        notifyListeners();
+      }
     }
+
+    final result = previous == null ? write() : previous.then((_) => write());
+    _writeTail = result;
+    notifyListeners();
+    return result;
   }
+
+  Future<bool> updateEntry(
+    Future<void> Function(TeachingRepository) action, {
+    bool changesStatus = false,
+  }) => _change(
+    (repository) => action(repository.teaching),
+    reload: false,
+    refreshTeaching: changesStatus,
+  );
 
   Future<bool> saveGroup(String name, {int? id}) =>
       _change((db) => db.saveGroup(name: name, id: id));
@@ -183,6 +216,9 @@ class JournalViewModel extends ChangeNotifier {
   Future<bool> setFavoriteGroup(int id, bool favorite) => _change(
     (db) => db.setSetting('favorite_group_$id', favorite ? '1' : '0'),
   );
+
+  Future<bool> saveCommentTemplates(List<String> values) =>
+      _change((db) => db.saveCommentTemplates(values), refreshTeaching: false);
 
   Future<bool> setTheme(JournalTheme theme) =>
       _change((db) => db.setSetting('theme', theme.name));

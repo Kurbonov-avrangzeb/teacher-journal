@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import 'backup_page.dart';
 import 'calendar_page.dart';
+import 'comment_templates_page.dart';
 import 'components.dart';
 import 'personalization_page.dart';
 import 'journal_view_model.dart';
@@ -30,6 +31,19 @@ class SettingsPage extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => CalendarPage(model)),
+            ),
+          ),
+        ),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.notes_outlined),
+            title: Text(s.commentTemplates),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => CommentTemplatesPage(model),
+              ),
             ),
           ),
         ),

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../data/teaching_models.dart';
 import 'components.dart';
+import 'comment_templates_page.dart';
 import 'teaching_content.dart';
 
 class EntryEditor extends StatefulWidget {
@@ -13,12 +14,14 @@ class EntryEditor extends StatefulWidget {
     required this.entry,
     required this.defaultScale,
     this.readOnly = false,
+    this.templates = const [],
   });
 
   final String title;
   final JournalEntry entry;
   final int defaultScale;
   final bool readOnly;
+  final List<String> templates;
 
   @override
   State<EntryEditor> createState() => _EntryEditorState();
@@ -135,6 +138,16 @@ class _EntryEditorState extends State<EntryEditor> {
     );
   }
 
+  Widget? _templatesButton(TextEditingController controller) =>
+      widget.templates.isEmpty
+      ? null
+      : IconButton(
+          tooltip: context.strings.commentTemplates,
+          onPressed: () =>
+              insertCommentTemplate(context, controller, widget.templates),
+          icon: const Icon(Icons.notes_outlined),
+        );
+
   Widget _gradeFields(BuildContext context, int index) {
     final s = context.strings;
     return Column(
@@ -174,7 +187,10 @@ class _EntryEditorState extends State<EntryEditor> {
         const SizedBox(height: 8),
         TextFormField(
           controller: _gradeComments[index],
-          decoration: InputDecoration(labelText: s.gradeComment),
+          decoration: InputDecoration(
+            labelText: s.gradeComment,
+            suffixIcon: _templatesButton(_gradeComments[index]),
+          ),
         ),
         const SizedBox(height: 14),
       ],
@@ -386,7 +402,10 @@ class _EntryEditorState extends State<EntryEditor> {
                       TextFormField(
                         controller: _comment,
                         maxLines: 3,
-                        decoration: InputDecoration(labelText: s.cellComment),
+                        decoration: InputDecoration(
+                          labelText: s.cellComment,
+                          suffixIcon: _templatesButton(_comment),
+                        ),
                       ),
                     ],
                   ),

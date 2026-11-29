@@ -10,6 +10,7 @@ class JournalSettings {
     this.journal = const JournalAppearance(),
     this.personalization = const Personalization(),
     this.favoriteGroups = const {},
+    this.commentTemplates,
   });
 
   final String language;
@@ -18,6 +19,7 @@ class JournalSettings {
   final JournalAppearance journal;
   final Personalization personalization;
   final Set<int> favoriteGroups;
+  final List<String>? commentTemplates;
 }
 
 enum JournalDensity { compact, normal, spacious }
