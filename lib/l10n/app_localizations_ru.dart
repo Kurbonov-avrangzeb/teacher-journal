@@ -11,7 +11,7 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'Журнал преподавателя';
+  String get appTitle => 'Журнал ЛКТС';
 
   @override
   String get today => 'Сегодня';
@@ -1016,7 +1016,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get launcherLabelInfo =>
-      'На рабочем столе название остаётся Teacher Journal.';
+      'На рабочем столе название остаётся Журнал ЛКТС.';
 
   @override
   String get launcherIconLabel => 'Значок на рабочем столе Android';
@@ -1097,7 +1097,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resetBranding => 'Вернуть стандартное название и значок';
 
   @override
-  String get resetTitle => 'Вернуть название Teacher Journal';
+  String get resetTitle => 'Вернуть название Журнал ЛКТС';
 
   @override
   String get resetIcon => 'Вернуть стандартный значок';

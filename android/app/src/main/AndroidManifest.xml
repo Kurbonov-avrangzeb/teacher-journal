@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
-        android:label="Teacher Journal"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:allowBackup="false"
         android:icon="@drawable/journal_icon">
@@ -48,7 +48,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="true"
             android:exported="true"
-            android:label="Teacher Journal"
+            android:label="@string/app_name"
             android:icon="@drawable/launcher_journal">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -60,7 +60,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:label="Teacher Journal"
+            android:label="@string/app_name"
             android:icon="@drawable/launcher_book">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -72,7 +72,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:label="Teacher Journal"
+            android:label="@string/app_name"
             android:icon="@drawable/launcher_calendar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -84,7 +84,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:label="Teacher Journal"
+            android:label="@string/app_name"
             android:icon="@drawable/launcher_cap">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -96,7 +96,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:label="Teacher Journal"
+            android:label="@string/app_name"
             android:icon="@drawable/launcher_initials">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -108,7 +108,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:label="Teacher Journal"
+            android:label="@string/app_name"
             android:icon="@drawable/launcher_minimal">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

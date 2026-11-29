@@ -11,7 +11,7 @@ class AppLocalizationsTg extends AppLocalizations {
   AppLocalizationsTg([String locale = 'tg']) : super(locale);
 
   @override
-  String get appTitle => 'Дафтари омӯзгор';
+  String get appTitle => 'Журнал ЛКТС';
 
   @override
   String get today => 'Имрӯз';
@@ -1000,8 +1000,7 @@ class AppLocalizationsTg extends AppLocalizations {
   String get titleTooLong => 'Ном бояд аз 40 аломат зиёд набошад.';
 
   @override
-  String get launcherLabelInfo =>
-      'Дар экрани асосӣ ном Teacher Journal мемонад.';
+  String get launcherLabelInfo => 'Дар экрани асосӣ ном Журнал ЛКТС мемонад.';
 
   @override
   String get launcherIconLabel => 'Нишона дар экрани асосии Android';
@@ -1082,7 +1081,7 @@ class AppLocalizationsTg extends AppLocalizations {
   String get resetBranding => 'Барқарор кардани ном ва нишонаи пешфарз';
 
   @override
-  String get resetTitle => 'Барқарор кардани номи Teacher Journal';
+  String get resetTitle => 'Барқарор кардани номи Журнал ЛКТС';
 
   @override
   String get resetIcon => 'Барқарор кардани нишонаи пешфарз';

@@ -102,7 +102,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Журнал преподавателя'**
+  /// **'Журнал ЛКТС'**
   String get appTitle;
 
   /// No description provided for @today.
@@ -2004,7 +2004,7 @@ abstract class AppLocalizations {
   /// No description provided for @launcherLabelInfo.
   ///
   /// In ru, this message translates to:
-  /// **'На рабочем столе название остаётся Teacher Journal.'**
+  /// **'На рабочем столе название остаётся Журнал ЛКТС.'**
   String get launcherLabelInfo;
 
   /// No description provided for @launcherIconLabel.
@@ -2160,7 +2160,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Вернуть название Teacher Journal'**
+  /// **'Вернуть название Журнал ЛКТС'**
   String get resetTitle;
 
   /// No description provided for @resetIcon.

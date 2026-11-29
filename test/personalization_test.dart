@@ -17,6 +17,18 @@ import 'package:teacher_journal/ui/journal_view_model.dart';
 import 'package:teacher_journal/ui/theme.dart';
 
 void main() {
+  test('the new brand replaces the old default and keeps custom titles', () {
+    expect(Personalization.decode(null).title, 'Журнал ЛКТС');
+    expect(
+      Personalization.decode('{"title":"Teacher Journal"}').title,
+      'Журнал ЛКТС',
+    );
+    expect(
+      Personalization.decode('{"title":"Мой журнал"}').title,
+      'Мой журнал',
+    );
+  });
+
   test('score ranges cover every integer, irrespective of editing order', () {
     expect(
       ScorePalette.validate(ScorePalette.defaultBands.reversed.toList()),

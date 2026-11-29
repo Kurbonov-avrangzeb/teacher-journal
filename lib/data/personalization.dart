@@ -108,7 +108,8 @@ class Personalization {
     this.icon = LauncherIcon.journal,
   });
 
-  static const standardTitle = 'Teacher Journal';
+  static const standardTitle = 'Журнал ЛКТС';
+  static const _previousDefaultTitle = 'Teacher Journal';
   static const maxTitleLength = 40;
 
   final ScorePalette palette;
@@ -164,7 +165,10 @@ class Personalization {
                 .firstOrNull ??
             JournalPreset.classic,
         accent: _color(data['accent']),
-        title: title.isNotEmpty && title.runes.length <= maxTitleLength
+        title:
+            title.isNotEmpty &&
+                title != _previousDefaultTitle &&
+                title.runes.length <= maxTitleLength
             ? title
             : standardTitle,
         icon:
