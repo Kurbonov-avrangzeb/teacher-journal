@@ -17,7 +17,7 @@ class PageList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
-      final gutter = bounds.maxWidth > 760 ? 32.0 : 20.0;
+      final gutter = bounds.maxWidth > 760 ? 32.0 : 16.0;
       final horizontal = bounds.maxWidth > 880
           ? (bounds.maxWidth - 816) / 2
           : gutter;
@@ -36,7 +36,12 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+    child: Text(
+      text,
+      style: Theme.of(
+        context,
+      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+    ),
   );
 }
 

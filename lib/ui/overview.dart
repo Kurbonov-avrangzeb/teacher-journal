@@ -77,14 +77,37 @@ class _SchedulePageState extends State<SchedulePage>
     final s = context.strings;
     return Column(
       children: [
-        TabBar(
-          controller: _tabs,
-          tabs: [
-            Tab(text: s.today),
-            Tab(text: s.week),
-            Tab(text: s.month),
-          ],
-          onTap: _select,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: TabBar(
+              controller: _tabs,
+              indicator: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              dividerColor: Colors.transparent,
+              labelColor: Theme.of(context).colorScheme.onPrimary,
+              unselectedLabelColor: Theme.of(
+                context,
+              ).colorScheme.onSurfaceVariant,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 3),
+              tabs: [
+                Tab(text: s.today),
+                Tab(text: s.week),
+                Tab(text: s.month),
+              ],
+              onTap: _select,
+            ),
+          ),
         ),
         Expanded(
           child: GestureDetector(
@@ -139,45 +162,32 @@ class TodayPage extends StatelessWidget {
         final colors = theme.colorScheme;
         return PageList(
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.inverseSurface,
-                borderRadius: BorderRadius.circular(26),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.wb_sunny_outlined,
-                      color: colors.inversePrimary,
-                      size: 32,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      fullDate(today),
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: colors.inversePrimary,
-                      ),
-                    ),
-                    Text(
-                      dayNames(context)[today.weekday - 1],
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        color: colors.onInverseSurface,
-                      ),
-                    ),
-                  ],
+            Row(
+              children: [
+                Icon(
+                  Icons.calendar_today_outlined,
+                  color: colors.primary,
+                  size: 19,
                 ),
-              ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    '${dayNames(context)[today.weekday - 1]}, ${fullDate(today)}',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                Text(
+                  s.todayLessonCount(todayLessons.length),
+                  style: theme.textTheme.titleMedium,
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
             if (upcoming != null) ...[
-              SectionTitle(s.nextLesson),
-              _LessonTile(lesson: upcoming, model: model, showDate: true),
-              const SizedBox(height: 20),
+              _NextLessonCard(lesson: upcoming, model: model),
+              const SizedBox(height: 18),
             ],
-            SectionTitle(s.lessonRecords),
+            SectionTitle(s.todayLessons),
             if (todayLessons.isEmpty)
               EmptyCard(
                 icon: Icons.event_available_outlined,
@@ -609,15 +619,78 @@ class _MonthGrid extends StatelessWidget {
   }
 }
 
-class _LessonTile extends StatelessWidget {
-  const _LessonTile({
-    required this.lesson,
-    required this.model,
-    this.showDate = false,
-  });
+class _NextLessonCard extends StatelessWidget {
+  const _NextLessonCard({required this.lesson, required this.model});
   final Lesson lesson;
   final JournalViewModel model;
-  final bool showDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final s = context.strings;
+    return Card(
+      color: colors.primaryContainer,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openLessonJournal(context, model, lesson),
+        onLongPress: () => showLesson(context, model, lesson),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: colors.onPrimaryContainer),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.schedule,
+                      size: 18,
+                      color: colors.onPrimaryContainer,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${s.nextLesson} · ${shortDate(lesson.date)}',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 9),
+                Text(
+                  lesson.groupNames,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: colors.onPrimaryContainer,
+                  ),
+                ),
+                Text(lesson.subjects),
+                const SizedBox(height: 6),
+                Text(
+                  [
+                    lesson.time.label,
+                    if (lesson.room.isNotEmpty) '${s.room} ${lesson.room}',
+                  ].join(' · '),
+                ),
+                const SizedBox(height: 11),
+                FilledButton.icon(
+                  onPressed: () => openLessonJournal(context, model, lesson),
+                  icon: const Icon(Icons.menu_book_outlined),
+                  label: Text(s.openJournal),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LessonTile extends StatelessWidget {
+  const _LessonTile({required this.lesson, required this.model});
+  final Lesson lesson;
+  final JournalViewModel model;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -629,18 +702,20 @@ class _LessonTile extends StatelessWidget {
               ? Icons.event_busy_outlined
               : Icons.event_note_outlined,
         ),
-        title: Text(lesson.subjects),
-        subtitle: Text(
-          [
-            [
-              if (showDate) shortDate(lesson.date),
-              lesson.time.label,
-              lesson.groupNames,
-            ].join(' · '),
-            if (lesson.room.isNotEmpty)
-              '${context.strings.room}: ${lesson.room}',
-            statusLabel(context, lesson),
-          ].join('\n'),
+        title: Text(lesson.groupNames),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(lesson.subjects),
+            Text(
+              [
+                lesson.time.label,
+                if (lesson.room.isNotEmpty)
+                  '${context.strings.room}: ${lesson.room}',
+                statusLabel(context, lesson),
+              ].join(' · '),
+            ),
+          ],
         ),
         trailing: IconButton(
           tooltip: context.strings.lessonActions,

@@ -164,11 +164,11 @@ void main() {
     'a schema 3 backup and database can be upgraded without losing old records',
     () async {
       final (group, _, _, _) = await seed();
-      final source =
-          jsonDecode(utf8.decode(await repo.backup.create()))
-              as Map<String, dynamic>;
+      final source = <String, dynamic>{'format': 'teacher-journal/1'};
+      final bytes = await repo.backup.create();
+      final offset = ascii.encode('teacher-journal/2\n').length + 1 + 32;
       final payload =
-          jsonDecode(utf8.decode(base64Decode(source['payload'] as String)))
+          jsonDecode(utf8.decode(gzip.decode(bytes.sublist(offset))))
               as Map<String, dynamic>;
       payload['schema'] = 3;
       (payload['tables'] as Map)

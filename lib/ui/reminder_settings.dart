@@ -58,7 +58,22 @@ class _ReminderSettingsState extends State<ReminderSettings> {
                 builder: (context, snapshot) => snapshot.data == false
                     ? Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text(s.reminderPermission),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(s.reminderPermission),
+                            TextButton(
+                              onPressed: () async {
+                                try {
+                                  await model.reminders!.openSystemSettings();
+                                } catch (_) {
+                                  if (context.mounted) showSaveError(context);
+                                }
+                              },
+                              child: Text(s.settings),
+                            ),
+                          ],
+                        ),
                       )
                     : const SizedBox.shrink(),
               ),

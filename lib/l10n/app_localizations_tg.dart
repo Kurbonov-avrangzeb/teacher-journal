@@ -1096,4 +1096,55 @@ class AppLocalizationsTg extends AppLocalizations {
 
   @override
   String get exampleComment => 'Ба ҳар ду савол ҷавоб дод.';
+
+  @override
+  String get backupEncrypted => 'Эҷоди нусха бо рамз';
+
+  @override
+  String get backupPassword => 'Рамзи нусхаи эҳтиётӣ';
+
+  @override
+  String get backupPasswordHint =>
+      'Рамзро дар хотир нигоҳ доред. Бе он нусха кушода намешавад.';
+
+  @override
+  String get backupWrongPassword => 'Рамз нодуруст аст ё файл осеб дидааст.';
+
+  @override
+  String get backupWithoutPhotos => 'Бе аксҳои хонандагон сабт кардан';
+
+  @override
+  String get backupSizeExceeded => 'Андозаи файл аз ҳадди 64 МиБ зиёд аст.';
+
+  @override
+  String get backupPasswordAgain => 'Рамзро такрор кунед';
+
+  @override
+  String get todayLessons => 'Дарсҳои имрӯз';
+
+  @override
+  String get groupFilterAll => 'Ҳама';
+
+  @override
+  String get groupFilterFavorites => 'Писандидаҳо';
+
+  @override
+  String get groupFilterArchive => 'Бойгонӣ';
+
+  @override
+  String get groupSearchPrompt => 'Ҷустуҷӯи гурӯҳ ё хонанда';
+
+  @override
+  String get favoriteGroupAdd => 'Ба писандидаҳо илова кардан';
+
+  @override
+  String get favoriteGroupRemove => 'Аз писандидаҳо хориҷ кардан';
+
+  @override
+  String get schoolSettings => 'Раванди таълим';
+
+  @override
+  String todayLessonCount(int count) {
+    return '$count дарс';
+  }
 }

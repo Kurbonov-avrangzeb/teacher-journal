@@ -347,5 +347,28 @@
   "resetIcon": "Барқарор кардани нишонаи пешфарз",
   "resetPersonalization": "Барқарор кардани ҳамаи танзимоти фардӣ",
   "confirmPersonalizationReset": "Рангҳо, мавзӯъ, ном, нишона ва танзимоти пешфарзи ҷадвал барқарор шаванд? Гурӯҳҳо, хонандагон, ҷадвали дарсҳо, баҳоҳо ва ёддоштҳо нигоҳ дошта мешаванд.",
-  "exampleComment": "Ба ҳар ду савол ҷавоб дод."
+  "exampleComment": "Ба ҳар ду савол ҷавоб дод.",
+  "backupEncrypted": "Эҷоди нусха бо рамз",
+  "backupPassword": "Рамзи нусхаи эҳтиётӣ",
+  "backupPasswordHint": "Рамзро дар хотир нигоҳ доред. Бе он нусха кушода намешавад.",
+  "backupWrongPassword": "Рамз нодуруст аст ё файл осеб дидааст.",
+  "backupWithoutPhotos": "Бе аксҳои хонандагон сабт кардан",
+  "backupSizeExceeded": "Андозаи файл аз ҳадди 64 МиБ зиёд аст.",
+  "backupPasswordAgain": "Рамзро такрор кунед",
+  "todayLessons": "Дарсҳои имрӯз",
+  "groupFilterAll": "Ҳама",
+  "groupFilterFavorites": "Писандидаҳо",
+  "groupFilterArchive": "Бойгонӣ",
+  "groupSearchPrompt": "Ҷустуҷӯи гурӯҳ ё хонанда",
+  "favoriteGroupAdd": "Ба писандидаҳо илова кардан",
+  "favoriteGroupRemove": "Аз писандидаҳо хориҷ кардан",
+  "schoolSettings": "Раванди таълим",
+  "todayLessonCount": "{count} дарс",
+  "@todayLessonCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

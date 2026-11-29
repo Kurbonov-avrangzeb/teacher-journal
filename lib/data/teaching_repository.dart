@@ -1,3 +1,5 @@
+import 'name_order.dart';
+
 import 'package:sqflite/sqflite.dart';
 
 import 'teaching_models.dart';
@@ -165,7 +167,6 @@ class TeachingRepository {
       WHERE 1 = 1
       ${activeOnly ? 'AND gs.active = 1 AND g.archived_on IS NULL AND s.archived_on IS NULL' : ''}
       ${groupId != null ? 'AND gs.group_id = ?' : ''}
-      ORDER BY g.name COLLATE NOCASE, s.name COLLATE NOCASE
     ''',
       [if (groupId != null) groupId],
     );
@@ -834,11 +835,11 @@ class TeachingRepository {
       SELECT m.id AS membership_id, m.joined_on, m.left_on, s.id, s.last_name, s.first_name, s.middle_name, s.note
       FROM memberships m JOIN students s ON s.id = m.student_id
       WHERE m.group_id = ?
-      ORDER BY s.last_name, s.first_name, m.id
     ''',
       [groupId],
     );
-    return rows
+    return ([...rows]
+          ..sort((a, b) => compareStudentRows(a, b, 'membership_id')))
         .map(
           (row) => JournalMember(
             row['membership_id'] as int,

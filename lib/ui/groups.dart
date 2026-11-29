@@ -24,7 +24,10 @@ class GroupsPage extends StatefulWidget {
   State<GroupsPage> createState() => _GroupsPageState();
 }
 
+enum _GroupFilter { all, favorites, archive }
+
 class _GroupsPageState extends State<GroupsPage> {
+  _GroupFilter _filter = _GroupFilter.all;
   String _query = '';
 
   @override
@@ -32,9 +35,24 @@ class _GroupsPageState extends State<GroupsPage> {
     final s = context.strings;
     final model = widget.model;
     final data = model.data!;
-    final groups = data.groups
-        .where((g) => g.name.toLowerCase().contains(_query))
-        .toList();
+    String searchable(String text) => text.toLowerCase().replaceAll('ё', 'е');
+    final query = searchable(_query);
+    final favorites = data.settings.favoriteGroups;
+    final groups = data.groups.where((group) {
+      final included = switch (_filter) {
+        _GroupFilter.all => !group.archived,
+        _GroupFilter.favorites =>
+          !group.archived && favorites.contains(group.id),
+        _GroupFilter.archive => group.archived,
+      };
+      return included &&
+          (query.isEmpty ||
+              searchable(group.name).contains(query) ||
+              data.rosters[group.id]!.students.any(
+                (student) => searchable(student.fullName).contains(query),
+              ));
+    }).toList();
+    final colors = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, bounds) {
         final gutter = bounds.maxWidth > 880
@@ -52,9 +70,26 @@ class _GroupsPageState extends State<GroupsPage> {
                       onChanged: (value) =>
                           setState(() => _query = value.trim().toLowerCase()),
                       decoration: InputDecoration(
-                        labelText: s.findGroup,
+                        labelText: s.groupSearchPrompt,
                         prefixIcon: const Icon(Icons.search),
                       ),
+                    ),
+                    const SizedBox(height: 9),
+                    Wrap(
+                      spacing: 7,
+                      children: [
+                        for (final (filter, label) in [
+                          (_GroupFilter.all, s.groupFilterAll),
+                          (_GroupFilter.favorites, s.groupFilterFavorites),
+                          (_GroupFilter.archive, s.groupFilterArchive),
+                        ])
+                          ChoiceChip(
+                            label: Text(label),
+                            selected: _filter == filter,
+                            showCheckmark: false,
+                            onSelected: (_) => setState(() => _filter = filter),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                     Wrap(
@@ -88,8 +123,7 @@ class _GroupsPageState extends State<GroupsPage> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
-                    SectionTitle(s.groupCatalog),
+                    const SizedBox(height: 8),
                     if (groups.isEmpty)
                       EmptyCard(
                         icon: Icons.groups_outlined,
@@ -115,13 +149,28 @@ class _GroupsPageState extends State<GroupsPage> {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Card(
+                      color: favorites.contains(group.id)
+                          ? colors.primaryContainer
+                          : null,
                       clipBehavior: Clip.antiAlias,
                       child: ListTile(
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 8,
                         ),
-                        leading: const Icon(Icons.groups_outlined),
+                        leading: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(9),
+                            child: Icon(
+                              Icons.groups_outlined,
+                              color: colors.primary,
+                            ),
+                          ),
+                        ),
                         title: Text(
                           group.isDemo
                               ? '${group.name} · ${s.demoLabel}'
@@ -138,7 +187,37 @@ class _GroupsPageState extends State<GroupsPage> {
                             ].join('\n'),
                           ),
                         ),
-                        trailing: const Icon(Icons.chevron_right),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (!group.archived)
+                              IconButton(
+                                tooltip: favorites.contains(group.id)
+                                    ? s.favoriteGroupRemove
+                                    : s.favoriteGroupAdd,
+                                icon: Icon(
+                                  favorites.contains(group.id)
+                                      ? Icons.star
+                                      : Icons.star_outline,
+                                ),
+                                color: favorites.contains(group.id)
+                                    ? colors.tertiary
+                                    : colors.onSurfaceVariant,
+                                onPressed: model.busy
+                                    ? null
+                                    : () async {
+                                        final saved = await model
+                                            .setFavoriteGroup(
+                                              group.id,
+                                              !favorites.contains(group.id),
+                                            );
+                                        if (!saved && context.mounted)
+                                          showSaveError(context);
+                                      },
+                              ),
+                            const Icon(Icons.chevron_right, size: 18),
+                          ],
+                        ),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => GroupPage(model, group.id),

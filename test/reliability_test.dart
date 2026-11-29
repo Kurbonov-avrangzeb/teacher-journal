@@ -112,19 +112,16 @@ void main() {
     'invalid checksum and invalid relationships leave the original data unchanged',
     () async {
       await seed();
-      final source = utf8.decode(await repo.backup.create());
-      final envelope = jsonDecode(source) as Map<String, dynamic>;
-      envelope['checksum'] = 'invalid';
-      await expectLater(
-        repo.backup.inspect(
-          Uint8List.fromList(utf8.encode(jsonEncode(envelope))),
-        ),
-        throwsFormatException,
-      );
+      final source = await repo.backup.create();
+      final offset = ascii.encode('teacher-journal/2\n').length + 1 + 32;
+      final compressed = Uint8List.sublistView(source, offset);
+      final invalid = Uint8List.fromList(source)..[offset - 1] ^= 1;
+      await expectLater(repo.backup.inspect(invalid), throwsFormatException);
 
       final payload =
-          jsonDecode(utf8.decode(base64Decode(envelope['payload'] as String)))
+          jsonDecode(utf8.decode(gzip.decode(compressed)))
               as Map<String, dynamic>;
+      final envelope = <String, dynamic>{'format': 'teacher-journal/1'};
       payload['tables']['memberships'][0]['group_id'] = 100;
       final forged = base64Encode(utf8.encode(jsonEncode(payload)));
       envelope['payload'] = forged;
@@ -256,6 +253,17 @@ void main() {
       );
       expect(plan.single.lesson.id, 2);
       expect(plan.single.alertAt, DateTime.utc(2026, 11, 29, 7, 45));
+      final fortnight = ReminderPlan.fromLessons(
+        [
+          for (var day = 1; day <= 14; day++)
+            for (var slot = 0; slot < 7; slot++)
+              lesson(day * 10 + slot, shiftDay(date, day)),
+        ],
+        date,
+        15,
+      );
+      expect(fortnight, hasLength(98));
+      expect(fortnight.last.lesson.date, shiftDay(date, 14));
     },
   );
 }

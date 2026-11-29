@@ -15,11 +15,13 @@ class JournalViewModel extends ChangeNotifier {
   JournalViewModel({
     Future<JournalRepository> Function()? openRepository,
     this.reminders,
+    this.scheduleReminderRefresh,
     this.applyLauncherIcon,
   }) : _openRepository = openRepository ?? _openLocalRepository;
 
   final Future<JournalRepository> Function() _openRepository;
   final LessonReminders? reminders;
+  final Future<void> Function()? scheduleReminderRefresh;
   final Future<void> Function(LauncherIcon)? applyLauncherIcon;
   LauncherIcon? _appliedIcon;
   bool launcherIconError = false;
@@ -85,8 +87,8 @@ class JournalViewModel extends ChangeNotifier {
       _repository ??= await _openRepository();
       _data = await _repository!.read();
       await _syncLauncherIcon();
-    } catch (error, stack) {
-      debugPrint('Could not open journal: $error\n$stack');
+    } catch (error) {
+      debugPrint('Could not open journal (${error.runtimeType})');
       _loadFailed = true;
     } finally {
       _busy = false;
@@ -108,8 +110,8 @@ class JournalViewModel extends ChangeNotifier {
       _teachingRevision++;
       refreshReminders();
       return true;
-    } catch (error, stack) {
-      debugPrint('Could not update journal: $error\n$stack');
+    } catch (error) {
+      debugPrint('Could not update journal (${error.runtimeType})');
       return false;
     } finally {
       _busy = false;
@@ -149,11 +151,16 @@ class JournalViewModel extends ChangeNotifier {
     final settings = _data?.settings;
     if (service == null || settings == null) return;
     try {
-      await service.refresh(
-        teaching,
-        settings.reminderMinutes,
-        settings.language,
-      );
+      final schedule = scheduleReminderRefresh;
+      if (schedule == null) {
+        await service.refresh(
+          teaching,
+          settings.reminderMinutes,
+          settings.language,
+        );
+      } else {
+        await schedule();
+      }
     } catch (error) {
       debugPrint('Could not update reminders: $error');
     }
@@ -171,6 +178,10 @@ class JournalViewModel extends ChangeNotifier {
       (db) => db.setSetting('reminder_minutes', minutes?.toString() ?? ''),
     );
   }
+
+  Future<bool> setFavoriteGroup(int id, bool favorite) => _change(
+    (db) => db.setSetting('favorite_group_$id', favorite ? '1' : '0'),
+  );
 
   Future<bool> setTheme(JournalTheme theme) =>
       _change((db) => db.setSetting('theme', theme.name));

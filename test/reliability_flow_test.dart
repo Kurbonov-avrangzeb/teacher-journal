@@ -77,9 +77,25 @@ void main() {
       );
       await launch(tester, 'Настройки');
       await tap(tester, find.text('Резервные копии'));
-      await tester.tap(find.text('Восстановить из файла'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 320));
+      Future<void> inspectThroughUi() async {
+        await tester.tap(find.text('Восстановить из файла'));
+        final confirmation = find.textContaining(
+          'Текущие данные будут заменены',
+        );
+        for (
+          var attempt = 0;
+          attempt < 100 && confirmation.evaluate().isEmpty;
+          attempt++
+        ) {
+          await tester.pump(const Duration(milliseconds: 20));
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 15)),
+          );
+        }
+        await tester.pump(const Duration(milliseconds: 320));
+      }
+
+      await inspectThroughUi();
       expect(
         find.textContaining('Текущие данные будут заменены'),
         findsOneWidget,
@@ -87,9 +103,7 @@ void main() {
       await tap(tester, find.text('Отмена'));
       expect(model.data!.groups.single.name, 'После копии');
 
-      await tester.tap(find.text('Восстановить из файла'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 320));
+      await inspectThroughUi();
       await tester.tap(find.text('Подтвердить'));
       for (var attempt = 0; attempt < 100; attempt++) {
         await tester.pump(const Duration(milliseconds: 20));

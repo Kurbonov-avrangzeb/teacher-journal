@@ -1,10 +1,11 @@
-package com.example.teacher_journal;
+package io.github.kurbonovavrangzeb.teacherjournal;
 
 import android.app.Activity;
 import android.content.Intent;
 import android.content.ComponentName;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.provider.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import android.net.Uri;
@@ -26,6 +27,24 @@ public class MainActivity extends FlutterActivity {
     @Override
     public void configureFlutterEngine(FlutterEngine engine) {
         super.configureFlutterEngine(engine);
+        new MethodChannel(engine.getDartExecutor().getBinaryMessenger(),
+                "teacher_journal/settings").setMethodCallHandler((call, result) -> {
+            if (!call.method.equals("notifications")) {
+                result.notImplemented();
+                return;
+            }
+            try {
+                Intent intent = Build.VERSION.SDK_INT >= 26
+                        ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                        : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", getPackageName(), null));
+                startActivity(intent);
+                result.success(null);
+            } catch (RuntimeException error) {
+                result.error("settings", error.getMessage(), null);
+            }
+        });
         new MethodChannel(engine.getDartExecutor().getBinaryMessenger(),
                 "teacher_journal/launcher").setMethodCallHandler((call, result) -> {
             if (!call.method.equals("apply")) {
@@ -77,7 +96,7 @@ public class MainActivity extends FlutterActivity {
             String name = names[i];
             String alias = "Launcher" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
             ComponentName component = new ComponentName(getPackageName(),
-                    MainActivity.class.getPackage().getName() + "." + alias);
+                    getPackageName() + "." + alias);
             boolean desired = name.equals(selected);
             if (desired) preferred = component;
             int state = manager.getComponentEnabledSetting(component);
@@ -137,7 +156,10 @@ public class MainActivity extends FlutterActivity {
                         byte[] buffer = new byte[16384];
                         for (int length; (length = stream.read(buffer)) != -1; ) {
                             if (contents.size() > DOCUMENT_LIMIT - length) {
-                                throw new IOException("Document is too large");
+                                int minimumSize = contents.size() + length;
+                                runOnUiThread(() -> callback.error(
+                                        "document_too_large", "Document is too large", minimumSize));
+                                return;
                             }
                             contents.write(buffer, 0, length);
                         }

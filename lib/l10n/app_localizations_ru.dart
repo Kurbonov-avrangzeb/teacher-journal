@@ -1111,4 +1111,63 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get exampleComment => 'Ответил на оба вопроса.';
+
+  @override
+  String get backupEncrypted => 'Создать копию с паролем';
+
+  @override
+  String get backupPassword => 'Пароль резервной копии';
+
+  @override
+  String get backupPasswordHint =>
+      'Запомните пароль. Без него открыть копию нельзя.';
+
+  @override
+  String get backupWrongPassword => 'Неверный пароль или файл повреждён.';
+
+  @override
+  String get backupWithoutPhotos => 'Сохранить без фото учеников';
+
+  @override
+  String get backupSizeExceeded => 'Файл превышает предел 64 МиБ.';
+
+  @override
+  String get backupPasswordAgain => 'Повторите пароль';
+
+  @override
+  String get todayLessons => 'Занятия сегодня';
+
+  @override
+  String get groupFilterAll => 'Все';
+
+  @override
+  String get groupFilterFavorites => 'Избранные';
+
+  @override
+  String get groupFilterArchive => 'Архив';
+
+  @override
+  String get groupSearchPrompt => 'Найти группу или ученика';
+
+  @override
+  String get favoriteGroupAdd => 'Добавить в избранное';
+
+  @override
+  String get favoriteGroupRemove => 'Убрать из избранного';
+
+  @override
+  String get schoolSettings => 'Учебный процесс';
+
+  @override
+  String todayLessonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count урока',
+      many: '$count уроков',
+      few: '$count урока',
+      one: '$count урок',
+    );
+    return '$_temp0';
+  }
 }

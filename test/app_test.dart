@@ -83,6 +83,18 @@ void main() {
     await tap(tester, find.text('Сохранить'));
     expect(find.text('Астрономия'), findsOneWidget);
     expect(model.data!.rosters.values.single.students, hasLength(1));
+    await tap(tester, find.byType(BackButton));
+    await tap(tester, find.byTooltip('Добавить в избранное'));
+    expect(
+      model.data!.settings.favoriteGroups,
+      contains(model.data!.groups.single.id),
+    );
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Избранные'));
+    await tester.enterText(find.byType(TextField), 'ҷӯра');
+    await tester.pumpAndSettle();
+    expect(find.text('11 «В»'), findsOneWidget);
+    await tap(tester, find.byTooltip('Убрать из избранного'));
+    expect(find.text('11 «В»'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

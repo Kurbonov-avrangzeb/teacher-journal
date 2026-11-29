@@ -2186,6 +2186,102 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ответил на оба вопроса.'**
   String get exampleComment;
+
+  /// No description provided for @backupEncrypted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать копию с паролем'**
+  String get backupEncrypted;
+
+  /// No description provided for @backupPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль резервной копии'**
+  String get backupPassword;
+
+  /// No description provided for @backupPasswordHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запомните пароль. Без него открыть копию нельзя.'**
+  String get backupPasswordHint;
+
+  /// No description provided for @backupWrongPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный пароль или файл повреждён.'**
+  String get backupWrongPassword;
+
+  /// No description provided for @backupWithoutPhotos.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить без фото учеников'**
+  String get backupWithoutPhotos;
+
+  /// No description provided for @backupSizeExceeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл превышает предел 64 МиБ.'**
+  String get backupSizeExceeded;
+
+  /// No description provided for @backupPasswordAgain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторите пароль'**
+  String get backupPasswordAgain;
+
+  /// No description provided for @todayLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятия сегодня'**
+  String get todayLessons;
+
+  /// No description provided for @groupFilterAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get groupFilterAll;
+
+  /// No description provided for @groupFilterFavorites.
+  ///
+  /// In ru, this message translates to:
+  /// **'Избранные'**
+  String get groupFilterFavorites;
+
+  /// No description provided for @groupFilterArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив'**
+  String get groupFilterArchive;
+
+  /// No description provided for @groupSearchPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти группу или ученика'**
+  String get groupSearchPrompt;
+
+  /// No description provided for @favoriteGroupAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить в избранное'**
+  String get favoriteGroupAdd;
+
+  /// No description provided for @favoriteGroupRemove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать из избранного'**
+  String get favoriteGroupRemove;
+
+  /// No description provided for @schoolSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебный процесс'**
+  String get schoolSettings;
+
+  /// No description provided for @todayLessonCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} урок} few{{count} урока} many{{count} уроков} other{{count} урока}}'**
+  String todayLessonCount(int count);
 }
 
 class _AppLocalizationsDelegate

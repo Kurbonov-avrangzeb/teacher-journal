@@ -11,6 +11,7 @@ import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'data/models.dart';
+import 'data/reminder_work.dart';
 import 'data/lesson_reminders.dart';
 import 'data/teaching_models.dart';
 import 'l10n/app_localizations.dart';
@@ -25,8 +26,10 @@ import 'ui/theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final reminders = LessonReminders();
+  final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   final model = JournalViewModel(
     reminders: reminders,
+    scheduleReminderRefresh: android ? queueReminderRefresh : null,
     applyLauncherIcon: (icon) async {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         await const MethodChannel(
@@ -39,6 +42,7 @@ void main() async {
   runApp(TeacherJournalApp(model: model, navigatorKey: navigator));
   await model.load();
   try {
+    if (android) await initializeReminderWork();
     final pending = await reminders.initialize(
       (payload) => _openReminder(navigator, model, payload),
     );

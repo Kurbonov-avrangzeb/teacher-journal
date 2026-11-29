@@ -9,6 +9,7 @@ class JournalSettings {
     this.reminderMinutes,
     this.journal = const JournalAppearance(),
     this.personalization = const Personalization(),
+    this.favoriteGroups = const {},
   });
 
   final String language;
@@ -16,6 +17,7 @@ class JournalSettings {
   final int? reminderMinutes;
   final JournalAppearance journal;
   final Personalization personalization;
+  final Set<int> favoriteGroups;
 }
 
 enum JournalDensity { compact, normal, spacious }

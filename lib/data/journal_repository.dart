@@ -1,3 +1,5 @@
+import 'name_order.dart';
+
 import 'package:sqflite/sqflite.dart';
 
 import 'models.dart';
@@ -29,7 +31,7 @@ class JournalRepository {
               ),
             )
             .toList()
-          ..sort((a, b) => _compare(a.name, b.name));
+          ..sort((a, b) => _compareLabel(a.name, b.name, a.id, b.id));
     final subjects =
         (await db.query('subjects'))
             .map(
@@ -41,7 +43,7 @@ class JournalRepository {
               ),
             )
             .toList()
-          ..sort((a, b) => _compare(a.name, b.name));
+          ..sort((a, b) => _compareLabel(a.name, b.name, a.id, b.id));
 
     final students = (await db.query(
       'students',
@@ -53,7 +55,7 @@ class JournalRepository {
         'note',
         'archived_on',
       ],
-    )).map(_student).toList()..sort((a, b) => _compare(a.fullName, b.fullName));
+    )).map(_student).toList()..sort((a, b) => _compareStudents(a, b));
 
     final studentsByGroup = <int, List<Student>>{};
     final idsByGroup = <int, Set<int>>{};
@@ -92,11 +94,15 @@ class JournalRepository {
         for (final group in groups)
           group.id: GroupRoster(
             (studentsByGroup[group.id] ?? [])
-              ..sort((a, b) => _compare(a.fullName, b.fullName)),
+              ..sort((a, b) => _compareStudents(a, b)),
             idsByGroup[group.id] ?? {},
           ),
       },
       settings: JournalSettings(
+        favoriteGroups: {
+          for (final group in groups)
+            if (values['favorite_group_${group.id}'] == '1') group.id,
+        },
         personalization: Personalization.decode(values['personalization']),
         journal: JournalAppearance(
           cellWidth: preference('journal_cell_width', 112, 88, 168),
@@ -139,8 +145,15 @@ class JournalRepository {
     left: row['left_on'] != null,
   );
 
-  static int _compare(String first, String second) =>
-      first.toLowerCase().compareTo(second.toLowerCase());
+  static int _compareLabel(String a, String b, int aId, int bId) {
+    final order = compareNames(a, b);
+    return order == 0 ? aId.compareTo(bId) : order;
+  }
+
+  static int _compareStudents(Student a, Student b) => compareStudentNames(
+    (a.lastName, a.firstName, a.middleName, a.id),
+    (b.lastName, b.firstName, b.middleName, b.id),
+  );
 
   Future<int> saveGroup({int? id, required String name}) =>
       _save(_database, 'groups', id, {'name': name.trim()});
@@ -292,6 +305,19 @@ class JournalRepository {
       whereArgs: keys,
     );
   });
+
+  Future<(int?, String)> readNotificationSettings() async {
+    final rows = await _database.query(
+      'settings',
+      where: "key IN ('language', 'reminder_minutes')",
+    );
+    final values = {for (final row in rows) row['key']: row['value'] as String};
+    final lead = int.tryParse(values['reminder_minutes'] ?? '');
+    return (
+      lead != null && lead > 0 && lead <= 60 ? lead : null,
+      values['language'] == 'tg' ? 'tg' : 'ru',
+    );
+  }
 
   Future<void> setSetting(String key, String value) =>
       _writeSetting(_database, key, value);

@@ -361,5 +361,28 @@
   "resetIcon": "Вернуть стандартный значок",
   "resetPersonalization": "Сбросить всю персонализацию",
   "confirmPersonalizationReset": "Восстановить стандартные цвета, тему, название, значок и параметры таблицы? Группы, ученики, расписание, оценки и заметки сохранятся.",
-  "exampleComment": "Ответил на оба вопроса."
+  "exampleComment": "Ответил на оба вопроса.",
+  "backupEncrypted": "Создать копию с паролем",
+  "backupPassword": "Пароль резервной копии",
+  "backupPasswordHint": "Запомните пароль. Без него открыть копию нельзя.",
+  "backupWrongPassword": "Неверный пароль или файл повреждён.",
+  "backupWithoutPhotos": "Сохранить без фото учеников",
+  "backupSizeExceeded": "Файл превышает предел 64 МиБ.",
+  "backupPasswordAgain": "Повторите пароль",
+  "todayLessons": "Занятия сегодня",
+  "groupFilterAll": "Все",
+  "groupFilterFavorites": "Избранные",
+  "groupFilterArchive": "Архив",
+  "groupSearchPrompt": "Найти группу или ученика",
+  "favoriteGroupAdd": "Добавить в избранное",
+  "favoriteGroupRemove": "Убрать из избранного",
+  "schoolSettings": "Учебный процесс",
+  "todayLessonCount": "{count, plural, one{{count} урок} few{{count} урока} many{{count} уроков} other{{count} урока}}",
+  "@todayLessonCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

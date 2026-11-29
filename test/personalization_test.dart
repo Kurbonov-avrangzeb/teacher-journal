@@ -328,6 +328,10 @@ void main() {
           ),
         );
 
+        final scale = find.widgetWithText(ChoiceChip, '100-балльная');
+        await tester.scrollUntilVisible(scale, -190, scrollable: scroll);
+        await tester.pumpAndSettle();
+        await tap(scale);
         final band = find.widgetWithText(TextFormField, '49');
         await tester.scrollUntilVisible(band, 285, scrollable: scroll);
         await tester.pumpAndSettle();

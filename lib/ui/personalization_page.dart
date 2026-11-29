@@ -28,6 +28,74 @@ class PersonalizationPage extends StatelessWidget {
         body: SafeArea(
           child: PageList(
             children: [
+              SectionTitle(s.themeModeLabel),
+              Wrap(
+                spacing: 7,
+                children: [
+                  for (final (mode, label) in [
+                    (JournalTheme.light, s.lightTheme),
+                    (JournalTheme.dark, s.darkTheme),
+                    (JournalTheme.system, s.systemTheme),
+                  ])
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: mode == settings.theme,
+                      showCheckmark: false,
+                      onSelected: model.busy
+                          ? null
+                          : (_) async {
+                              if (!await model.setTheme(mode) &&
+                                  context.mounted)
+                                showSaveError(context);
+                            },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SectionTitle(s.theme),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final columns =
+                      MediaQuery.textScalerOf(context).scale(14) > 20 ? 2 : 3;
+                  final width =
+                      (constraints.maxWidth - (columns - 1) * 8) / columns;
+                  return Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (preset, label) in [
+                        (JournalPreset.classic, s.presetClassic),
+                        (JournalPreset.paper, s.presetPaper),
+                        (JournalPreset.ocean, s.presetOcean),
+                        (JournalPreset.forest, s.presetForest),
+                        (JournalPreset.lavender, s.presetLavender),
+                        (JournalPreset.graphite, s.presetGraphite),
+                      ])
+                        SizedBox(
+                          width: width,
+                          child: _ThemeTile(
+                            preset: preset,
+                            label: label,
+                            selected: preset == settings.personalization.preset,
+                            apply: model.busy
+                                ? null
+                                : () async {
+                                    if (!await model.savePersonalization(
+                                          settings.personalization.copyWith(
+                                            preset: preset,
+                                          ),
+                                        ) &&
+                                        context.mounted) {
+                                      showSaveError(context);
+                                    }
+                                  },
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
               Card(
                 child: Column(
                   children: [
@@ -93,6 +161,97 @@ class PersonalizationPage extends StatelessWidget {
       );
     },
   );
+}
+
+class _ThemeTile extends StatelessWidget {
+  const _ThemeTile({
+    required this.preset,
+    required this.label,
+    required this.selected,
+    required this.apply,
+  });
+  final JournalPreset preset;
+  final String label;
+  final bool selected;
+  final VoidCallback? apply;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final preview = journalTheme(
+      theme.brightness,
+      Personalization(preset: preset),
+    ).colorScheme;
+    return Semantics(
+      selected: selected,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(11),
+          side: BorderSide(
+            color: selected
+                ? theme.colorScheme.primary
+                : theme.colorScheme.outlineVariant,
+          ),
+        ),
+        child: InkWell(
+          onTap: apply,
+          child: Padding(
+            padding: const EdgeInsets.all(7),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: preview.surface,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 37,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: preview.primary,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          for (final color in [
+                            preview.primaryContainer,
+                            preview.surfaceContainerHighest,
+                            preview.secondaryContainer,
+                          ])
+                            Expanded(
+                              child: Container(
+                                height: 9,
+                                margin: const EdgeInsets.only(right: 3),
+                                color: color,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  style: theme.textTheme.labelMedium,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 bool get _android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -282,6 +441,10 @@ class _PalettePageState extends State<_PalettePage> {
       widget.model.data!.settings.personalization.palette;
   late List<Key> _bandKeys = [for (final _ in _draft.bands) UniqueKey()];
   bool _saving = false;
+  bool _hundred = false;
+  late HighlightMode _lastMode = _draft.mode == HighlightMode.off
+      ? HighlightMode.text
+      : _draft.mode;
 
   void _updateBand(int index, ScoreBand band) {
     final bands = [..._draft.bands]..[index] = band;
@@ -298,7 +461,6 @@ class _PalettePageState extends State<_PalettePage> {
       null => null,
     };
     final marks = {
-      for (var i = 1; i <= 5; i++) '$i': '$i',
       'absence': '${s.absenceColor} (${s.absence})',
       'question': s.questionColor,
       'plus': s.plusColor,
@@ -321,30 +483,146 @@ class _PalettePageState extends State<_PalettePage> {
               if (mounted) setState(() => _saving = false);
             },
       children: [
-        SectionTitle(s.previewAppearance),
-        JournalSample(
-          appearance: widget.model.data!.settings.journal,
-          palette: _draft,
+        Card(
+          child: SwitchListTile(
+            title: Text(s.highlightMode),
+            value: _draft.mode != HighlightMode.off,
+            onChanged: (enabled) {
+              if (!enabled) _lastMode = _draft.mode;
+              setState(
+                () => _draft = _draft.copyWith(
+                  mode: enabled ? _lastMode : HighlightMode.off,
+                ),
+              );
+            },
+          ),
         ),
-        const SizedBox(height: 16),
-        DropdownButtonFormField<HighlightMode>(
-          key: ValueKey(_draft.mode),
-          initialValue: _draft.mode,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: s.highlightMode),
-          items: [
-            for (final (mode, label) in [
-              (HighlightMode.text, s.inkHighlight),
-              (HighlightMode.background, s.fillHighlight),
-              (HighlightMode.both, s.bothHighlight),
-              (HighlightMode.off, s.noHighlight),
-            ])
-              DropdownMenuItem(value: mode, child: Text(label)),
+        if (_draft.mode != HighlightMode.off)
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final (mode, label) in [
+                (HighlightMode.text, s.inkHighlight),
+                (HighlightMode.background, s.fillHighlight),
+                (HighlightMode.both, s.bothHighlight),
+              ])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: _draft.mode == mode,
+                  showCheckmark: false,
+                  onSelected: (_) =>
+                      setState(() => _draft = _draft.copyWith(mode: mode)),
+                ),
+            ],
+          ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          children: [
+            ChoiceChip(
+              label: Text(s.gradeScale5),
+              selected: !_hundred,
+              showCheckmark: false,
+              onSelected: (_) => setState(() => _hundred = false),
+            ),
+            ChoiceChip(
+              label: Text(s.gradeScale100),
+              selected: _hundred,
+              showCheckmark: false,
+              onSelected: (_) => setState(() => _hundred = true),
+            ),
           ],
-          onChanged: (value) {
-            if (value != null)
-              setState(() => _draft = _draft.copyWith(mode: value));
-          },
+        ),
+        const SizedBox(height: 12),
+        if (!_hundred)
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (var grade = 5; grade >= 1; grade--) ...[
+                  if (grade != 5) const Divider(height: 1),
+                  _markRow('$grade', '$grade'),
+                ],
+              ],
+            ),
+          ),
+        if (_hundred) ...[
+          SectionTitle(s.hundredPointColors),
+          if (error != null)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          for (final (index, band) in _draft.bands.indexed)
+            Padding(
+              key: _bandKeys[index],
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _rangeField(
+                      s.bandStart,
+                      band.low,
+                      (value) => _updateBand(index, band.copyWith(low: value)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: _rangeField(
+                      s.bandEnd,
+                      band.high,
+                      (value) => _updateBand(index, band.copyWith(high: value)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  _ColorButton(
+                    value: band.color,
+                    onChanged: (color) =>
+                        _updateBand(index, band.copyWith(color: color)),
+                  ),
+                  IconButton(
+                    tooltip: s.removeBand,
+                    onPressed: () => setState(() {
+                      _bandKeys.removeAt(index);
+                      _draft = _draft.copyWith(
+                        bands: [..._draft.bands]..removeAt(index),
+                      );
+                    }),
+                    icon: const Icon(Icons.remove_circle_outline),
+                  ),
+                ],
+              ),
+            ),
+          TextButton.icon(
+            onPressed: _draft.bands.length >= 101
+                ? null
+                : () => setState(() {
+                    _bandKeys.add(UniqueKey());
+                    _draft = _draft.copyWith(
+                      bands: [
+                        ..._draft.bands,
+                        const ScoreBand(-1, -1, 0x6B7280),
+                      ],
+                    );
+                  }),
+            icon: const Icon(Icons.add),
+            label: Text(s.addBand),
+          ),
+        ],
+        const SizedBox(height: 12),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (final (index, item) in marks.entries.indexed) ...[
+                if (index != 0) const Divider(height: 1),
+                _markRow(item.key, item.value),
+              ],
+            ],
+          ),
         ),
         SwitchListTile(
           title: Text(s.commentIndicators),
@@ -352,6 +630,13 @@ class _PalettePageState extends State<_PalettePage> {
           onChanged: (value) =>
               setState(() => _draft = _draft.copyWith(comments: value)),
         ),
+        const SizedBox(height: 12),
+        SectionTitle(s.previewAppearance),
+        JournalSample(
+          appearance: widget.model.data!.settings.journal,
+          palette: _draft,
+        ),
+        const SizedBox(height: 12),
         OutlinedButton(
           onPressed: () => setState(() {
             _draft = const ScorePalette();
@@ -359,84 +644,33 @@ class _PalettePageState extends State<_PalettePage> {
           }),
           child: Text(s.resetPalette),
         ),
-        const SizedBox(height: 16),
-        SectionTitle(s.fivePointColors),
-        for (final item in marks.entries)
-          ListTile(
-            title: Text(item.value),
-            trailing: _ColorButton(
-              key: ValueKey('palette-${item.key}'),
-              value: _draft.colors[item.key]!,
-              onChanged: (color) => setState(() {
-                _draft = _draft.copyWith(
-                  colors: {..._draft.colors, item.key: color},
-                );
-              }),
-            ),
-          ),
-        const SizedBox(height: 16),
-        SectionTitle(s.hundredPointColors),
-        if (error != null)
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              error,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
-        for (final (index, band) in _draft.bands.indexed)
-          Padding(
-            key: _bandKeys[index],
-            padding: const EdgeInsets.only(top: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _rangeField(
-                    s.bandStart,
-                    band.low,
-                    (value) => _updateBand(index, band.copyWith(low: value)),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: _rangeField(
-                    s.bandEnd,
-                    band.high,
-                    (value) => _updateBand(index, band.copyWith(high: value)),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                _ColorButton(
-                  value: band.color,
-                  onChanged: (color) =>
-                      _updateBand(index, band.copyWith(color: color)),
-                ),
-                IconButton(
-                  tooltip: s.removeBand,
-                  onPressed: () => setState(() {
-                    _bandKeys.removeAt(index);
-                    _draft = _draft.copyWith(
-                      bands: [..._draft.bands]..removeAt(index),
-                    );
-                  }),
-                  icon: const Icon(Icons.remove_circle_outline),
-                ),
-              ],
-            ),
-          ),
-        TextButton.icon(
-          onPressed: _draft.bands.length >= 101
-              ? null
-              : () => setState(() {
-                  _bandKeys.add(UniqueKey());
-                  _draft = _draft.copyWith(
-                    bands: [..._draft.bands, const ScoreBand(-1, -1, 0x6B7280)],
-                  );
-                }),
-          icon: const Icon(Icons.add),
-          label: Text(s.addBand),
-        ),
       ],
+    );
+  }
+
+  Widget _markRow(String key, String label) {
+    final color = _draft.colors[key]!;
+    final scheme = Theme.of(context).colorScheme;
+    return ListTile(
+      title: Text(
+        label,
+        style: int.tryParse(key) == null
+            ? null
+            : TextStyle(
+                fontWeight: FontWeight.w700,
+                color: readableColor(
+                  preferenceColor(color),
+                  scheme.surfaceContainerLowest,
+                ),
+              ),
+      ),
+      trailing: _ColorButton(
+        key: ValueKey('palette-$key'),
+        value: color,
+        onChanged: (value) => setState(() {
+          _draft = _draft.copyWith(colors: {..._draft.colors, key: value});
+        }),
+      ),
     );
   }
 

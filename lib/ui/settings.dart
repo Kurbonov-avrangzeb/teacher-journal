@@ -22,6 +22,7 @@ class SettingsPage extends StatelessWidget {
     final settings = data.settings;
     return PageList(
       children: [
+        SectionTitle(s.schoolSettings),
         Card(
           child: ListTile(
             leading: const Icon(Icons.calendar_month_outlined),

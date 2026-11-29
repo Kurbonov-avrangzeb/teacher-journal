@@ -3,7 +3,7 @@ import 'dart:convert';
 enum HighlightMode { text, background, both, off }
 
 enum JournalPreset {
-  classic(0x344955, 0xF7F8FA, 0x161B20),
+  classic(0x286BC1, 0xF4F7FB, 0x111821),
   paper(0x896136, 0xFAF2E3, 0x211A14),
   ocean(0x00658F, 0xEFF8FD, 0x101C26),
   forest(0x376744, 0xF3F8EF, 0x151E17),

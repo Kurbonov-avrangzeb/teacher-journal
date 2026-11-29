@@ -1,3 +1,5 @@
+import 'name_order.dart';
+
 import 'dart:typed_data';
 
 import 'package:sqflite/sqflite.dart';
@@ -29,12 +31,13 @@ class JournalExtras {
         AND (m.left_on IS NULL OR m.left_on >= p.starts_on)
         OR g.value IS NOT NULL
       )
-      ORDER BY s.last_name, s.first_name, m.id
     ''',
       [period, groupSubject],
     );
     return [
-      for (final row in rows)
+      for (final row in [
+        ...rows,
+      ]..sort((a, b) => compareStudentRows(a, b, 'member')))
         TermGradeRow(
           row['member'] as int,
           [

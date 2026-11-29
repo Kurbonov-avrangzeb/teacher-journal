@@ -77,7 +77,7 @@ class _JournalPageState extends State<JournalPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          '${s.journal} · ${widget.groupName}',
+          widget.groupName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -427,8 +427,12 @@ class _JournalPageState extends State<JournalPage> {
         lesson.archived ||
         !member.includes(lesson.date) ||
         lesson.date.isAfter(dayOnly(schoolNow()));
-    final entry = await showDialog<JournalEntry>(
+    final entry = await showModalBottomSheet<JournalEntry>(
       context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      constraints: const BoxConstraints(maxWidth: 560),
       builder: (_) => EntryEditor(
         title: '${member.name} · ${shortDate(lesson.date)}',
         entry: previous,
@@ -661,7 +665,7 @@ class _JournalGridState extends State<_JournalGrid> {
       return Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(11),
           child: ColoredBox(
             color: colors.surface,
             child: DefaultTextStyle.merge(
