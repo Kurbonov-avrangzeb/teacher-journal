@@ -150,17 +150,18 @@ class JournalViewModel extends ChangeNotifier {
     final service = reminders;
     final settings = _data?.settings;
     if (service == null || settings == null) return;
-    try {
-      final schedule = scheduleReminderRefresh;
-      if (schedule == null) {
-        await service.refresh(
-          teaching,
-          settings.reminderMinutes,
-          settings.language,
-        );
-      } else {
+    final schedule = scheduleReminderRefresh;
+    if (schedule != null) {
+      try {
         await schedule();
+        return;
+      } catch (error) {
+        debugPrint('Could not enqueue background reminders: $error');
       }
+    }
+    try {
+      final latest = _data!.settings;
+      await service.refresh(teaching, latest.reminderMinutes, latest.language);
     } catch (error) {
       debugPrint('Could not update reminders: $error');
     }

@@ -14,6 +14,22 @@ class ReminderSettings extends StatefulWidget {
 
 class _ReminderSettingsState extends State<ReminderSettings> {
   late Future<bool>? _allowed = widget.model.reminders?.allowed();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () =>
+          setState(() => _allowed = widget.model.reminders?.allowed()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

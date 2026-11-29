@@ -129,7 +129,8 @@ class LessonReminders {
     final strings = language == 'tg'
         ? AppLocalizationsTg()
         : AppLocalizationsRu();
-    for (final (index, reminder) in plan.indexed) {
+    var scheduled = 0;
+    for (final reminder in plan) {
       if (revision != _revision) return;
       final lesson = reminder.lesson;
       final date = reminder.alertAt;
@@ -143,7 +144,7 @@ class LessonReminders {
       );
       if (!timestamp.isAfter(tz.TZDateTime.now(_schoolZone))) continue;
       await _plugin.zonedSchedule(
-        id: index + 1,
+        id: ++scheduled,
         title: lesson.subjects,
         body: [
           '${minuteLabel(lesson.time.start)} · ${lesson.groupNames}',
@@ -170,7 +171,7 @@ class LessonReminders {
     }
     if (revision != _revision) return;
     for (final old in previous) {
-      if (old.id > plan.length) await _plugin.cancel(id: old.id);
+      if (old.id > scheduled) await _plugin.cancel(id: old.id);
     }
   }
 }

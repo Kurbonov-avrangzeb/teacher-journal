@@ -42,11 +42,17 @@ void main() async {
   runApp(TeacherJournalApp(model: model, navigatorKey: navigator));
   await model.load();
   try {
-    if (android) await initializeReminderWork();
     final pending = await reminders.initialize(
       (payload) => _openReminder(navigator, model, payload),
     );
     if (pending != null) unawaited(_openReminder(navigator, model, pending));
+    if (android) {
+      try {
+        await initializeReminderWork();
+      } catch (error) {
+        debugPrint('Could not register background reminder work: $error');
+      }
+    }
     AppLifecycleListener(onResume: model.refreshReminders);
     await model.refreshReminders();
   } catch (error) {
