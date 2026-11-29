@@ -1406,4 +1406,64 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get demoFirstThree => 'Анна';
+
+  @override
+  String get scheduleDraft => 'Изменения занятия не сохранены';
+
+  @override
+  String get discardDraft => 'Отказаться от изменений';
+
+  @override
+  String get scheduleHelp => 'Как это работает';
+
+  @override
+  String get scheduleGrid => 'Сетка';
+
+  @override
+  String get scheduleList => 'Список';
+
+  @override
+  String get scheduleManagement => 'Управление расписанием';
+
+  @override
+  String get scheduleActions => 'Действия расписания';
+
+  @override
+  String get addScheduleLesson => 'Добавить занятие';
+
+  @override
+  String get calendarPeriods => 'Периоды';
+
+  @override
+  String get calendarBells => 'Звонки';
+
+  @override
+  String get calendarHolidays => 'Выходные';
+
+  @override
+  String get settingsApp => 'Приложение';
+
+  @override
+  String get settingsProtection => 'Данные и защита';
+
+  @override
+  String get emptyGroupArchive => 'В архиве пока нет групп';
+
+  @override
+  String get clearSearch => 'Очистить поиск';
+
+  @override
+  String get scheduleDots => 'Точка под датой означает, что есть занятия';
+
+  @override
+  String get groupOverview => 'Обзор';
+
+  @override
+  String get findStudent => 'Найти ученика';
+
+  @override
+  String get studentHistoryTab => 'История';
+
+  @override
+  String get studentContactsTab => 'Контакты';
 }

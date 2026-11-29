@@ -1382,4 +1382,64 @@ class AppLocalizationsTg extends AppLocalizations {
 
   @override
   String get demoFirstThree => 'Анна';
+
+  @override
+  String get scheduleDraft => 'Тағйироти дарс сабт нашуданд';
+
+  @override
+  String get discardDraft => 'Даст кашидан аз тағйирот';
+
+  @override
+  String get scheduleHelp => 'Ин чӣ гуна кор мекунад';
+
+  @override
+  String get scheduleGrid => 'Ҷадвал';
+
+  @override
+  String get scheduleList => 'Рӯйхат';
+
+  @override
+  String get scheduleManagement => 'Идоракунии ҷадвали дарсҳо';
+
+  @override
+  String get scheduleActions => 'Амалҳои ҷадвали дарсҳо';
+
+  @override
+  String get addScheduleLesson => 'Илова кардани дарс';
+
+  @override
+  String get calendarPeriods => 'Давраҳо';
+
+  @override
+  String get calendarBells => 'Зангҳо';
+
+  @override
+  String get calendarHolidays => 'Рӯзҳои истироҳат';
+
+  @override
+  String get settingsApp => 'Барнома';
+
+  @override
+  String get settingsProtection => 'Маълумот ва муҳофизат';
+
+  @override
+  String get emptyGroupArchive => 'Дар бойгонӣ ҳоло гурӯҳ нест';
+
+  @override
+  String get clearSearch => 'Пок кардани ҷустуҷӯ';
+
+  @override
+  String get scheduleDots => 'Нуқта зери сана мавҷудияти дарсро нишон медиҳад';
+
+  @override
+  String get groupOverview => 'Шарҳи гурӯҳ';
+
+  @override
+  String get findStudent => 'Ёфтани хонанда';
+
+  @override
+  String get studentHistoryTab => 'Таърих';
+
+  @override
+  String get studentContactsTab => 'Тамосҳо';
 }

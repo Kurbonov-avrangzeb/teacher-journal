@@ -10,20 +10,30 @@ ThemeData journalTheme(
   Personalization preferences = const Personalization(),
 ]) {
   final dark = brightness == Brightness.dark;
+  final classic = preferences.preset == JournalPreset.classic;
+  final standardAccent = classic && preferences.accent == null;
+  final background = classic
+      ? (dark ? const Color(0xff11151C) : const Color(0xffF6F8FC))
+      : preferenceColor(
+          dark
+              ? preferences.preset.darkSurface
+              : preferences.preset.lightSurface,
+        );
   final seed = ColorScheme.fromSeed(
     seedColor: preferenceColor(preferences.accent ?? preferences.preset.accent),
     brightness: brightness,
-    surface: preferenceColor(
-      dark ? preferences.preset.darkSurface : preferences.preset.lightSurface,
-    ),
+    surface: background,
   );
-  final classic = preferences.preset == JournalPreset.classic;
   final colors = seed.copyWith(
-    surfaceContainerLowest: Color.lerp(
-      seed.surface,
-      seed.primary,
-      dark ? .055 : .012,
-    ),
+    primary: standardAccent
+        ? (dark ? const Color(0xff86B6FF) : const Color(0xff245DAD))
+        : null,
+    onPrimary: standardAccent
+        ? (dark ? const Color(0xff11151C) : Colors.white)
+        : null,
+    surfaceContainerLowest: classic
+        ? (dark ? const Color(0xff1B2230) : Colors.white)
+        : Color.lerp(seed.surface, seed.primary, dark ? .055 : .012),
     surfaceContainerLow: Color.lerp(
       seed.surface,
       seed.primary,
@@ -44,12 +54,14 @@ ThemeData journalTheme(
       seed.primary,
       dark ? .18 : .13,
     ),
-    outlineVariant: Color.lerp(seed.surface, seed.onSurface, dark ? .22 : .25),
+    outlineVariant: classic
+        ? (dark ? const Color(0xff303B4C) : const Color(0xffDCE3ED))
+        : Color.lerp(seed.surface, seed.onSurface, dark ? .22 : .25),
     onSurface: classic
-        ? (dark ? const Color(0xffEDF3FA) : const Color(0xff192534))
+        ? (dark ? const Color(0xffF3F5F8) : const Color(0xff182233))
         : null,
     onSurfaceVariant: classic
-        ? (dark ? const Color(0xffB3C0CE) : const Color(0xff435466))
+        ? (dark ? const Color(0xffAAB5C5) : const Color(0xff435466))
         : null,
   );
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(11));
@@ -67,6 +79,11 @@ ThemeData journalTheme(
       foregroundColor: colors.onSurface,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
+      titleTextStyle: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        color: colors.onSurface,
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -140,7 +157,10 @@ ThemeData journalTheme(
   );
   return theme.copyWith(
     textTheme: theme.textTheme.copyWith(
+      bodyMedium: theme.textTheme.bodyMedium?.copyWith(fontSize: 15),
+      titleMedium: theme.textTheme.titleMedium?.copyWith(fontSize: 18),
       headlineMedium: theme.textTheme.headlineMedium?.copyWith(
+        fontSize: 22,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.6,
       ),

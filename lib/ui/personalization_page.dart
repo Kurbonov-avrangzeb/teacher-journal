@@ -105,7 +105,11 @@ class PersonalizationPage extends StatelessWidget {
                         s.gradeColors,
                         _PalettePage(model),
                       ),
-                      (Icons.contrast, s.personalThemes, _ThemesPage(model)),
+                      (
+                        Icons.colorize_outlined,
+                        s.accentColor,
+                        _ThemesPage(model),
+                      ),
                       (Icons.style_outlined, s.branding, _BrandingPage(model)),
                       (
                         Icons.table_rows_outlined,
@@ -716,7 +720,7 @@ class _ThemesPageState extends State<_ThemesPage> {
     };
     final preview = journalTheme(brightness, _draft);
     return _PreferencePage(
-      title: s.personalThemes,
+      title: s.accentColor,
       onSave: _saving
           ? null
           : () async {
@@ -741,66 +745,6 @@ class _ThemesPageState extends State<_ThemesPage> {
           ),
         ),
         const SizedBox(height: 16),
-        DropdownButtonFormField<JournalPreset>(
-          key: ValueKey(_draft.preset),
-          initialValue: _draft.preset,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: s.theme),
-          items: [
-            for (final (preset, label) in [
-              (JournalPreset.classic, s.presetClassic),
-              (JournalPreset.paper, s.presetPaper),
-              (JournalPreset.ocean, s.presetOcean),
-              (JournalPreset.forest, s.presetForest),
-              (JournalPreset.lavender, s.presetLavender),
-              (JournalPreset.graphite, s.presetGraphite),
-            ])
-              DropdownMenuItem(
-                value: preset,
-                child: Row(
-                  children: [
-                    _Swatch(value: preset.accent),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-          onChanged: (value) {
-            if (value != null)
-              setState(() => _draft = _draft.copyWith(preset: value));
-          },
-        ),
-        const SizedBox(height: 10),
-        DropdownButtonFormField<JournalTheme>(
-          key: ValueKey(_mode),
-          initialValue: _mode,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: s.themeModeLabel),
-          items: [
-            DropdownMenuItem(
-              value: JournalTheme.system,
-              child: Text(s.systemTheme),
-            ),
-            DropdownMenuItem(
-              value: JournalTheme.light,
-              child: Text(s.lightTheme),
-            ),
-            DropdownMenuItem(
-              value: JournalTheme.dark,
-              child: Text(s.darkTheme),
-            ),
-          ],
-          onChanged: (value) {
-            if (value != null) setState(() => _mode = value);
-          },
-        ),
         ListTile(
           title: Text(s.accentColor),
           subtitle: _draft.accent == null ? Text(s.defaultAccent) : null,
@@ -876,7 +820,6 @@ class _BrandingPageState extends State<_BrandingPage> {
       LauncherIcon.initials: s.iconInitials,
       LauncherIcon.minimal: s.iconMinimal,
     };
-    final current = widget.model.data!.settings.personalization.icon;
     return _PreferencePage(
       title: s.branding,
       onSave: error != null || _saving
@@ -892,7 +835,7 @@ class _BrandingPageState extends State<_BrandingPage> {
               if (mounted) setState(() => _saving = false);
             },
       children: [
-        SectionTitle(s.previewAppearance),
+        SectionTitle(s.branding),
         Card(
           child: ListTile(
             leading: _image(_icon, 52),
@@ -925,25 +868,68 @@ class _BrandingPageState extends State<_BrandingPage> {
         SectionTitle(s.launcherIconLabel),
         Text(_android ? s.launcherDelay : s.launcherAndroidOnly),
         const SizedBox(height: 8),
-        RadioGroup<LauncherIcon>(
-          groupValue: _icon,
-          onChanged: (value) {
-            if (value != null) setState(() => _icon = value);
-          },
-          child: Card(
-            child: Column(
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = MediaQuery.textScalerOf(context).scale(14) > 19
+                ? 2
+                : 3;
+            final width = (constraints.maxWidth - 8 * (columns - 1)) / columns;
+            final colors = Theme.of(context).colorScheme;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 for (final item in labels.entries)
-                  RadioListTile(
-                    value: item.key,
-                    enabled: _android,
-                    title: Text(item.value),
-                    subtitle: item.key == current ? Text(s.chosenIcon) : null,
-                    secondary: _image(item.key, 44),
+                  SizedBox(
+                    width: width,
+                    child: Semantics(
+                      selected: item.key == _icon,
+                      child: Card(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: BorderSide(
+                            color: item.key == _icon
+                                ? colors.primary
+                                : colors.outlineVariant,
+                          ),
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: _android && !_saving
+                              ? () => setState(() => _icon = item.key)
+                              : null,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Column(
+                              children: [
+                                Stack(
+                                  alignment: AlignmentDirectional.topEnd,
+                                  children: [
+                                    _image(item.key, 44),
+                                    if (item.key == _icon)
+                                      Icon(
+                                        Icons.check_circle,
+                                        size: 16,
+                                        color: colors.primary,
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  item.value,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
               ],
-            ),
-          ),
+            );
+          },
         ),
         if (_android)
           TextButton(

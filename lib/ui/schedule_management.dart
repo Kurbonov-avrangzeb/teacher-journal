@@ -50,9 +50,9 @@ Future<void> editSchedule(
     for (final group in rule?.groups ?? <TeachingGroup>[])
       if (group.isActive) group.id: group,
   }.values.toList();
-  final draft = await showDialog<LessonDraft>(
-    context: context,
-    builder: (_) => ScheduleEditor(
+  await openScheduleEditor(
+    context,
+    ScheduleEditor(
       title: !recurring
           ? s.oneOff
           : rule == null
@@ -80,30 +80,28 @@ Future<void> editSchedule(
       workDays: config.days,
       editingRule: rule != null,
       earliestDate: rule == null ? null : today,
+      onSave: (draft) => model.updateTeaching((db) async {
+        if (recurring) {
+          await db.saveRule(
+            weekday: draft.weekday,
+            range: draft.range,
+            time: draft.time,
+            room: draft.room,
+            groupSubjects: draft.groupIds,
+            previousId: rule?.id,
+            additionalWeekdays: draft.additionalWeekdays,
+          );
+        } else {
+          await db.addLesson(
+            draft.range.start,
+            draft.time,
+            draft.room,
+            draft.groupIds,
+          );
+        }
+      }),
     ),
   );
-  if (draft == null || !context.mounted) return;
-  final success = await model.updateTeaching((db) async {
-    if (recurring) {
-      await db.saveRule(
-        weekday: draft.weekday,
-        range: draft.range,
-        time: draft.time,
-        room: draft.room,
-        groupSubjects: draft.groupIds,
-        previousId: rule?.id,
-        additionalWeekdays: draft.additionalWeekdays,
-      );
-    } else {
-      await db.addLesson(
-        draft.range.start,
-        draft.time,
-        draft.room,
-        draft.groupIds,
-      );
-    }
-  });
-  if (!success && context.mounted) showSaveError(context);
 }
 
 class GroupSchedulePage extends StatelessWidget {

@@ -204,9 +204,17 @@ class TodayPage extends StatelessWidget {
             ],
             SectionTitle(s.todayLessons),
             if (todayLessons.isEmpty)
-              EmptyCard(
-                icon: Icons.event_available_outlined,
-                title: s.noLessons,
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.event_available_outlined),
+                  title: Text(s.noLessons),
+                  trailing: IconButton(
+                    tooltip: s.oneOff,
+                    icon: const Icon(Icons.add),
+                    onPressed: () =>
+                        editSchedule(context, model, today, recurring: false),
+                  ),
+                ),
               ),
             for (final lesson in todayLessons)
               _LessonTile(lesson: lesson, model: model),
@@ -229,6 +237,7 @@ class WeekPage extends StatefulWidget {
 
 class _WeekPageState extends State<WeekPage> {
   DateTime? _selectedWeek;
+  bool _grid = true;
 
   DateTime _monday(DateTime date) => shiftDay(date, 1 - date.weekday);
 
@@ -291,58 +300,83 @@ class _WeekPageState extends State<WeekPage> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 8,
-          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.image_outlined),
-              label: Text(s.schedulePhoto),
-              onPressed: () => Navigator.of(context).push(
+            ChoiceChip(
+              label: Text(s.scheduleGrid),
+              selected: _grid,
+              onSelected: (_) => setState(() => _grid = true),
+            ),
+            ChoiceChip(
+              label: Text(s.scheduleList),
+              selected: !_grid,
+              onSelected: (_) => setState(() => _grid = false),
+            ),
+            PopupMenuButton<bool>(
+              tooltip: s.addScheduleLesson,
+              icon: const Icon(Icons.add),
+              onSelected: (recurring) => editSchedule(
+                context,
+                model,
+                start == current ? dayOnly(now) : start,
+                recurring: recurring,
+              ),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: true, child: Text(s.newRule)),
+                PopupMenuItem(value: false, child: Text(s.oneOff)),
+              ],
+            ),
+            PopupMenuButton<int>(
+              tooltip: s.scheduleActions,
+              icon: const Icon(Icons.more_horiz),
+              onSelected: (action) => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => SchedulePhotoPage(model),
+                  builder: (_) => switch (action) {
+                    0 => SchedulePhotoPage(model),
+                    1 => CalendarPage(model),
+                    _ => Scaffold(
+                      appBar: AppBar(title: Text(s.scheduleManagement)),
+                      body: SafeArea(
+                        child: TeachingContent<List<ScheduleRule>>(
+                          model: model,
+                          query: dateKey(start),
+                          load: () async => model.teaching.rules(
+                            (await model.teaching.calendar(start)).year,
+                          ),
+                          builder: (context, rules) => PageList(
+                            children: [
+                              if (rules.isEmpty) Text(s.noRules),
+                              for (final rule in rules) RuleCard(model, rule),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  },
                 ),
               ),
-            ),
-            FilledButton.icon(
-              onPressed: () => editSchedule(
-                context,
-                model,
-                start == current ? dayOnly(now) : start,
-                recurring: true,
-              ),
-              icon: const Icon(Icons.add),
-              label: Text(s.newRule),
-            ),
-            OutlinedButton(
-              onPressed: () => editSchedule(
-                context,
-                model,
-                start == current ? dayOnly(now) : start,
-                recurring: false,
-              ),
-              child: Text(s.oneOff),
-            ),
-            OutlinedButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => CalendarPage(model)),
-              ),
-              child: Text(s.calendar),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 0, child: Text(s.schedulePhoto)),
+                PopupMenuItem(value: 1, child: Text(s.calendar)),
+                PopupMenuItem(value: 2, child: Text(s.scheduleManagement)),
+              ],
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        TeachingContent<(CalendarConfig, List<Lesson>, List<ScheduleRule>)>(
+        const SizedBox(height: 8),
+        TeachingContent<(CalendarConfig, List<Lesson>)>(
           model: model,
           query: dateKey(start),
           load: () async {
             final config = await model.teaching.calendar(start);
             final lessons = await model.teaching.lessons(range);
-            return (config, lessons, await model.teaching.rules(config.year));
+            return (config, lessons);
           },
           builder: (context, result) {
-            final (config, lessons, rules) = result;
+            final (config, lessons) = result;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -352,17 +386,20 @@ class _WeekPageState extends State<WeekPage> {
                     title: s.noSchedule,
                     description: s.weekHint,
                   )
-                else
+                else if (_grid)
                   _WeekGrid(
                     model: model,
                     start: start,
                     config: config,
                     lessons: lessons,
-                  ),
-                const SizedBox(height: 20),
-                SectionTitle(s.rules),
-                if (rules.isEmpty) Text(s.noRules),
-                for (final rule in rules) RuleCard(model, rule),
+                  )
+                else if (lessons.isEmpty)
+                  Text(s.noSchedule)
+                else
+                  for (final lesson in lessons) ...[
+                    Text(fullDate(lesson.date)),
+                    _LessonTile(lesson: lesson, model: model),
+                  ],
               ],
             );
           },
@@ -479,9 +516,32 @@ class _MonthPageState extends State<MonthPage> {
                   lessons: byDay,
                   choose: (date) => setState(() => _selected = date),
                 ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    s.scheduleDots,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
                 const SizedBox(height: 18),
-                SectionTitle(
-                  '${dayNames(context)[day.weekday - 1]} · ${fullDate(day)}',
+                Row(
+                  children: [
+                    Expanded(
+                      child: SectionTitle(
+                        '${dayNames(context)[day.weekday - 1]} · ${fullDate(day)}',
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: s.oneOff,
+                      icon: const Icon(Icons.add),
+                      onPressed: () => editSchedule(
+                        context,
+                        widget.model,
+                        day,
+                        recurring: false,
+                      ),
+                    ),
+                  ],
                 ),
                 if (holiday != null)
                   Padding(
@@ -785,14 +845,19 @@ class _WeekGrid extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
-        height: header + rowHeight * slots.length,
+        height: (header + rowHeight * slots.length).clamp(
+          header,
+          (MediaQuery.sizeOf(context).height * .64).clamp(
+            header,
+            double.infinity,
+          ),
+        ),
         child: TableView.builder(
           columnCount: days.length + 1,
           rowCount: slots.length + 1,
           pinnedColumnCount: 1,
           pinnedRowCount: 1,
-          columnBuilder: (index) =>
-              span(index == 0 ? 108 * scale : 152 * scale),
+          columnBuilder: (index) => span(index == 0 ? 78 * scale : 118 * scale),
           rowBuilder: (index) => span(index == 0 ? header : rowHeight),
           cellBuilder: (context, cell) {
             final column = cell.column;
@@ -835,7 +900,7 @@ class _WeekGrid extends StatelessWidget {
                   )
                   .toList();
               if (items.isEmpty) {
-                child = const Text('—');
+                child = const SizedBox.shrink();
               } else {
                 openJournal = () => _choose(context, items, false);
                 openActions = () => _choose(context, items, true);
@@ -1062,9 +1127,9 @@ Future<void> showLesson(
       final groups = await model.teaching.availableGroups();
       if (!context.mounted) return;
       final activeIds = groups.map((group) => group.id).toSet();
-      final draft = await showDialog<LessonDraft>(
-        context: context,
-        builder: (_) => ScheduleEditor(
+      await openScheduleEditor(
+        context,
+        ScheduleEditor(
           title: s.editOneOff,
           mode: ScheduleEditMode.oneTime,
           defaultDate: lesson.date,
@@ -1075,10 +1140,7 @@ Future<void> showLesson(
               .map((group) => group.id)
               .toSet()
               .intersection(activeIds),
-        ),
-      );
-      if (draft == null || !context.mounted) return;
-      if (!await model.updateTeaching(
+          onSave: (draft) => model.updateTeaching(
             (db) => db.editOneOff(
               lesson.id,
               draft.range.start,
@@ -1086,34 +1148,33 @@ Future<void> showLesson(
               draft.room,
               draft.groupIds,
             ),
-          ) &&
-          context.mounted)
-        showSaveError(context);
+          ),
+        ),
+      );
     case 'move':
-      final draft = await showDialog<LessonDraft>(
-        context: context,
-        builder: (_) => ScheduleEditor(
+      await openScheduleEditor(
+        context,
+        ScheduleEditor(
           title: s.moveLesson,
           mode: ScheduleEditMode.move,
           defaultDate: lesson.date,
           initialTime: lesson.time,
           room: lesson.room,
+          onSave: (draft) async {
+            if (!await confirmAction(context, s.keepRecords) ||
+                !context.mounted)
+              return null;
+            return model.updateTeaching(
+              (db) => db.moveLesson(
+                lesson.id,
+                draft.range.start,
+                draft.time,
+                draft.room,
+              ),
+            );
+          },
         ),
       );
-      if (draft == null || !context.mounted) return;
-      if (!await confirmAction(context, s.keepRecords) || !context.mounted)
-        return;
-      if (!await model.updateTeaching(
-            (db) => db.moveLesson(
-              lesson.id,
-              draft.range.start,
-              draft.time,
-              draft.room,
-            ),
-          ) &&
-          context.mounted) {
-        showSaveError(context);
-      }
     case 'archive':
     case 'unarchive':
     case 'delete':

@@ -105,7 +105,7 @@ class _GroupsPageState extends State<GroupsPage> {
                           icon: const Icon(Icons.add),
                           label: Text(s.newGroup),
                         ),
-                        OutlinedButton.icon(
+                        TextButton.icon(
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => SubjectsPage(model),
@@ -114,7 +114,7 @@ class _GroupsPageState extends State<GroupsPage> {
                           icon: const Icon(Icons.menu_book_outlined),
                           label: Text(s.subjectCatalog),
                         ),
-                        OutlinedButton.icon(
+                        TextButton.icon(
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => StudentsPage(model),
@@ -129,7 +129,18 @@ class _GroupsPageState extends State<GroupsPage> {
                     if (groups.isEmpty)
                       EmptyCard(
                         icon: Icons.groups_outlined,
-                        title: data.groups.isEmpty ? s.noGroups : s.noMatch,
+                        title: _filter == _GroupFilter.archive && query.isEmpty
+                            ? s.emptyGroupArchive
+                            : data.groups.isEmpty
+                            ? s.noGroups
+                            : s.noMatch,
+                        action: _filter == _GroupFilter.archive
+                            ? TextButton(
+                                onPressed: () =>
+                                    setState(() => _filter = _GroupFilter.all),
+                                child: Text(s.groupFilterAll),
+                              )
+                            : null,
                         description: data.groups.isEmpty
                             ? s.groupsHint
                             : s.noMatchHint,
@@ -151,9 +162,6 @@ class _GroupsPageState extends State<GroupsPage> {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Card(
-                      color: favorites.contains(group.id)
-                          ? colors.primaryContainer
-                          : null,
                       clipBehavior: Clip.antiAlias,
                       child: ListTile(
                         contentPadding: const EdgeInsets.symmetric(
@@ -185,7 +193,10 @@ class _GroupsPageState extends State<GroupsPage> {
                               '${s.studentCount(roster.students.where((student) => !student.left && !student.archived).length)} · ${s.subjectCount(roster.subjectIds.length)}',
                               if (group.archived) s.archivedRecord,
                               if (subjects.isNotEmpty)
-                                subjects.map((item) => item.name).join(', '),
+                                subjects
+                                    .take(2)
+                                    .map((item) => item.name)
+                                    .join(', '),
                             ].join('\n'),
                           ),
                         ),
@@ -238,11 +249,21 @@ class _GroupsPageState extends State<GroupsPage> {
   }
 }
 
-class GroupPage extends StatelessWidget {
+class GroupPage extends StatefulWidget {
   const GroupPage(this.model, this.groupId, {super.key});
 
   final JournalViewModel model;
   final int groupId;
+
+  @override
+  State<GroupPage> createState() => _GroupPageState();
+}
+
+class _GroupPageState extends State<GroupPage> {
+  JournalViewModel get model => widget.model;
+  int get groupId => widget.groupId;
+  int _section = 0;
+  String _studentQuery = '';
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -303,6 +324,10 @@ class GroupPage extends StatelessWidget {
           top: false,
           child: PageList(
             children: [
+              Text(
+                '${s.studentCount(roster.students.where((item) => !item.archived && !item.left).length)} · ${s.subjectCount(subjects.length)}',
+              ),
+              const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.icon(
@@ -338,192 +363,228 @@ class GroupPage extends StatelessWidget {
                   label: Text(s.groupSchedule),
                 ),
               ),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: [
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.insights_outlined),
-                    label: Text(s.groupStatistics),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => GroupInsightsPage(
-                          model: model,
-                          group: groupId,
-                          name: group.name,
-                        ),
-                      ),
+                  for (final (index, label) in [
+                    s.students,
+                    s.subjects,
+                    s.groupOverview,
+                  ].indexed)
+                    ChoiceChip(
+                      showCheckmark: false,
+                      label: Text(label),
+                      selected: _section == index,
+                      onSelected: (_) => setState(() => _section = index),
                     ),
-                  ),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.flag_outlined),
-                    label: Text(s.attention),
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            StudentAttentionPage(model, groupId, group.name),
-                      ),
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.fact_check_outlined),
-                    label: Text(s.termGrades),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => GroupInsightsPage(
-                          model: model,
-                          group: groupId,
-                          name: group.name,
-                          termGrades: true,
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(height: 12),
-              SectionTitle(s.subjects),
-              if (subjects.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(s.noAssigned),
-                ),
-              for (final subject in subjects)
-                _RecordCard(
-                  icon: Icons.menu_book_outlined,
-                  name: subject.name,
-                  detail: subject.archived
-                      ? s.archivedRecord
-                      : s.assignSchedule,
-                  editLabel: s.editSubject,
-                  open: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => GroupSchedulePage(
-                        model,
-                        groupId,
-                        subject.name,
-                        subjectId: subject.id,
-                        archived: group.archived || subject.archived,
+              if (_section == 2) ...[
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.insights_outlined),
+                      label: Text(s.groupStatistics),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => GroupInsightsPage(
+                            model: model,
+                            group: groupId,
+                            name: group.name,
+                          ),
+                        ),
                       ),
                     ),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.flag_outlined),
+                      label: Text(s.attention),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              StudentAttentionPage(model, groupId, group.name),
+                        ),
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.fact_check_outlined),
+                      label: Text(s.termGrades),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => GroupInsightsPage(
+                            model: model,
+                            group: groupId,
+                            name: group.name,
+                            termGrades: true,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (_section == 1) ...[
+                SectionTitle(s.subjects),
+                if (subjects.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(s.noAssigned),
                   ),
-                  edit: () => editSubject(context, model, subject: subject),
-                  manage: () => manageCatalogRecord(
-                    context,
-                    model,
-                    CatalogRecord.subject,
-                    subject.id,
-                    subject.name,
-                    archived: subject.archived,
+                for (final subject in subjects)
+                  _RecordCard(
+                    icon: Icons.menu_book_outlined,
+                    name: subject.name,
+                    detail: subject.archived
+                        ? s.archivedRecord
+                        : s.assignSchedule,
+                    editLabel: s.editSubject,
+                    open: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => GroupSchedulePage(
+                          model,
+                          groupId,
+                          subject.name,
+                          subjectId: subject.id,
+                          archived: group.archived || subject.archived,
+                        ),
+                      ),
+                    ),
+                    edit: () => editSubject(context, model, subject: subject),
+                    manage: () => manageCatalogRecord(
+                      context,
+                      model,
+                      CatalogRecord.subject,
+                      subject.id,
+                      subject.name,
+                      archived: subject.archived,
+                    ),
+                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed:
+                          model.busy || group.archived || assignable.isEmpty
+                          ? null
+                          : () => _chooseSubjects(context, assignable, roster),
+                      icon: const Icon(Icons.checklist),
+                      label: Text(s.assignSubjects),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: model.busy || group.archived
+                          ? null
+                          : () => editSubject(context, model, groupId: groupId),
+                      icon: const Icon(Icons.add),
+                      label: Text(s.newSubject),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+              ],
+              if (_section == 0) ...[
+                TextField(
+                  onChanged: (value) => setState(
+                    () => _studentQuery = value.trim().toLowerCase(),
+                  ),
+                  decoration: InputDecoration(
+                    labelText: s.findStudent,
+                    prefixIcon: const Icon(Icons.search),
                   ),
                 ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed:
-                        model.busy || group.archived || assignable.isEmpty
-                        ? null
-                        : () => _chooseSubjects(context, assignable, roster),
-                    icon: const Icon(Icons.checklist),
-                    label: Text(s.assignSubjects),
+                const SizedBox(height: 8),
+                SectionTitle(s.students),
+                if (!group.archived)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ImportStudentsPage(model, groupId),
+                        ),
+                      ),
+                      icon: const Icon(Icons.playlist_add),
+                      label: Text(s.importStudents),
+                    ),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: model.busy || group.archived
-                        ? null
-                        : () => editSubject(context, model, groupId: groupId),
-                    icon: const Icon(Icons.add),
-                    label: Text(s.newSubject),
+                if (roster.students.isEmpty)
+                  EmptyCard(icon: Icons.person_outline, title: s.noStudents),
+                for (final student in roster.students.where(
+                  (item) => item.fullName.toLowerCase().contains(_studentQuery),
+                ))
+                  _RecordCard(
+                    icon: Icons.person_outline,
+                    name: student.fullName,
+                    detail: [
+                      if (student.archived)
+                        s.archivedRecord
+                      else if (student.left)
+                        s.formerStudent,
+                      if (student.note.isNotEmpty) student.note,
+                    ].join(' · '),
+                    manage: () => manageCatalogRecord(
+                      context,
+                      model,
+                      CatalogRecord.student,
+                      student.id,
+                      student.fullName,
+                      archived: student.archived,
+                      currentGroup: student.left ? null : groupId,
+                    ),
+                    editLabel: s.editStudent,
+                    open: () async {
+                      final member = await model.teaching.memberForStudent(
+                        groupId,
+                        student.id,
+                      );
+                      if (member == null || !context.mounted) return;
+                      final lesson = await Navigator.of(context).push<Lesson>(
+                        MaterialPageRoute(
+                          builder: (_) => StudentCardPage(
+                            model: model,
+                            member: member,
+                            groupId: groupId,
+                            groupName: group.name,
+                            anchor: dayOnly(schoolNow()),
+                          ),
+                        ),
+                      );
+                      if (lesson == null || !context.mounted) return;
+                      final subject = lesson.groups.firstWhere(
+                        (item) => item.groupId == groupId,
+                      );
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => JournalPage(
+                            model: model,
+                            groupId: groupId,
+                            groupName: group.name,
+                            subject: subject.subjectId,
+                            focusLessonId: lesson.id,
+                            focusMemberId: member.id,
+                            focusDate: lesson.date,
+                          ),
+                        ),
+                      );
+                    },
+                    edit: () => editStudent(context, model, groupId, student),
                   ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              SectionTitle(s.students),
-              if (!group.archived)
+                const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ImportStudentsPage(model, groupId),
-                      ),
-                    ),
-                    icon: const Icon(Icons.playlist_add),
-                    label: Text(s.importStudents),
+                  child: FilledButton.icon(
+                    onPressed: model.busy || group.archived
+                        ? null
+                        : () => editStudent(context, model, groupId),
+                    icon: const Icon(Icons.person_add_outlined),
+                    label: Text(s.newStudent),
                   ),
                 ),
-              if (roster.students.isEmpty)
-                EmptyCard(icon: Icons.person_outline, title: s.noStudents),
-              for (final student in roster.students)
-                _RecordCard(
-                  icon: Icons.person_outline,
-                  name: student.fullName,
-                  detail: [
-                    if (student.archived)
-                      s.archivedRecord
-                    else if (student.left)
-                      s.formerStudent,
-                    if (student.note.isNotEmpty) student.note,
-                  ].join(' · '),
-                  manage: () => manageCatalogRecord(
-                    context,
-                    model,
-                    CatalogRecord.student,
-                    student.id,
-                    student.fullName,
-                    archived: student.archived,
-                    currentGroup: student.left ? null : groupId,
-                  ),
-                  editLabel: s.editStudent,
-                  open: () async {
-                    final member = await model.teaching.memberForStudent(
-                      groupId,
-                      student.id,
-                    );
-                    if (member == null || !context.mounted) return;
-                    final lesson = await Navigator.of(context).push<Lesson>(
-                      MaterialPageRoute(
-                        builder: (_) => StudentCardPage(
-                          model: model,
-                          member: member,
-                          groupId: groupId,
-                          groupName: group.name,
-                          anchor: dayOnly(schoolNow()),
-                        ),
-                      ),
-                    );
-                    if (lesson == null || !context.mounted) return;
-                    final subject = lesson.groups.firstWhere(
-                      (item) => item.groupId == groupId,
-                    );
-                    await Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => JournalPage(
-                          model: model,
-                          groupId: groupId,
-                          groupName: group.name,
-                          subject: subject.subjectId,
-                          focusLessonId: lesson.id,
-                          focusMemberId: member.id,
-                          focusDate: lesson.date,
-                        ),
-                      ),
-                    );
-                  },
-                  edit: () => editStudent(context, model, groupId, student),
-                ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton.icon(
-                  onPressed: model.busy || group.archived
-                      ? null
-                      : () => editStudent(context, model, groupId),
-                  icon: const Icon(Icons.person_add_outlined),
-                  label: Text(s.newStudent),
-                ),
-              ),
+              ],
             ],
           ),
         ),

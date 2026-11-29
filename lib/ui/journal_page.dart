@@ -333,6 +333,7 @@ class _JournalPageState extends State<JournalPage> {
                         )
                       : _JournalGrid(
                           appearance: widget.model.data!.settings.journal,
+                          singleSubject: _subject != null,
                           palette: widget
                               .model
                               .data!
@@ -446,10 +447,12 @@ class _JournalPageState extends State<JournalPage> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      enableDrag: false,
       useSafeArea: true,
       constraints: const BoxConstraints(maxWidth: 560),
       builder: (_) => EntryEditor(
-        title: '${member.name} · ${shortDate(lesson.date)}',
+        title: member.name,
+        subtitle: '${shortDate(lesson.date)} · ${lesson.subjects}',
         entry: previous,
         defaultScale: group.scale,
         readOnly: readOnly,
@@ -596,6 +599,7 @@ class _JournalGrid extends StatefulWidget {
     super.key,
     required this.sheet,
     required this.appearance,
+    required this.singleSubject,
     required this.palette,
     required this.focus,
     required this.focusMember,
@@ -607,6 +611,7 @@ class _JournalGrid extends StatefulWidget {
 
   final JournalSheet sheet;
   final JournalAppearance appearance;
+  final bool singleSubject;
   final ScorePalette palette;
   final int? focus;
   final int? focusMember;
@@ -663,9 +668,9 @@ class _JournalGridState extends State<_JournalGrid> {
       );
       String headerLabel(Lesson lesson) => [
         '${shortDate(lesson.date)} · №${lesson.time.number}',
-        lesson.subjects,
+        if (!widget.singleSubject) lesson.subjects,
         if (lesson.details.topic.isNotEmpty) lesson.details.topic,
-        statusLabel(context, lesson),
+        if (lesson.canceled || lesson.archived) statusLabel(context, lesson),
       ].join('\n');
       double height(String text, TextStyle? style, double width) {
         final painter = TextPainter(
@@ -707,10 +712,10 @@ class _JournalGridState extends State<_JournalGrid> {
           if (required > rowHeights[index]) rowHeights[index] = required;
         }
       }
-      var headerHeight = ((appearance.dateSize * 4.3 + 30) * scale).clamp(
-        52.0,
-        double.infinity,
-      );
+      var headerHeight =
+          ((appearance.dateSize * (widget.singleSubject ? 2.7 : 3.6) + 20) *
+                  scale)
+              .clamp(52.0, double.infinity);
       if (largeText) {
         for (final lesson in sheet.lessons) {
           final required = height(headerLabel(lesson), dateStyle, columnWidth);
@@ -845,7 +850,8 @@ class _JournalGridState extends State<_JournalGrid> {
                         overflow: largeText ? null : TextOverflow.ellipsis,
                       );
                       child = Tooltip(
-                        message: '$label · ${lesson.time.label}',
+                        message:
+                            '$label · ${lesson.subjects} · ${lesson.time.label} · ${statusLabel(context, lesson)}',
                         child: largeText
                             ? SingleChildScrollView(child: text)
                             : text,
@@ -902,10 +908,10 @@ class _JournalGridState extends State<_JournalGrid> {
                     }
                     return TableViewCell(
                       child: Padding(
-                        padding: const EdgeInsets.all(2),
+                        padding: EdgeInsets.all(appearance.gridLines ? 0 : 1),
                         child: Material(
                           color: background,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.zero,
                           textStyle: theme.textTheme.bodyMedium?.copyWith(
                             fontFamily: appearance.fontFamily,
                           ),
@@ -972,6 +978,7 @@ class StudentCardPage extends StatefulWidget {
 class _StudentCardPageState extends State<StudentCardPage> {
   late int? _subject = widget.subject;
   DateRange? _range;
+  int _section = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -979,7 +986,22 @@ class _StudentCardPageState extends State<StudentCardPage> {
     final model = widget.model;
     final member = widget.member;
     return Scaffold(
-      appBar: AppBar(title: Text(s.studentCard)),
+      appBar: AppBar(
+        title: Text(s.studentCard),
+        actions: [
+          IconButton(
+            tooltip: s.studentReport,
+            icon: const Icon(Icons.ios_share_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    StudentReportPage(model, widget.groupId, member),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         top: false,
         child: TeachingContent<JournalSheet>(
@@ -1013,47 +1035,33 @@ class _StudentCardPageState extends State<StudentCardPage> {
                 .toList();
             return PageList(
               children: [
-                Text(
-                  member.name,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 6),
-                Text(widget.groupName),
-                const SizedBox(height: 12),
-                StudentPhotoCard(model, member.studentId),
-                StudentContactsButton(model, member.studentId),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: Text(s.studentReport),
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          StudentReportPage(model, widget.groupId, member),
+                Row(
+                  children: [
+                    StudentPhotoCard(
+                      model,
+                      member.studentId,
+                      initials: member.name
+                          .split(' ')
+                          .where((part) => part.isNotEmpty)
+                          .take(2)
+                          .map((part) => part.characters.first)
+                          .join(),
                     ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    icon: const Icon(Icons.fact_check_outlined),
-                    label: Text(s.termGrades),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => GroupInsightsPage(
-                          model: model,
-                          group: widget.groupId,
-                          name: member.name,
-                          termGrades: true,
-                          subject: _subject,
-                          member: member.id,
-                          anchor: widget.anchor,
-                        ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            member.name,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          Text(widget.groupName),
+                        ],
                       ),
                     ),
-                  ),
+                  ],
                 ),
-
                 if (member.note.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1142,25 +1150,69 @@ class _StudentCardPageState extends State<StudentCardPage> {
                     ),
                   ),
                 ),
-                if (open.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final (index, title) in [
+                      s.studentHistoryTab,
+                      s.termGrades,
+                      s.studentContactsTab,
+                    ].indexed)
+                      ChoiceChip(
+                        label: Text(title),
+                        showCheckmark: false,
+                        selected: _section == index,
+                        onSelected: (_) => setState(() => _section = index),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (_section == 1) ...[
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.fact_check_outlined),
+                      label: Text(s.termGrades),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => GroupInsightsPage(
+                            model: model,
+                            group: widget.groupId,
+                            name: member.name,
+                            termGrades: true,
+                            subject: _subject,
+                            member: member.id,
+                            anchor: widget.anchor,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                if (_section == 2)
+                  StudentContactsButton(model, member.studentId),
+                if (_section == 0) ...[
+                  if (open.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    SectionTitle('${s.questionOpen} · ${open.length}'),
+                    for (final lesson in open)
+                      _historyTile(
+                        context,
+                        lesson,
+                        sheet.entries[(lesson.id, member.id)],
+                      ),
+                  ],
                   const SizedBox(height: 20),
-                  SectionTitle(s.questionOpen),
-                  for (final lesson in open)
+                  SectionTitle(s.history),
+                  if (entered.isEmpty) Text(s.noJournalLessons),
+                  for (final lesson in entered)
                     _historyTile(
                       context,
                       lesson,
                       sheet.entries[(lesson.id, member.id)],
                     ),
                 ],
-                const SizedBox(height: 20),
-                SectionTitle(s.history),
-                if (entered.isEmpty) Text(s.noJournalLessons),
-                for (final lesson in entered)
-                  _historyTile(
-                    context,
-                    lesson,
-                    sheet.entries[(lesson.id, member.id)],
-                  ),
               ],
             );
           },

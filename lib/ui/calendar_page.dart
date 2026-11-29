@@ -7,10 +7,18 @@ import 'journal_view_model.dart';
 import 'schedule_editor.dart';
 import 'teaching_content.dart';
 
-class CalendarPage extends StatelessWidget {
+class CalendarPage extends StatefulWidget {
   const CalendarPage(this.model, {super.key});
 
   final JournalViewModel model;
+
+  @override
+  State<CalendarPage> createState() => _CalendarPageState();
+}
+
+class _CalendarPageState extends State<CalendarPage> {
+  JournalViewModel get model => widget.model;
+  int _section = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -25,155 +33,178 @@ class CalendarPage extends StatelessWidget {
           load: () => model.teaching.calendar(schoolNow()),
           builder: (context, config) => PageList(
             children: [
-              SectionTitle(s.schoolYear),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.date_range_outlined),
-                  title: Text(
-                    '${fullDate(config.year.start)} — ${fullDate(config.year.end)}',
-                  ),
-                  trailing: const Icon(Icons.edit_outlined),
-                  onTap: () async {
-                    final range = await pickRange(context, config.year);
-                    if (range != null && context.mounted) {
-                      await _change(
-                        context,
-                        () => model.updateTeaching(
-                          (data) => data.saveYear(range, replace: config.year),
-                        ),
-                      );
-                    }
-                  },
-                ),
-              ),
-              const SizedBox(height: 24),
-              SectionTitle(s.periods),
-              if (config.periods.isEmpty) Text(s.noPeriods),
-              for (final period in config.periods)
-                Card(
-                  child: ListTile(
-                    title: Text(period.title),
-                    subtitle: Text(
-                      '${fullDate(period.range.start)} — ${fullDate(period.range.end)}',
-                    ),
-                    onTap: () => _editPeriod(context, config.year, period),
-                    trailing: IconButton(
-                      tooltip: s.remove,
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () async {
-                        if (await confirmAction(
-                              context,
-                              s.deletePeriodDetails,
-                            ) &&
-                            context.mounted) {
-                          await _change(
-                            context,
-                            () => model.updateTeaching(
-                              (db) => db.removePeriod(period.id),
-                            ),
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: () => _editPeriod(context, config.year),
-                  icon: const Icon(Icons.add),
-                  label: Text(s.newPeriod),
-                ),
-              ),
-              const SizedBox(height: 24),
-              SectionTitle(s.workingDays),
               Wrap(
                 spacing: 8,
-                runSpacing: 4,
                 children: [
-                  for (final (index, name) in dayNames(context).indexed)
-                    FilterChip(
-                      label: Text(name),
-                      selected: config.days.contains(index + 1),
-                      onSelected: (active) async {
-                        final day = index + 1;
-                        final days = active
-                            ? {...config.days, day}
-                            : config.days.difference({day});
-                        if (days.isNotEmpty) {
-                          await _change(
-                            context,
-                            () => model.updateTeaching(
-                              (data) => data.saveWorkDays(days),
-                            ),
-                          );
-                        }
-                      },
+                  for (final (index, label) in [
+                    s.calendarPeriods,
+                    s.calendarBells,
+                    s.calendarHolidays,
+                  ].indexed)
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: _section == index,
+                      onSelected: (_) => setState(() => _section = index),
                     ),
                 ],
               ),
-              const SizedBox(height: 24),
-              SectionTitle(s.bells),
-              if (config.bells.isEmpty) Text(s.noBells),
-              for (final bell in config.bells)
+              const SizedBox(height: 12),
+              if (_section == 0) ...[
+                SectionTitle(s.schoolYear),
                 Card(
                   child: ListTile(
-                    title: Text('${s.lessonNumber} ${bell.number}'),
-                    subtitle: Text(bell.label),
+                    leading: const Icon(Icons.date_range_outlined),
+                    title: Text(
+                      '${fullDate(config.year.start)} — ${fullDate(config.year.end)}',
+                    ),
                     trailing: const Icon(Icons.edit_outlined),
-                    onTap: () => _editBell(context, existing: bell),
+                    onTap: () async {
+                      final range = await pickRange(context, config.year);
+                      if (range != null && context.mounted) {
+                        await _change(
+                          context,
+                          () => model.updateTeaching(
+                            (data) =>
+                                data.saveYear(range, replace: config.year),
+                          ),
+                        );
+                      }
+                    },
                   ),
                 ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: () => _editBell(
-                    context,
-                    nextNumber: (config.bells.lastOrNull?.number ?? 0) + 1,
-                  ),
-                  icon: const Icon(Icons.add_alarm_outlined),
-                  label: Text(s.setBell),
-                ),
-              ),
-              const SizedBox(height: 24),
-              SectionTitle(s.holidays),
-              if (config.exceptions.isEmpty) Text(s.noHolidays),
-              for (final item in config.exceptions)
-                Card(
-                  child: ListTile(
-                    title: Text(item.title),
-                    subtitle: Text(
-                      '${fullDate(item.range.start)} — ${fullDate(item.range.end)}',
-                    ),
-                    onTap: () => _editHoliday(context, item),
-                    trailing: IconButton(
-                      tooltip: s.removeHoliday,
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () async {
-                        if (await confirmAction(
+                const SizedBox(height: 24),
+                SectionTitle(s.periods),
+                if (config.periods.isEmpty) Text(s.noPeriods),
+                for (final period in config.periods)
+                  Card(
+                    child: ListTile(
+                      title: Text(period.title),
+                      subtitle: Text(
+                        '${fullDate(period.range.start)} — ${fullDate(period.range.end)}',
+                      ),
+                      onTap: () => _editPeriod(context, config.year, period),
+                      trailing: IconButton(
+                        tooltip: s.remove,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () async {
+                          if (await confirmAction(
+                                context,
+                                s.deletePeriodDetails,
+                              ) &&
+                              context.mounted) {
+                            await _change(
                               context,
-                              '${s.removeHoliday}: ${item.title}?',
-                            ) &&
-                            context.mounted) {
-                          await _change(
-                            context,
-                            () => model.updateTeaching(
-                              (data) => data.removeException(item.id),
-                            ),
-                          );
-                        }
-                      },
+                              () => model.updateTeaching(
+                                (db) => db.removePeriod(period.id),
+                              ),
+                            );
+                          }
+                        },
+                      ),
                     ),
                   ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _editPeriod(context, config.year),
+                    icon: const Icon(Icons.add),
+                    label: Text(s.newPeriod),
+                  ),
                 ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton.icon(
-                  onPressed: () => _editHoliday(context),
-                  icon: const Icon(Icons.add),
-                  label: Text(s.newHoliday),
+                const SizedBox(height: 24),
+                SectionTitle(s.workingDays),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final (index, name) in dayNames(context).indexed)
+                      FilterChip(
+                        label: Text(name),
+                        selected: config.days.contains(index + 1),
+                        onSelected: (active) async {
+                          final day = index + 1;
+                          final days = active
+                              ? {...config.days, day}
+                              : config.days.difference({day});
+                          if (days.isNotEmpty) {
+                            await _change(
+                              context,
+                              () => model.updateTeaching(
+                                (data) => data.saveWorkDays(days),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                  ],
                 ),
-              ),
+                const SizedBox(height: 24),
+              ],
+              if (_section == 1) ...[
+                SectionTitle(s.bells),
+                if (config.bells.isEmpty) Text(s.noBells),
+                for (final bell in config.bells)
+                  Card(
+                    child: ListTile(
+                      title: Text('${s.lessonNumber} ${bell.number}'),
+                      subtitle: Text(bell.label),
+                      trailing: const Icon(Icons.edit_outlined),
+                      onTap: () => _editBell(context, existing: bell),
+                    ),
+                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _editBell(
+                      context,
+                      nextNumber: (config.bells.lastOrNull?.number ?? 0) + 1,
+                    ),
+                    icon: const Icon(Icons.add_alarm_outlined),
+                    label: Text(s.setBell),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+              if (_section == 2) ...[
+                SectionTitle(s.holidays),
+                if (config.exceptions.isEmpty) Text(s.noHolidays),
+                for (final item in config.exceptions)
+                  Card(
+                    child: ListTile(
+                      title: Text(item.title),
+                      subtitle: Text(
+                        '${fullDate(item.range.start)} — ${fullDate(item.range.end)}',
+                      ),
+                      onTap: () => _editHoliday(context, item),
+                      trailing: IconButton(
+                        tooltip: s.removeHoliday,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () async {
+                          if (await confirmAction(
+                                context,
+                                '${s.removeHoliday}: ${item.title}?',
+                              ) &&
+                              context.mounted) {
+                            await _change(
+                              context,
+                              () => model.updateTeaching(
+                                (data) => data.removeException(item.id),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.icon(
+                    onPressed: () => _editHoliday(context),
+                    icon: const Icon(Icons.add),
+                    label: Text(s.newHoliday),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

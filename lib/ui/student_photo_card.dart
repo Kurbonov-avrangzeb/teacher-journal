@@ -9,10 +9,16 @@ import 'journal_view_model.dart';
 import 'teaching_content.dart';
 
 class StudentPhotoCard extends StatefulWidget {
-  const StudentPhotoCard(this.model, this.studentId, {super.key});
+  const StudentPhotoCard(
+    this.model,
+    this.studentId, {
+    super.key,
+    this.initials,
+  });
 
   final JournalViewModel model;
   final int studentId;
+  final String? initials;
 
   @override
   State<StudentPhotoCard> createState() => _StudentPhotoCardState();
@@ -99,6 +105,44 @@ class _StudentPhotoCardState extends State<StudentPhotoCard> {
   Widget build(BuildContext context) {
     final s = context.strings;
     final photo = _photo;
+    if (widget.initials != null) {
+      return SizedBox(
+        width: 74,
+        height: 74,
+        child: Stack(
+          children: [
+            CircleAvatar(
+              radius: 33,
+              foregroundImage: photo == null ? null : MemoryImage(photo),
+              child: photo == null
+                  ? Text(
+                      widget.initials!,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    )
+                  : null,
+            ),
+            PositionedDirectional(
+              end: 0,
+              bottom: 0,
+              child: PopupMenuButton<bool>(
+                tooltip: photo == null ? s.addPhoto : s.changePhoto,
+                enabled: !_loading && !_saving,
+                icon: const Icon(Icons.photo_camera_outlined, size: 20),
+                onSelected: (add) => add ? _pick() : _remove(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: true,
+                    child: Text(photo == null ? s.addPhoto : s.changePhoto),
+                  ),
+                  if (photo != null)
+                    PopupMenuItem(value: false, child: Text(s.removePhoto)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

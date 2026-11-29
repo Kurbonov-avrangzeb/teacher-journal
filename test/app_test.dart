@@ -75,6 +75,7 @@ void main() {
     await tap(tester, find.text('Сохранить'));
     expect(find.text('Ҷӯраева Нигора'), findsOneWidget);
 
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Предметы'));
     await tap(tester, find.text('Новый предмет'));
     await tester.enterText(fields, 'Физика');
     await tap(tester, find.text('Сохранить'));
@@ -113,8 +114,9 @@ void main() {
         tester,
         find.widgetWithText(NavigationDestination, 'Настройки'),
       );
-      await tap(tester, find.text('Как в системе'));
-      await tap(tester, find.text('Тёмная').last);
+      await tap(tester, find.text('Персонализация'));
+      await tap(tester, find.widgetWithText(ChoiceChip, 'Тёмная'));
+      await tap(tester, find.byType(BackButton));
       expect(model.data!.settings.theme, JournalTheme.dark);
       expect(
         Theme.of(tester.element(find.byType(SettingsPage))).brightness,

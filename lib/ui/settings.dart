@@ -2,7 +2,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../data/models.dart';
 import 'backup_page.dart';
 import 'calendar_page.dart';
 import 'comment_templates_page.dart';
@@ -22,138 +21,112 @@ class SettingsPage extends StatelessWidget {
     final s = context.strings;
     final data = model.data!;
     final settings = data.settings;
-    return PageList(
-      children: [
-        SectionTitle(s.schoolSettings),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.fact_check_outlined),
-            title: Text(s.workTypes),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => WorkTypesPage(model)),
-            ),
-          ),
-        ),
-
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.calendar_month_outlined),
-            title: Text(s.calendar),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => CalendarPage(model)),
-            ),
-          ),
-        ),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.notes_outlined),
-            title: Text(s.commentTemplates),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => CommentTemplatesPage(model),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        SectionTitle(s.appearance),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+    Widget section(String title, List<Widget> rows) => Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionTitle(title),
+          Card(
+            clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
-                DropdownButtonFormField<JournalTheme>(
-                  key: ValueKey(settings.theme),
-                  initialValue: settings.theme,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: s.theme,
-                    prefixIcon: const Icon(Icons.contrast_outlined),
-                  ),
-                  items: [
-                    DropdownMenuItem(
-                      value: JournalTheme.system,
-                      child: Text(s.systemTheme),
-                    ),
-                    DropdownMenuItem(
-                      value: JournalTheme.light,
-                      child: Text(s.lightTheme),
-                    ),
-                    DropdownMenuItem(
-                      value: JournalTheme.dark,
-                      child: Text(s.darkTheme),
-                    ),
-                  ],
-                  onChanged: model.busy
-                      ? null
-                      : (value) async {
-                          if (value != null &&
-                              !await model.setTheme(value) &&
-                              context.mounted) {
-                            showSaveError(context);
-                          }
-                        },
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<String>(
-                  key: ValueKey(settings.language),
-                  initialValue: settings.language,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: s.language,
-                    prefixIcon: const Icon(Icons.language),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'ru', child: Text('Русский')),
-                    DropdownMenuItem(value: 'tg', child: Text('Тоҷикӣ')),
-                  ],
-                  onChanged: model.busy
-                      ? null
-                      : (value) async {
-                          if (value != null &&
-                              !await model.setLanguage(value) &&
-                              context.mounted) {
-                            showSaveError(context);
-                          }
-                        },
-                ),
+                for (final (index, row) in rows.indexed) ...[
+                  if (index != 0) const Divider(height: 1),
+                  row,
+                ],
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 24),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.palette_outlined),
-            title: Text(s.personalization),
+        ],
+      ),
+    );
+    Widget link(IconData icon, String title, Widget page, {String? subtitle}) =>
+        ListTile(
+          leading: Icon(icon),
+          title: Text(title),
+          subtitle: subtitle == null ? null : Text(subtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => page),
+          ),
+        );
+    return PageList(
+      children: [
+        section(s.schoolSettings, [
+          link(Icons.calendar_month_outlined, s.calendar, CalendarPage(model)),
+          link(Icons.fact_check_outlined, s.workTypes, WorkTypesPage(model)),
+          link(
+            Icons.notes_outlined,
+            s.commentTemplates,
+            CommentTemplatesPage(model),
+          ),
+        ]),
+        section(s.settingsApp, [
+          link(
+            Icons.palette_outlined,
+            s.personalization,
+            PersonalizationPage(model),
+          ),
+          ListTile(
+            leading: const Icon(Icons.language),
+            title: Text(s.language),
+            subtitle: Text(settings.language == 'tg' ? 'Тоҷикӣ' : 'Русский'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => PersonalizationPage(model),
+            onTap: model.busy
+                ? null
+                : () async {
+                    final picked = await showDialog<String>(
+                      context: context,
+                      builder: (context) => SimpleDialog(
+                        title: Text(s.language),
+                        children: [
+                          for (final (code, name) in [
+                            ('ru', 'Русский'),
+                            ('tg', 'Тоҷикӣ'),
+                          ])
+                            SimpleDialogOption(
+                              onPressed: () => Navigator.pop(context, code),
+                              child: Row(
+                                children: [
+                                  Expanded(child: Text(name)),
+                                  if (code == settings.language)
+                                    const Icon(Icons.check),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                    if (picked != null &&
+                        context.mounted &&
+                        !await model.setLanguage(picked) &&
+                        context.mounted)
+                      showSaveError(context);
+                  },
+          ),
+          link(
+            Icons.notifications_outlined,
+            s.reminders,
+            Scaffold(
+              appBar: AppBar(title: Text(s.reminders)),
+              body: SafeArea(
+                child: ListenableBuilder(
+                  listenable: model,
+                  builder: (context, _) =>
+                      PageList(children: [ReminderSettings(model)]),
+                ),
               ),
             ),
+            subtitle: settings.reminderMinutes == null
+                ? s.reminderOff
+                : '${settings.reminderMinutes} · ${s.reminderMinutes}',
           ),
-        ),
-        const SizedBox(height: 16),
-        ReminderSettings(model),
-        const SizedBox(height: 24),
-        SectionTitle(s.dataSection),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.backup_outlined),
-            title: Text(s.backup),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute<void>(builder: (_) => BackupPage(model))),
-          ),
-        ),
-        const SizedBox(height: 12),
+        ]),
+        section(s.settingsProtection, [
+          link(Icons.backup_outlined, s.backup, BackupPage(model)),
+        ]),
         EmptyCard(
           icon: data.hasDemo
               ? Icons.check_circle_outline

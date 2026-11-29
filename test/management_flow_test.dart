@@ -110,6 +110,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(0), 'Холиқов');
       await tester.enterText(find.byType(TextFormField).at(1), 'Камол');
       await tap(tester, find.text('Сохранить'));
+      await tap(tester, find.widgetWithText(ChoiceChip, 'Предметы'));
       await tap(tester, find.text('Новый предмет'));
       await tester.enterText(find.byType(TextFormField), 'Физика');
       await tap(tester, find.text('Сохранить'));
@@ -162,13 +163,13 @@ void main() {
       await tester.pumpAndSettle();
       await tap(tester, weekTile.hitTestable().first);
       expect(find.text('Холиқов Камол'), findsOneWidget);
-      expect(find.textContaining('Физика\nЗапланировано'), findsOneWidget);
+      expect(find.byTooltip(RegExp(r'Физика.*Запланировано')), findsOneWidget);
       await back(tester);
       await tester.drag(table, const Offset(780, 0));
       await tester.pumpAndSettle();
       await tap(tester, weekTile.hitTestable().first);
       expect(find.text('Холиқов Камол'), findsOneWidget);
-      expect(find.textContaining('Физика\nЗапланировано'), findsOneWidget);
+      expect(find.byTooltip(RegExp(r'Физика.*Запланировано')), findsOneWidget);
       await back(tester);
       await hold(tester, weekTile.hitTestable().first);
       await tap(tester, find.text('Отменить занятие'));
@@ -189,10 +190,11 @@ void main() {
       expect(find.textContaining('09:00–09:45'), findsWidgets);
       await tap(tester, find.text('Физика\nПроверка\nОтменено'));
       expect(find.text('Холиқов Камол'), findsOneWidget);
-      expect(find.textContaining('Физика\nОтменено'), findsOneWidget);
+      expect(find.byTooltip(RegExp(r'Физика.*Отменено')), findsOneWidget);
       await back(tester);
       await tab(tester, 'Группы');
       await tap(tester, find.text('Проверка'));
+      await tap(tester, find.widgetWithText(ChoiceChip, 'Предметы'));
       await tap(tester, find.text('Физика'));
       await tap(tester, find.textContaining('Четверг · 08:00–08:45'));
       await tap(tester, find.text('Прекратить будущие повторения'));
@@ -241,6 +243,7 @@ void main() {
     expect(find.byType(NavigationDestination), findsNWidgets(3));
     expect(find.byType(Tab), findsNWidgets(3));
     await tab(tester, 'Неделя');
+    await tap(tester, find.byTooltip('Добавить занятие'));
     await tap(tester, find.text('Добавить в расписание'));
 
     final year = DateRange.academic(today).start.year - 1;
@@ -426,11 +429,13 @@ void main() {
       await tap(tester, find.text('Удалить навсегда'));
       await tap(tester, find.text('Подтвердить'));
       expect(find.text('Ошибочный Ученик'), findsNothing);
+      await tap(tester, find.widgetWithText(ChoiceChip, 'Предметы'));
       await tap(tester, actionFor('Ошибочный предмет'));
       await tap(tester, find.text('Удалить навсегда'));
       await tap(tester, find.text('Подтвердить'));
       expect(find.text('Ошибочный предмет'), findsNothing);
 
+      await tap(tester, find.widgetWithText(ChoiceChip, 'Ученики'));
       await tap(tester, actionFor('История Ученик'));
       expect(find.textContaining('Есть история занятий'), findsOneWidget);
       await tap(tester, find.text('Исключить из группы'));
@@ -440,6 +445,7 @@ void main() {
       expect(find.text('Исключить из группы'), findsNothing);
       await tap(tester, find.text('В архив'));
       expect(find.text('В архиве'), findsOneWidget);
+      await tap(tester, find.widgetWithText(ChoiceChip, 'Предметы'));
       await tap(tester, find.text('Физика'));
       await tap(tester, actionFor('Физика'));
       await tap(tester, find.text('Удалить навсегда'));
@@ -461,9 +467,9 @@ void main() {
       await tap(tester, find.text('В архив'));
       expect(model.data!.groups.single.archived, isTrue);
       await tap(tester, find.text('Открыть журнал'));
-      await tap(tester, find.textContaining('Физика\nПроведено'));
+      await tap(tester, find.byTooltip(RegExp(r'Физика.*Проведено')));
       await tap(tester, find.text('Архивировать занятие'));
-      expect(find.textContaining('Физика\nВ архиве'), findsOneWidget);
+      expect(find.byTooltip(RegExp(r'Физика.*В архиве')), findsOneWidget);
       expect(find.text('5'), findsOneWidget);
 
       expect(await database.query('grades'), hasLength(1));
@@ -482,6 +488,7 @@ void main() {
       });
       await launch(tester);
       await tab(tester, 'Неделя');
+      await tap(tester, find.byTooltip('Добавить занятие'));
       await tap(tester, find.text('Добавить разовый урок'));
       await tap(tester, find.widgetWithText(CheckboxListTile, 'Физика'));
       await tap(tester, find.text('Сохранить'));
@@ -489,7 +496,8 @@ void main() {
 
       await hold(tester, find.text('Физика').last);
       await tap(tester, find.text('Редактировать разовый урок'));
-      await tap(tester, find.widgetWithText(CheckboxListTile, 'Физика'));
+      await tap(tester, find.byType(DropdownButtonFormField<int>).first);
+      await tap(tester, find.text('История').last);
       await tap(tester, find.widgetWithText(CheckboxListTile, 'История'));
       await tap(tester, find.text('Сохранить'));
       expect(find.text('Физика'), findsNothing);
@@ -560,24 +568,24 @@ void main() {
       await tap(tester, find.text('Фотографии'));
       await tap(tester, find.text('Карточка Ученик'));
       final student = model.data!.students.single.id;
-      expect(find.text('Добавить фото'), findsOneWidget);
-      await tester.runAsync(() async {
-        await tester.tap(find.text('Добавить фото'));
-        for (var retry = 0; retry < 100; retry++) {
-          if (await repository.management.photo(student) != null &&
-              !model.busy) {
-            await Future<void>.delayed(const Duration(milliseconds: 30));
-            return;
-          }
-          await Future<void>.delayed(const Duration(milliseconds: 20));
-        }
-        fail('Photo was not saved');
-      });
+      expect(find.byTooltip('Добавить фото'), findsOneWidget);
+      await tap(tester, find.byTooltip('Добавить фото'));
+      await tester.tap(find.text('Добавить фото'));
+      for (var retry = 0; retry < 100; retry++) {
+        await tester.pump(const Duration(milliseconds: 20));
+        if (await repository.management.photo(student) != null && !model.busy)
+          break;
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+      }
+      expect(await repository.management.photo(student), isNotNull);
       await tester.pumpAndSettle();
-      expect(find.text('Заменить фото'), findsOneWidget);
+      expect(find.byTooltip('Заменить фото'), findsOneWidget);
+      await tap(tester, find.byTooltip('Заменить фото'));
       await tap(tester, find.text('Удалить фото'));
       await tap(tester, find.text('Подтвердить'));
-      expect(find.text('Добавить фото'), findsOneWidget);
+      expect(find.byTooltip('Добавить фото'), findsOneWidget);
       expect(await repository.management.photo(student), isNull);
     },
   );

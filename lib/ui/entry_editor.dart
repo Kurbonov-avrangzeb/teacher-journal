@@ -13,6 +13,7 @@ class EntryEditor extends StatefulWidget {
   const EntryEditor({
     super.key,
     required this.title,
+    this.subtitle,
     required this.entry,
     required this.defaultScale,
     this.readOnly = false,
@@ -20,6 +21,7 @@ class EntryEditor extends StatefulWidget {
   });
 
   final String title;
+  final String? subtitle;
   final JournalEntry entry;
   final int defaultScale;
   final bool readOnly;
@@ -221,6 +223,30 @@ class _EntryEditorState extends State<EntryEditor> {
     );
   }
 
+  bool get _dirty =>
+      _expanded &&
+      (_absent != widget.entry.absent ||
+          _mark != widget.entry.mark ||
+          _question != widget.entry.question ||
+          _comment.text != widget.entry.comment ||
+          _text.text != widget.entry.text ||
+          _questionText.text != widget.entry.questionText ||
+          [0, 1].any(
+            (i) =>
+                _values[i].text != (_grade(i)?.value.toString() ?? '') ||
+                _gradeComments[i].text != (_grade(i)?.comment ?? '') ||
+                _scales[i] != (_grade(i)?.scale ?? widget.defaultScale) ||
+                _workTypes[i] !=
+                    (_grade(i)?.workType ??
+                        (_grade(i) == null ? 'current' : null)),
+          ));
+
+  Future<void> _dismiss() async {
+    if (!_dirty || await confirmAction(context, context.strings.discardDraft)) {
+      if (mounted) Navigator.pop(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
@@ -228,233 +254,258 @@ class _EntryEditorState extends State<EntryEditor> {
     final label = entry.label(s.absence);
     final quick = widget.defaultScale == 5 ? [2, 3, 4, 5] : [60, 75, 90, 100];
     final colors = Theme.of(context).colorScheme;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: s.close,
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              if (label.isNotEmpty)
-                Text(label, style: Theme.of(context).textTheme.titleLarge),
-              if (entry.comment.isNotEmpty) SelectableText(entry.comment),
-              for (final grade in entry.grades)
-                if (grade.comment.isNotEmpty)
-                  Text('${grade.value}/${grade.scale} · ${grade.comment}'),
-              if (entry.question != QuestionStatus.none)
-                Text(
-                  [
-                    entry.question == QuestionStatus.open
-                        ? s.questionOpen
-                        : s.questionClosed,
-                    if (entry.questionText.isNotEmpty) entry.questionText,
-                  ].join(' · '),
-                ),
-              if (widget.readOnly)
-                Text(s.entryUnavailable)
-              else if (!_expanded) ...[
-                const SizedBox(height: 8),
+    return PopScope<JournalEntry>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _dismiss();
+      },
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 Row(
                   children: [
-                    for (final number in quick)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              backgroundColor: colors.surfaceContainerHigh,
-                            ),
-                            onPressed: () => _quickGrade(number),
-                            child: Text('$number'),
-                          ),
-                        ),
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                  ],
-                ),
-                Wrap(
-                  spacing: 5,
-                  runSpacing: 2,
-                  children: [
-                    OutlinedButton(
-                      onPressed: () => Navigator.pop(
-                        context,
-                        entry.copyWith(question: QuestionStatus.open),
-                      ),
-                      child: Text('• ${s.questionOpen}'),
                     ),
-                    OutlinedButton(
-                      onPressed: _quickAbsent,
-                      child: Text('${s.absence} · ${s.absent}'),
-                    ),
-                    OutlinedButton(
-                      onPressed: () => Navigator.pop(
-                        context,
-                        entry.copyWith(mark: LessonMark.plus, text: ''),
-                      ),
-                      child: const Text('+'),
-                    ),
-                    OutlinedButton(
-                      onPressed: () => Navigator.pop(
-                        context,
-                        entry.copyWith(mark: LessonMark.minus, text: ''),
-                      ),
-                      child: const Text('−'),
+                    IconButton(
+                      tooltip: s.close,
+                      icon: const Icon(Icons.close),
+                      onPressed: _dismiss,
                     ),
                   ],
                 ),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    TextButton(
-                      onPressed: () => setState(() => _expanded = true),
-                      child: Text(s.otherEntry),
-                    ),
-                    TextButton(
-                      onPressed: () => setState(() => _expanded = true),
-                      child: Text(s.secondGrade),
-                    ),
-                    TextButton(
-                      onPressed: () => setState(() => _expanded = true),
-                      child: Text(s.cellComment),
-                    ),
-                  ],
+                if (widget.subtitle != null)
+                  Text(
+                    widget.subtitle!,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text(
+                    widget.defaultScale == 5 ? s.gradeScale5 : s.gradeScale100,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelLarge?.copyWith(color: colors.primary),
+                  ),
                 ),
-              ] else ...[
-                Form(
-                  key: _form,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                if (label.isNotEmpty)
+                  Text(label, style: Theme.of(context).textTheme.titleLarge),
+                if (entry.comment.isNotEmpty) SelectableText(entry.comment),
+                for (final grade in entry.grades)
+                  if (grade.comment.isNotEmpty)
+                    Text('${grade.value}/${grade.scale} · ${grade.comment}'),
+                if (entry.question != QuestionStatus.none)
+                  Text(
+                    [
+                      entry.question == QuestionStatus.open
+                          ? s.questionOpen
+                          : s.questionClosed,
+                      if (entry.questionText.isNotEmpty) entry.questionText,
+                    ].join(' · '),
+                  ),
+                if (widget.readOnly)
+                  Text(s.entryUnavailable)
+                else if (!_expanded) ...[
+                  const SizedBox(height: 8),
+                  Row(
                     children: [
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(s.absent),
-                        value: _absent,
-                        onChanged: _setAbsent,
+                      for (final number in quick)
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                backgroundColor: colors.surfaceContainerHigh,
+                              ),
+                              onPressed: () => _quickGrade(number),
+                              child: Text('$number'),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  Wrap(
+                    spacing: 5,
+                    runSpacing: 2,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => Navigator.pop(
+                          context,
+                          entry.copyWith(question: QuestionStatus.open),
+                        ),
+                        child: Text('• ${s.questionOpen}'),
                       ),
-                      if (!_absent)
-                        for (var index = 0; index < 2; index++)
-                          _gradeFields(context, index),
-                      DropdownButtonFormField<LessonMark>(
-                        initialValue: _mark,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: s.qualitativeMark,
-                        ),
-                        items: [
-                          DropdownMenuItem(
-                            value: LessonMark.none,
-                            child: Text(s.noMark),
-                          ),
-                          const DropdownMenuItem(
-                            value: LessonMark.plus,
-                            child: Text('+'),
-                          ),
-                          const DropdownMenuItem(
-                            value: LessonMark.minus,
-                            child: Text('−'),
-                          ),
-                          DropdownMenuItem(
-                            value: LessonMark.text,
-                            child: Text(s.textMark),
-                          ),
-                        ],
-                        onChanged: (value) => setState(() => _mark = value!),
+                      OutlinedButton(
+                        onPressed: _quickAbsent,
+                        child: Text('${s.absence} · ${s.absent}'),
                       ),
-                      const SizedBox(height: 8),
-                      if (_mark == LessonMark.text) ...[
-                        TextFormField(
-                          controller: _text,
-                          decoration: InputDecoration(labelText: s.textMark),
-                          validator: (value) => (value ?? '').trim().isEmpty
-                              ? s.requiredField
-                              : null,
+                      OutlinedButton(
+                        onPressed: () => Navigator.pop(
+                          context,
+                          entry.copyWith(mark: LessonMark.plus, text: ''),
                         ),
-                        const SizedBox(height: 8),
-                      ],
-                      DropdownButtonFormField<QuestionStatus>(
-                        initialValue: _question,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: s.questionOpen),
-                        items: [
-                          DropdownMenuItem(
-                            value: QuestionStatus.none,
-                            child: Text(s.noMark),
-                          ),
-                          DropdownMenuItem(
-                            value: QuestionStatus.open,
-                            child: Text(s.questionOpen),
-                          ),
-                          DropdownMenuItem(
-                            value: QuestionStatus.closed,
-                            child: Text(s.questionClosed),
-                          ),
-                        ],
-                        onChanged: (value) =>
-                            setState(() => _question = value!),
+                        child: const Text('+'),
                       ),
-                      const SizedBox(height: 8),
-                      if (_question != QuestionStatus.none) ...[
-                        TextFormField(
-                          controller: _questionText,
-                          decoration: InputDecoration(
-                            labelText: s.questionText,
-                          ),
+                      OutlinedButton(
+                        onPressed: () => Navigator.pop(
+                          context,
+                          entry.copyWith(mark: LessonMark.minus, text: ''),
                         ),
-                        const SizedBox(height: 8),
-                      ],
-                      TextFormField(
-                        controller: _comment,
-                        maxLines: 3,
-                        decoration: InputDecoration(
-                          labelText: s.cellComment,
-                          suffixIcon: _templatesButton(_comment),
-                        ),
+                        child: const Text('−'),
                       ),
                     ],
                   ),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      TextButton(
+                        onPressed: () => setState(() => _expanded = true),
+                        child: Text(s.otherEntry),
+                      ),
+                      TextButton(
+                        onPressed: () => setState(() => _expanded = true),
+                        child: Text(s.secondGrade),
+                      ),
+                      TextButton(
+                        onPressed: () => setState(() => _expanded = true),
+                        child: Text(s.cellComment),
+                      ),
+                    ],
+                  ),
+                ] else ...[
+                  Form(
+                    key: _form,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(s.absent),
+                          value: _absent,
+                          onChanged: _setAbsent,
+                        ),
+                        if (!_absent)
+                          for (var index = 0; index < 2; index++)
+                            _gradeFields(context, index),
+                        DropdownButtonFormField<LessonMark>(
+                          initialValue: _mark,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: s.qualitativeMark,
+                          ),
+                          items: [
+                            DropdownMenuItem(
+                              value: LessonMark.none,
+                              child: Text(s.noMark),
+                            ),
+                            const DropdownMenuItem(
+                              value: LessonMark.plus,
+                              child: Text('+'),
+                            ),
+                            const DropdownMenuItem(
+                              value: LessonMark.minus,
+                              child: Text('−'),
+                            ),
+                            DropdownMenuItem(
+                              value: LessonMark.text,
+                              child: Text(s.textMark),
+                            ),
+                          ],
+                          onChanged: (value) => setState(() => _mark = value!),
+                        ),
+                        const SizedBox(height: 8),
+                        if (_mark == LessonMark.text) ...[
+                          TextFormField(
+                            controller: _text,
+                            decoration: InputDecoration(labelText: s.textMark),
+                            validator: (value) => (value ?? '').trim().isEmpty
+                                ? s.requiredField
+                                : null,
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        DropdownButtonFormField<QuestionStatus>(
+                          initialValue: _question,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: s.questionOpen,
+                          ),
+                          items: [
+                            DropdownMenuItem(
+                              value: QuestionStatus.none,
+                              child: Text(s.noMark),
+                            ),
+                            DropdownMenuItem(
+                              value: QuestionStatus.open,
+                              child: Text(s.questionOpen),
+                            ),
+                            DropdownMenuItem(
+                              value: QuestionStatus.closed,
+                              child: Text(s.questionClosed),
+                            ),
+                          ],
+                          onChanged: (value) =>
+                              setState(() => _question = value!),
+                        ),
+                        const SizedBox(height: 8),
+                        if (_question != QuestionStatus.none) ...[
+                          TextFormField(
+                            controller: _questionText,
+                            decoration: InputDecoration(
+                              labelText: s.questionText,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        TextFormField(
+                          controller: _comment,
+                          maxLines: 3,
+                          decoration: InputDecoration(
+                            labelText: s.cellComment,
+                            suffixIcon: _templatesButton(_comment),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  children: [
+                    TextButton(
+                      onPressed: _dismiss,
+                      child: Text(widget.readOnly ? s.close : s.cancel),
+                    ),
+                    if (!widget.readOnly && !entry.isEmpty)
+                      TextButton(
+                        onPressed: () =>
+                            Navigator.pop(context, const JournalEntry()),
+                        child: Text(s.clearEntry),
+                      ),
+                    if (!widget.readOnly && _expanded)
+                      FilledButton(
+                        onPressed: _saveExpanded,
+                        child: Text(s.save),
+                      ),
+                  ],
                 ),
               ],
-              const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(widget.readOnly ? s.close : s.cancel),
-                  ),
-                  if (!widget.readOnly && !entry.isEmpty)
-                    TextButton(
-                      onPressed: () =>
-                          Navigator.pop(context, const JournalEntry()),
-                      child: Text(s.clearEntry),
-                    ),
-                  if (!widget.readOnly && _expanded)
-                    FilledButton(onPressed: _saveExpanded, child: Text(s.save)),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ),

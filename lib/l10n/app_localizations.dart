@@ -2750,6 +2750,126 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Анна'**
   String get demoFirstThree;
+
+  /// No description provided for @scheduleDraft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменения занятия не сохранены'**
+  String get scheduleDraft;
+
+  /// No description provided for @discardDraft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказаться от изменений'**
+  String get discardDraft;
+
+  /// No description provided for @scheduleHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как это работает'**
+  String get scheduleHelp;
+
+  /// No description provided for @scheduleGrid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сетка'**
+  String get scheduleGrid;
+
+  /// No description provided for @scheduleList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список'**
+  String get scheduleList;
+
+  /// No description provided for @scheduleManagement.
+  ///
+  /// In ru, this message translates to:
+  /// **'Управление расписанием'**
+  String get scheduleManagement;
+
+  /// No description provided for @scheduleActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия расписания'**
+  String get scheduleActions;
+
+  /// No description provided for @addScheduleLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить занятие'**
+  String get addScheduleLesson;
+
+  /// No description provided for @calendarPeriods.
+  ///
+  /// In ru, this message translates to:
+  /// **'Периоды'**
+  String get calendarPeriods;
+
+  /// No description provided for @calendarBells.
+  ///
+  /// In ru, this message translates to:
+  /// **'Звонки'**
+  String get calendarBells;
+
+  /// No description provided for @calendarHolidays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выходные'**
+  String get calendarHolidays;
+
+  /// No description provided for @settingsApp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение'**
+  String get settingsApp;
+
+  /// No description provided for @settingsProtection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные и защита'**
+  String get settingsProtection;
+
+  /// No description provided for @emptyGroupArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архиве пока нет групп'**
+  String get emptyGroupArchive;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить поиск'**
+  String get clearSearch;
+
+  /// No description provided for @scheduleDots.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точка под датой означает, что есть занятия'**
+  String get scheduleDots;
+
+  /// No description provided for @groupOverview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обзор'**
+  String get groupOverview;
+
+  /// No description provided for @findStudent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти ученика'**
+  String get findStudent;
+
+  /// No description provided for @studentHistoryTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'История'**
+  String get studentHistoryTab;
+
+  /// No description provided for @studentContactsTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контакты'**
+  String get studentContactsTab;
 }
 
 class _AppLocalizationsDelegate

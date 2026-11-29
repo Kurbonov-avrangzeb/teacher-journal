@@ -26,6 +26,19 @@ class LessonDraft {
   final Set<int> additionalWeekdays;
 }
 
+Future<LessonDraft?> openScheduleEditor(
+  BuildContext context,
+  ScheduleEditor editor,
+) => editor.mode == ScheduleEditMode.bell
+    ? showDialog<LessonDraft>(context: context, builder: (_) => editor)
+    : Navigator.push(
+        context,
+        MaterialPageRoute<LessonDraft>(
+          fullscreenDialog: true,
+          builder: (_) => editor,
+        ),
+      );
+
 class ScheduleEditor extends StatefulWidget {
   const ScheduleEditor({
     super.key,
@@ -43,6 +56,7 @@ class ScheduleEditor extends StatefulWidget {
     this.lockNumber = false,
     this.editingRule = false,
     this.earliestDate,
+    this.onSave,
   });
 
   final String title;
@@ -59,6 +73,7 @@ class ScheduleEditor extends StatefulWidget {
   final bool lockNumber;
   final bool editingRule;
   final DateTime? earliestDate;
+  final Future<bool?> Function(LessonDraft)? onSave;
 
   @override
   State<ScheduleEditor> createState() => _ScheduleEditorState();
@@ -81,7 +96,12 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
   late int _startMinute = widget.initialTime.start;
   late int _endMinute = widget.initialTime.end;
   late final _selected = {...widget.initialGroups};
+  late int? _subject = widget.groups
+      .where((g) => _selected.contains(g.id))
+      .firstOrNull
+      ?.subjectId;
   String? _error;
+  bool _saving = false;
 
   bool get _recurring => widget.mode == ScheduleEditMode.recurring;
   bool get _multipleDays => _recurring && !widget.editingRule;
@@ -129,7 +149,8 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
     });
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
     if (!_form.currentState!.validate()) return;
     final s = context.strings;
     final error = _endMinute <= _startMinute
@@ -145,17 +166,82 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
       setState(() => _error = error);
       return;
     }
-    Navigator.pop(
-      context,
-      LessonDraft(
-        DateRange(_date, _recurring ? _end : _date),
-        _multipleDays ? _days.first : _weekday,
-        LessonTime(int.parse(_number.text), _startMinute, _endMinute),
-        _room.text.trim(),
-        {..._selected},
-        _multipleDays ? _days.skip(1).toSet() : const {},
+    final draft = LessonDraft(
+      DateRange(_date, _recurring ? _end : _date),
+      _multipleDays ? _days.first : _weekday,
+      LessonTime(int.parse(_number.text), _startMinute, _endMinute),
+      _room.text.trim(),
+      {..._selected},
+      _multipleDays ? _days.skip(1).toSet() : const {},
+    );
+    final save = widget.onSave;
+    if (save != null) {
+      setState(() {
+        _saving = true;
+        _error = null;
+      });
+      final ok = await save(draft);
+      if (!mounted) return;
+      if (ok != true) {
+        setState(() {
+          _saving = false;
+          _error = ok == false ? s.saveError : null;
+        });
+        return;
+      }
+    }
+    Navigator.pop(context, draft);
+  }
+
+  bool get _dirty =>
+      _number.text != '${widget.initialTime.number}' ||
+      _room.text != widget.room ||
+      _date != widget.defaultDate ||
+      _end != (widget.endDate ?? widget.defaultDate) ||
+      _startMinute != widget.initialTime.start ||
+      _endMinute != widget.initialTime.end ||
+      _selected.length != widget.initialGroups.length ||
+      !_selected.containsAll(widget.initialGroups) ||
+      (_multipleDays &&
+          (_days.length != 1 || !_days.contains(_initialWeekday))) ||
+      (!_multipleDays && _recurring && _weekday != _initialWeekday);
+
+  int get _initialWeekday =>
+      widget.weekday ??
+      (widget.workDays.contains(widget.defaultDate.weekday)
+          ? widget.defaultDate.weekday
+          : widget.workDays.first);
+
+  Future<void> _close() async {
+    if (_saving) return;
+    if (!_dirty) {
+      Navigator.pop(context);
+      return;
+    }
+    final s = context.strings;
+    final action = await showDialog<int>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(s.scheduleDraft),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(s.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, 0),
+            child: Text(s.discardDraft),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, 1),
+            child: Text(s.save),
+          ),
+        ],
       ),
     );
+    if (!mounted) return;
+    if (action == 0) Navigator.pop(context);
+    if (action == 1) _save();
   }
 
   @override
@@ -165,180 +251,267 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
         .where((g) => _selected.contains(g.id))
         .firstOrNull;
     final weekdays = {...widget.workDays, _weekday}.toList()..sort();
-    return AlertDialog(
-      scrollable: true,
-      title: Text(widget.title),
-      content: SizedBox(
-        width: 460,
-        child: Form(
-          key: _form,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_recurring) ...[
-                Text(widget.editingRule ? s.ruleHistory : s.historicalRuleHint),
-                const SizedBox(height: 12),
-              ],
-              if (!_bell) ...[
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    OutlinedButton(
-                      onPressed: () => _setDate(true),
-                      child: Text(
-                        '${_recurring ? s.startsOn : s.dayDate} ${fullDate(_date)}',
-                      ),
-                    ),
-                    if (_recurring)
-                      OutlinedButton(
-                        onPressed: () => _setDate(false),
-                        child: Text('${s.endsOn} ${fullDate(_end)}'),
-                      ),
-                  ],
+    final subjectNames = {
+      for (final group in widget.groups) group.subjectId: group.subjectName,
+    };
+    final fields = <Widget>[
+      if (_pickGroups) ...[
+        if (subjectNames.length > 1)
+          DropdownButtonFormField<int>(
+            initialValue: _subject ?? 0,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: s.subjects),
+            items: [
+              DropdownMenuItem(value: 0, child: Text(s.allSubjects)),
+              for (final subject in subjectNames.entries)
+                DropdownMenuItem(
+                  value: subject.key,
+                  child: Text(subject.value, overflow: TextOverflow.ellipsis),
                 ),
-                if (_multipleDays) ...[
-                  Text(s.multiWeekdays),
-                  Wrap(
-                    spacing: 6,
-                    children: [
-                      for (final day in weekdays)
-                        FilterChip(
-                          label: Text(dayNames(context)[day - 1]),
-                          selected: _days.contains(day),
-                          onSelected: (selected) => setState(() {
-                            if (selected) {
-                              _days.add(day);
-                            } else {
-                              _days.remove(day);
-                            }
-                          }),
-                        ),
-                    ],
-                  ),
-                ] else if (_recurring)
-                  DropdownButtonFormField<int>(
-                    initialValue: _weekday,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: s.weekday),
-                    items: [
-                      for (final day in weekdays)
-                        DropdownMenuItem(
-                          value: day,
-                          child: Text(dayNames(context)[day - 1]),
-                        ),
-                    ],
-                    onChanged: (value) => setState(() => _weekday = value!),
-                  ),
-                const SizedBox(height: 12),
-              ],
-              if (widget.bells.isNotEmpty)
-                PopupMenuButton<LessonTime>(
-                  tooltip: s.bells,
-                  onSelected: (bell) => setState(() {
-                    _number.text = '${bell.number}';
-                    _startMinute = bell.start;
-                    _endMinute = bell.end;
+            ],
+            onChanged: _saving
+                ? null
+                : (value) => setState(() {
+                    _subject = value == 0 ? null : value;
+                    if (_subject != null) {
+                      final matching = widget.groups
+                          .where((group) => group.subjectId == _subject)
+                          .map((group) => group.id)
+                          .toSet();
+                      _selected.removeWhere((id) => !matching.contains(id));
+                    }
                   }),
-                  itemBuilder: (_) => [
-                    for (final bell in widget.bells)
-                      PopupMenuItem(
-                        value: bell,
-                        child: Text('${bell.number} · ${bell.label}'),
-                      ),
-                  ],
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(
-                      s.bells,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
+          ),
+        Text(
+          s.selectGroupSubjects,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        if (widget.groups.isEmpty)
+          Text(s.groupSubjectsRequired)
+        else
+          Text(s.selectSameSubject),
+        for (final group in widget.groups.where(
+          (group) => _subject == null || group.subjectId == _subject,
+        ))
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(group.groupName),
+            subtitle: Text(
+              group.isDemo
+                  ? '${group.subjectName} · ${s.demoLabel}'
+                  : group.subjectName,
+            ),
+            value: _selected.contains(group.id),
+            onChanged:
+                selectedGroup != null &&
+                    (group.subjectId != selectedGroup.subjectId ||
+                        group.isDemo != selectedGroup.isDemo)
+                ? null
+                : (selected) => setState(() {
+                    if (selected == true) {
+                      _selected.add(group.id);
+                    } else {
+                      _selected.remove(group.id);
+                    }
+                  }),
+          ),
+      ],
+      if (_recurring) ...[
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: Text(s.scheduleHelp),
+          children: [
+            Text(widget.editingRule ? s.ruleHistory : s.historicalRuleHint),
+          ],
+        ),
+        const SizedBox(height: 12),
+      ],
+      if (!_bell) ...[
+        Wrap(
+          spacing: 8,
+          children: [
+            OutlinedButton(
+              onPressed: () => _setDate(true),
+              child: Text(
+                '${_recurring ? s.startsOn : s.dayDate} ${fullDate(_date)}',
+              ),
+            ),
+            if (_recurring)
+              OutlinedButton(
+                onPressed: () => _setDate(false),
+                child: Text('${s.endsOn} ${fullDate(_end)}'),
+              ),
+          ],
+        ),
+        if (_multipleDays) ...[
+          Text(s.multiWeekdays),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final day in weekdays)
+                FilterChip(
+                  label: Text(dayNames(context)[day - 1]),
+                  selected: _days.contains(day),
+                  onSelected: (selected) => setState(() {
+                    if (selected) {
+                      _days.add(day);
+                    } else {
+                      _days.remove(day);
+                    }
+                  }),
+                ),
+            ],
+          ),
+        ] else if (_recurring)
+          DropdownButtonFormField<int>(
+            initialValue: _weekday,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: s.weekday),
+            items: [
+              for (final day in weekdays)
+                DropdownMenuItem(
+                  value: day,
+                  child: Text(dayNames(context)[day - 1]),
+                ),
+            ],
+            onChanged: (value) => setState(() => _weekday = value!),
+          ),
+        const SizedBox(height: 12),
+      ],
+      if (widget.bells.isNotEmpty)
+        PopupMenuButton<LessonTime>(
+          tooltip: s.bells,
+          onSelected: (bell) => setState(() {
+            _number.text = '${bell.number}';
+            _startMinute = bell.start;
+            _endMinute = bell.end;
+          }),
+          itemBuilder: (_) => [
+            for (final bell in widget.bells)
+              PopupMenuItem(
+                value: bell,
+                child: Text('${bell.number} · ${bell.label}'),
+              ),
+          ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              s.bells,
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            ),
+          ),
+        ),
+      TextFormField(
+        controller: _number,
+        readOnly: widget.lockNumber,
+        decoration: InputDecoration(labelText: s.lessonNumber),
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        validator: (value) =>
+            (int.tryParse(value ?? '') ?? 0) <= 0 ? s.invalidNumber : null,
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          OutlinedButton(
+            onPressed: () => _setTime(true),
+            child: Text('${s.startTime} ${minuteLabel(_startMinute)}'),
+          ),
+          OutlinedButton(
+            onPressed: () => _setTime(false),
+            child: Text('${s.endTime} ${minuteLabel(_endMinute)}'),
+          ),
+        ],
+      ),
+      if (!_bell)
+        TextFormField(
+          controller: _room,
+          decoration: InputDecoration(
+            labelText: s.room,
+            helperText: s.optional,
+          ),
+        ),
+    ];
+    if (_bell) {
+      return AlertDialog(
+        scrollable: true,
+        title: Text(widget.title),
+        content: Form(
+          key: _form,
+          child: Column(mainAxisSize: MainAxisSize.min, children: fields),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(s.cancel),
+          ),
+          FilledButton(onPressed: _save, child: Text(s.save)),
+        ],
+      );
+    }
+    return PopScope<LessonDraft>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          leading: IconButton(
+            tooltip: s.close,
+            icon: const Icon(Icons.close),
+            onPressed: _close,
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: Form(
+                  key: _form,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: fields,
                     ),
                   ),
                 ),
-              TextFormField(
-                controller: _number,
-                readOnly: widget.lockNumber,
-                decoration: InputDecoration(labelText: s.lessonNumber),
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                validator: (value) => (int.tryParse(value ?? '') ?? 0) <= 0
-                    ? s.invalidNumber
-                    : null,
               ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: [
-                  OutlinedButton(
-                    onPressed: () => _setTime(true),
-                    child: Text('${s.startTime} ${minuteLabel(_startMinute)}'),
-                  ),
-                  OutlinedButton(
-                    onPressed: () => _setTime(false),
-                    child: Text('${s.endTime} ${minuteLabel(_endMinute)}'),
-                  ),
-                ],
-              ),
-              if (!_bell)
-                TextFormField(
-                  controller: _room,
-                  decoration: InputDecoration(
-                    labelText: s.room,
-                    helperText: s.optional,
-                  ),
-                ),
-              if (_pickGroups) ...[
-                const SizedBox(height: 12),
-                Text(
-                  s.selectGroupSubjects,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                if (widget.groups.isEmpty)
-                  Text(s.groupSubjectsRequired)
-                else
-                  Text(s.selectSameSubject),
-                for (final group in widget.groups)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(group.groupName),
-                    subtitle: Text(
-                      group.isDemo
-                          ? '${group.subjectName} · ${s.demoLabel}'
-                          : group.subjectName,
-                    ),
-                    value: _selected.contains(group.id),
-                    onChanged:
-                        selectedGroup != null &&
-                            (group.subjectId != selectedGroup.subjectId ||
-                                group.isDemo != selectedGroup.isDemo)
-                        ? null
-                        : (selected) => setState(() {
-                            if (selected == true) {
-                              _selected.add(group.id);
-                            } else {
-                              _selected.remove(group.id);
-                            }
-                          }),
-                  ),
-              ],
               if (_error != null)
-                Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    _error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 ),
+              Material(
+                color: Theme.of(context).colorScheme.surface,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _save,
+                      icon: const Icon(Icons.check),
+                      label: Text(s.save),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(s.cancel),
-        ),
-        FilledButton(onPressed: _save, child: Text(s.save)),
-      ],
     );
   }
 }
