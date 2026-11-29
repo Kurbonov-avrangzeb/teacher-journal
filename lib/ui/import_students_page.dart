@@ -22,7 +22,9 @@ class ImportStudentsPage extends StatefulWidget {
 class _ImportStudentsPageState extends State<ImportStudentsPage> {
   final _input = TextEditingController();
   final _documents = const JournalDocuments();
-  List<(ImportedStudent, String?)>? _preview;
+  List<ImportedStudent>? _preview;
+  final _skipped = <int>{};
+  final _approved = <int>{};
   bool _busy = false;
 
   @override
@@ -31,37 +33,19 @@ class _ImportStudentsPageState extends State<ImportStudentsPage> {
     super.dispose();
   }
 
+  void _show(List<ImportedStudent> rows) => setState(() {
+    _preview = rows;
+    _approved.clear();
+    _skipped.clear();
+  });
+
   void _check() {
-    final s = context.strings;
-    final roster = widget.model.data!.rosters[widget.group]!;
-    final names = {
-      for (final item in roster.students)
-        if (!item.left && !item.archived)
-          ImportedStudent.identity(
-            item.lastName,
-            item.firstName,
-            item.middleName,
-          ),
-    };
     try {
-      final rows = RosterImport.text(_input.text);
-      setState(
-        () => _preview = [
-          for (final student in rows)
-            (
-              student,
-              student.last.isEmpty || student.first.isEmpty
-                  ? s.invalidStudent
-                  : !names.add(student.key)
-                  ? s.duplicateStudent
-                  : null,
-            ),
-        ],
-      );
+      _show(RosterImport.text(_input.text));
     } on FormatException {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(s.importTooLarge)));
+      ).showSnackBar(SnackBar(content: Text(context.strings.importTooLarge)));
     }
   }
 
@@ -71,11 +55,10 @@ class _ImportStudentsPageState extends State<ImportStudentsPage> {
       final bytes = await _documents.open(type: spreadsheetMime);
       if (bytes == null || !mounted) return;
       final students = await compute(RosterImport.spreadsheet, bytes);
-      if (!mounted) return;
-      _input.text = students
-          .map((item) => [item.last, item.first, item.middle].join('\t'))
-          .join('\n');
-      _check();
+      if (mounted) {
+        _input.clear();
+        _show(students);
+      }
     } catch (_) {
       if (mounted)
         ScaffoldMessenger.of(
@@ -86,16 +69,69 @@ class _ImportStudentsPageState extends State<ImportStudentsPage> {
     }
   }
 
-  Future<void> _apply(List<ImportedStudent> students) async {
+  Future<void> _edit(int index, ImportedStudent student) async {
+    final s = context.strings;
+    final parts = [student.last, student.first, student.middle];
+    final result = await showDialog<ImportedStudent>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('${s.importLine} ${student.line}'),
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, label) in [
+              s.lastName,
+              s.firstName,
+              s.middleName,
+            ].indexed)
+              TextFormField(
+                initialValue: parts[i],
+                decoration: InputDecoration(labelText: label),
+                onChanged: (value) => parts[i] = value.trim(),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(
+              context,
+              ImportedStudent(parts[0], parts[1], parts[2], student.line),
+            ),
+            child: Text(s.save),
+          ),
+        ],
+      ),
+    );
+    if (result != null && mounted)
+      setState(() {
+        _preview![index] = result;
+        _approved.remove(index);
+        _skipped.remove(index);
+      });
+  }
+
+  Future<void> _apply(List<ImportedStudent> students, int skipped) async {
     setState(() => _busy = true);
     final saved = await widget.model.importStudents(widget.group, students);
     if (!mounted) return;
     if (saved) {
+      final s = context.strings;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${s.importAdded}: ${students.length} · ${s.importSkipped}: $skipped',
+          ),
+        ),
+      );
       Navigator.pop(context);
     } else {
       setState(() => _busy = false);
       showSaveError(context);
-      _check();
     }
   }
 
@@ -103,10 +139,83 @@ class _ImportStudentsPageState extends State<ImportStudentsPage> {
   Widget build(BuildContext context) {
     final s = context.strings;
     final preview = _preview;
-    final valid = [
-      for (final (student, error) in preview ?? <(ImportedStudent, String?)>[])
-        if (error == null) student,
-    ];
+    final names = {
+      for (final item in widget.model.data!.rosters[widget.group]!.students)
+        if (!item.left && !item.archived)
+          ImportedStudent.identity(
+            item.lastName,
+            item.firstName,
+            item.middleName,
+          ),
+    };
+    final valid = <ImportedStudent>[];
+    final rows = <Widget>[];
+    for (final (index, student) in (preview ?? <ImportedStudent>[]).indexed) {
+      final skipped = _skipped.contains(index);
+      final invalid =
+          student.last.trim().isEmpty || student.first.trim().isEmpty;
+      final duplicate = !skipped && !invalid && !names.add(student.key);
+      final allowed = _approved.contains(index);
+      if (!skipped && !invalid && (!duplicate || allowed)) {
+        valid.add(
+          ImportedStudent(
+            student.last,
+            student.first,
+            student.middle,
+            student.line,
+            allowed,
+          ),
+        );
+      }
+      rows.add(
+        ListTile(
+          title: Text(student.name),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${s.importLine} ${student.line}'),
+              Text(
+                skipped
+                    ? s.importSkipped
+                    : invalid
+                    ? s.invalidStudent
+                    : duplicate && !allowed
+                    ? s.duplicateStudent
+                    : s.importReady,
+              ),
+            ],
+          ),
+          onTap: _busy ? null : () => _edit(index, student),
+          trailing: PopupMenuButton<String>(
+            enabled: !_busy,
+            onSelected: (action) {
+              if (action == 'edit') {
+                _edit(index, student);
+              } else {
+                setState(() {
+                  if (action == 'allow') _approved.add(index);
+                  if (action == 'skip') {
+                    if (!_skipped.remove(index)) _skipped.add(index);
+                  }
+                });
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'edit', child: Text(s.importEditRow)),
+              PopupMenuItem(
+                value: 'skip',
+                child: Text(skipped ? s.restoreArchive : s.importSkipRow),
+              ),
+              if (duplicate && !allowed)
+                PopupMenuItem(
+                  value: 'allow',
+                  child: Text(s.importAddDuplicate),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(s.importStudents)),
       body: SafeArea(
@@ -119,7 +228,6 @@ class _ImportStudentsPageState extends State<ImportStudentsPage> {
             ),
             const SizedBox(height: 8),
             Text(s.importInput),
-            const SizedBox(height: 8),
             TextField(
               controller: _input,
               minLines: 4,
@@ -136,21 +244,13 @@ class _ImportStudentsPageState extends State<ImportStudentsPage> {
             ),
             if (preview != null) ...[
               Text('${s.importReady}: ${valid.length} / ${preview.length}'),
-              Text(s.importVerifyHint),
               FilledButton(
-                onPressed: _busy || valid.isEmpty ? null : () => _apply(valid),
+                onPressed: _busy || valid.isEmpty
+                    ? null
+                    : () => _apply(valid, preview.length - valid.length),
                 child: Text(s.importStudents),
               ),
-              for (final (student, error) in preview)
-                ListTile(
-                  title: Text(student.name),
-                  subtitle: error == null ? null : Text(error),
-                  leading: Icon(
-                    error == null
-                        ? Icons.check_circle_outline
-                        : Icons.info_outline,
-                  ),
-                ),
+              ...rows,
             ],
           ],
         ),

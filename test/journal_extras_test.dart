@@ -175,7 +175,8 @@ void main() {
         ..remove('term_grades')
         ..remove('schedule_reference')
         ..remove('lesson_topics')
-        ..remove('student_contacts');
+        ..remove('student_contacts')
+        ..remove('work_types');
       final oldBytes = base64Encode(utf8.encode(jsonEncode(payload)));
       source['payload'] = oldBytes;
       source['checksum'] = sha256.convert(ascii.encode(oldBytes)).toString();

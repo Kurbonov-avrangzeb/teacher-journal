@@ -25,7 +25,7 @@ class GroupSummary {
     var lessons = 0;
     var possibleVisits = 0;
     var visits = 0;
-    final totals = <int, (int, int)>{};
+    final totals = <int, (int, int, int)>{};
     for (final lesson in completed) {
       lessons++;
       for (final member in sheet.members) {
@@ -35,14 +35,19 @@ class GroupSummary {
         if (entry?.absent == true) continue;
         visits++;
         for (final grade in entry?.grades ?? const <Grade>[]) {
-          final (total, count) = totals[grade.scale] ?? (0, 0);
-          totals[grade.scale] = (total + grade.value, count + 1);
+          final (total, count, weights) = totals[grade.scale] ?? (0, 0, 0);
+          totals[grade.scale] = (
+            total + grade.value * grade.weight,
+            count + 1,
+            weights + grade.weight,
+          );
         }
       }
     }
     return GroupSummary(lessons, possibleVisits, visits, {
-      for (final MapEntry(key: scale, value: (total, count)) in totals.entries)
-        scale: (count: count, mean: total / count),
+      for (final MapEntry(key: scale, value: (total, count, weights))
+          in totals.entries)
+        scale: (count: count, mean: total / weights),
     });
   }
 }

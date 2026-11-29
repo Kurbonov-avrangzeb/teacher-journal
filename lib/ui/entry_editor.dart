@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/teaching_models.dart';
+import '../data/database.dart';
+import 'work_types_page.dart';
 import 'components.dart';
 import 'comment_templates_page.dart';
 import 'teaching_content.dart';
@@ -50,6 +52,10 @@ class _EntryEditorState extends State<EntryEditor> {
   late LessonMark _mark = widget.entry.mark;
   late QuestionStatus _question = widget.entry.question;
   bool _expanded = false;
+  late final _workTypes = [
+    for (var i = 0; i < 2; i++)
+      _grade(i)?.workType ?? (_grade(i) == null ? 'current' : null),
+  ];
 
   Grade? _grade(int index) =>
       index < widget.entry.grades.length ? widget.entry.grades[index] : null;
@@ -79,6 +85,7 @@ class _EntryEditorState extends State<EntryEditor> {
             number,
             widget.defaultScale,
             comment: current.firstOrNull?.comment ?? '',
+            workType: _workTypes[0],
           ),
           if (current.length > 1) current[1],
         ],
@@ -120,6 +127,7 @@ class _EntryEditorState extends State<EntryEditor> {
               int.parse(controller.text),
               _scales[index],
               comment: _gradeComments[index].text.trim(),
+              workType: _workTypes[index],
             ),
     ];
     Navigator.pop(
@@ -191,6 +199,22 @@ class _EntryEditorState extends State<EntryEditor> {
             labelText: s.gradeComment,
             suffixIcon: _templatesButton(_gradeComments[index]),
           ),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          initialValue: _workTypes[index] ?? '',
+          isExpanded: true,
+          decoration: InputDecoration(labelText: s.workType),
+          items: [
+            DropdownMenuItem(value: '', child: Text(s.noMark)),
+            for (final id in defaultWorkTypes)
+              DropdownMenuItem(
+                value: id,
+                child: Text(workTypeLabel(context, id)),
+              ),
+          ],
+          onChanged: (value) =>
+              setState(() => _workTypes[index] = value == '' ? null : value),
         ),
         const SizedBox(height: 14),
       ],

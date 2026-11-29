@@ -1274,4 +1274,136 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get contactAppUnavailable =>
       'Приложение для этого действия недоступно.';
+
+  @override
+  String get workTypes => 'Типы работ и веса';
+
+  @override
+  String get workCurrent => 'Текущая';
+
+  @override
+  String get workOral => 'Устный ответ';
+
+  @override
+  String get workIndependent => 'Самостоятельная';
+
+  @override
+  String get workTest => 'Контрольная';
+
+  @override
+  String get workDictation => 'Диктант';
+
+  @override
+  String get workReport => 'Реферат';
+
+  @override
+  String get workType => 'Тип работы';
+
+  @override
+  String get workWeight => 'Вес оценки';
+
+  @override
+  String get showWorkTypes => 'Показывать значки типов работ';
+
+  @override
+  String get suggestTerm => 'Предложить из среднего';
+
+  @override
+  String get annualGrade => 'Годовая оценка';
+
+  @override
+  String get roundingThreshold => 'Порог округления вверх';
+
+  @override
+  String get minimumGrades => 'Минимум оценок';
+
+  @override
+  String get fewGrades => 'Мало оценок';
+
+  @override
+  String get keepManualGrade => 'Ручная оценка сохранится';
+
+  @override
+  String get selectProposals => 'Подтвердить выбранные оценки';
+
+  @override
+  String get importAddDuplicate => 'Добавить как другого ученика';
+
+  @override
+  String get importSkipRow => 'Пропустить строку';
+
+  @override
+  String get importLine => 'Строка';
+
+  @override
+  String get importAdded => 'Добавлено';
+
+  @override
+  String get importSkipped => 'Пропущено';
+
+  @override
+  String get importEditRow => 'Исправить строку';
+
+  @override
+  String get globalSearch => 'Поиск по журналу';
+
+  @override
+  String get studentReport => 'Отчёт ученика в PDF';
+
+  @override
+  String get shareReport => 'Поделиться PDF';
+
+  @override
+  String get reportLanguage => 'Язык отчёта';
+
+  @override
+  String get attention => 'Требуют внимания';
+
+  @override
+  String get attentionDrop => 'Снижение средней оценки';
+
+  @override
+  String get attentionAbsences => 'Пропуски подряд';
+
+  @override
+  String get attentionQuestions => 'Давно не спрашивали';
+
+  @override
+  String get attentionNoGrades => 'Нет оценок за период';
+
+  @override
+  String get attentionClear => 'По выбранным правилам совпадений нет';
+
+  @override
+  String get demoMath => 'Математика';
+
+  @override
+  String get demoPhysics => 'Физика';
+
+  @override
+  String get demoComputing => 'Информатика';
+
+  @override
+  String get demoTajik => 'Забони тоҷикӣ';
+
+  @override
+  String get demoGroupName => '10 «А»';
+
+  @override
+  String get demoLastOne => 'Раҳимзода';
+
+  @override
+  String get demoFirstOne => 'Меҳрона';
+
+  @override
+  String get demoLastTwo => 'Каримов';
+
+  @override
+  String get demoFirstTwo => 'Ҷамшед';
+
+  @override
+  String get demoLastThree => 'Алексеева';
+
+  @override
+  String get demoFirstThree => 'Анна';
 }

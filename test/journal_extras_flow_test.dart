@@ -135,10 +135,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
       expect(find.text(studentName), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.text(studentName)).overflow,
-        TextOverflow.ellipsis,
-      );
+      expect(tester.widget<Text>(find.text(studentName)).overflow, isNull);
       expect(tester.takeException(), isNull);
       tester.platformDispatcher.clearTextScaleFactorTestValue();
       await tester.pumpAndSettle();

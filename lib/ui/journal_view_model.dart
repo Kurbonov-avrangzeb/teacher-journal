@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/database.dart';
 import '../data/journal_repository.dart';
+import '../data/journal_search.dart';
 import '../data/models.dart';
 import '../data/personalization.dart';
 import '../data/lesson_reminders.dart';
@@ -35,6 +36,8 @@ class JournalViewModel extends ChangeNotifier {
   int _teachingRevision = 0;
 
   JournalData? get data => _data;
+  Future<List<SearchHit>> search(String query) =>
+      _repository!.search.find(_data!, query);
   StudentContacts get contacts => _repository!.contacts;
   Future<bool> updateContacts(Future<void> Function(StudentContacts) run) =>
       _change(
@@ -220,6 +223,11 @@ class JournalViewModel extends ChangeNotifier {
   Future<bool> saveCommentTemplates(List<String> values) =>
       _change((db) => db.saveCommentTemplates(values), refreshTeaching: false);
 
+  Future<bool> saveTermRules(int roundAt, int minimum) => _change(
+    (db) => db.saveTermRules(roundAt, minimum),
+    refreshTeaching: false,
+  );
+
   Future<bool> setTheme(JournalTheme theme) =>
       _change((db) => db.setSetting('theme', theme.name));
 
@@ -227,5 +235,11 @@ class JournalViewModel extends ChangeNotifier {
     Future<void> Function(TeachingRepository) action,
   ) => _change((repository) => action(repository.teaching));
 
-  Future<bool> addDemo() => _change((db) => db.addDemo());
+  Future<bool> addDemo({
+    List<String>? subjects,
+    required String groupName,
+    required List<(String, String)> names,
+  }) => _change(
+    (db) => db.addDemo(subjects: subjects, groupName: groupName, names: names),
+  );
 }

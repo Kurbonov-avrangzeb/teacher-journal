@@ -186,7 +186,15 @@ class BackupFormat {
               ? []
               : [
                   for (final row in tables[table.key] as List<Object?>)
-                    _readRow(row as Map<String, Object?>, table.value),
+                    _readRow(
+                      version is int && version < 6 && table.key == 'grades'
+                          ? {
+                              'work_type_id': null,
+                              ...row as Map<String, Object?>,
+                            }
+                          : row as Map<String, Object?>,
+                      table.value,
+                    ),
                 ],
       },
     );

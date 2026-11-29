@@ -156,11 +156,19 @@ class Lesson {
 }
 
 class Grade {
-  const Grade(this.value, this.scale, {this.comment = ''});
+  const Grade(
+    this.value,
+    this.scale, {
+    this.comment = '',
+    this.workType,
+    this.weight = 1,
+  });
 
   final int value;
   final int scale;
   final String comment;
+  final String? workType;
+  final int weight;
 }
 
 class JournalEntry {

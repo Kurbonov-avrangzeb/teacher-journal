@@ -1250,4 +1250,136 @@ class AppLocalizationsTg extends AppLocalizations {
 
   @override
   String get contactAppUnavailable => 'Барнома барои ин амал дастрас нест.';
+
+  @override
+  String get workTypes => 'Навъҳо ва вазни корҳо';
+
+  @override
+  String get workCurrent => 'Ҷорӣ';
+
+  @override
+  String get workOral => 'Ҷавоби шифоҳӣ';
+
+  @override
+  String get workIndependent => 'Кори мустақил';
+
+  @override
+  String get workTest => 'Кори санҷишӣ';
+
+  @override
+  String get workDictation => 'Диктант';
+
+  @override
+  String get workReport => 'Реферат';
+
+  @override
+  String get workType => 'Навъи кор';
+
+  @override
+  String get workWeight => 'Вазни баҳо';
+
+  @override
+  String get showWorkTypes => 'Нишонаҳои навъи корро нишон додан';
+
+  @override
+  String get suggestTerm => 'Пешниҳод аз баҳои миёна';
+
+  @override
+  String get annualGrade => 'Баҳои солона';
+
+  @override
+  String get roundingThreshold => 'Ҳадди гирдкунӣ ба боло';
+
+  @override
+  String get minimumGrades => 'Ҳадди ақали баҳоҳо';
+
+  @override
+  String get fewGrades => 'Баҳоҳо каманд';
+
+  @override
+  String get keepManualGrade => 'Баҳои дастӣ нигоҳ дошта мешавад';
+
+  @override
+  String get selectProposals => 'Баҳоҳои интихобшударо тасдиқ кардан';
+
+  @override
+  String get importAddDuplicate => 'Ҳамчун хонандаи дигар илова кардан';
+
+  @override
+  String get importSkipRow => 'Сатрро гузарондан';
+
+  @override
+  String get importLine => 'Сатр';
+
+  @override
+  String get importAdded => 'Илова шуд';
+
+  @override
+  String get importSkipped => 'Гузаронда шуд';
+
+  @override
+  String get importEditRow => 'Сатрро ислоҳ кардан';
+
+  @override
+  String get globalSearch => 'Ҷустуҷӯ дар маҷалла';
+
+  @override
+  String get studentReport => 'Ҳисоботи хонанда дар PDF';
+
+  @override
+  String get shareReport => 'Мубодилаи PDF';
+
+  @override
+  String get reportLanguage => 'Забони ҳисобот';
+
+  @override
+  String get attention => 'Ба таваҷҷуҳ ниёз доранд';
+
+  @override
+  String get attentionDrop => 'Пастшавии баҳои миёна';
+
+  @override
+  String get attentionAbsences => 'Ғоибиҳои пайдарпай';
+
+  @override
+  String get attentionQuestions => 'Кайҳо боз напурсидаанд';
+
+  @override
+  String get attentionNoGrades => 'Дар давра баҳо нест';
+
+  @override
+  String get attentionClear => 'Аз рӯйи қоидаҳои интихобшуда мувофиқат нест';
+
+  @override
+  String get demoMath => 'Математика';
+
+  @override
+  String get demoPhysics => 'Физика';
+
+  @override
+  String get demoComputing => 'Информатика';
+
+  @override
+  String get demoTajik => 'Забони тоҷикӣ';
+
+  @override
+  String get demoGroupName => '10 «А»';
+
+  @override
+  String get demoLastOne => 'Раҳимзода';
+
+  @override
+  String get demoFirstOne => 'Меҳрона';
+
+  @override
+  String get demoLastTwo => 'Каримов';
+
+  @override
+  String get demoFirstTwo => 'Ҷамшед';
+
+  @override
+  String get demoLastThree => 'Алексеева';
+
+  @override
+  String get demoFirstThree => 'Анна';
 }

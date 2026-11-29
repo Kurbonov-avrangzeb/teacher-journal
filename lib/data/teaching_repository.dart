@@ -881,7 +881,7 @@ class TeachingRepository {
     final args = [group, dateKey(range.start), dateKey(range.end)];
     final grades = <(int, int), List<Grade>>{};
     for (final row in await db.rawQuery(
-      'SELECT item.* FROM grades item $filter ORDER BY item.position',
+      'SELECT item.*, (SELECT weight FROM work_types WHERE id = item.work_type_id) AS weight FROM grades item $filter ORDER BY item.position',
       args,
     )) {
       if (!lessonIds.contains(row['lesson_id'])) continue;
@@ -892,6 +892,8 @@ class TeachingRepository {
               row['value'] as int,
               row['scale'] as int,
               comment: row['comment'] as String,
+              workType: row['work_type_id'] as String?,
+              weight: row['weight'] as int? ?? 1,
             ),
           );
     }
@@ -1122,6 +1124,7 @@ class TeachingRepository {
         'value': grade.value,
         'scale': grade.scale,
         'comment': grade.comment.trim(),
+        'work_type_id': grade.workType,
       });
     }
   }

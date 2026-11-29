@@ -8,6 +8,7 @@ import 'package:sqflite/sqflite.dart';
 import 'models.dart';
 import 'personalization.dart';
 import 'journal_backup.dart';
+import 'journal_search.dart';
 import 'journal_extras.dart';
 import 'record_management.dart';
 import 'roster_import.dart';
@@ -17,6 +18,7 @@ class JournalRepository {
   JournalRepository(this._database);
 
   final Database _database;
+  late final search = JournalSearch(_database);
   late final contacts = StudentContacts(_database);
   late final extras = JournalExtras(_database);
   late final backup = JournalBackup(_database);
@@ -104,6 +106,14 @@ class JournalRepository {
       },
       settings: JournalSettings(
         commentTemplates: _commentTemplates(values['comment_templates']),
+        termRoundAt: (int.tryParse(values['term_round_at'] ?? '') ?? 50).clamp(
+          1,
+          99,
+        ),
+        termMinimum: (int.tryParse(values['term_minimum'] ?? '') ?? 3).clamp(
+          1,
+          30,
+        ),
         favoriteGroups: {
           for (final group in groups)
             if (values['favorite_group_${group.id}'] == '1') group.id,
@@ -126,6 +136,7 @@ class JournalRepository {
           lineStrength: preference('journal_line_strength', 36, 10, 100),
           highlightSelection: values['journal_highlight_selection'] != '0',
           highlightCurrent: values['journal_highlight_current'] != '0',
+          showWorkTypes: values['journal_show_work_types'] != '0',
         ),
         reminderMinutes: reminder != null && reminder > 0 && reminder <= 60
             ? reminder
@@ -251,7 +262,7 @@ class JournalRepository {
         for (final student in students) {
           if (student.last.trim().isEmpty ||
               student.first.trim().isEmpty ||
-              !names.add(student.key)) {
+              (!names.add(student.key) && !student.allowDuplicate)) {
             throw const FormatException('Invalid or duplicate names');
           }
           final id = await db.insert('students', {
@@ -302,6 +313,7 @@ class JournalRepository {
     'journal_line_strength': '${appearance.lineStrength}',
     'journal_highlight_selection': appearance.highlightSelection ? '1' : '0',
     'journal_highlight_current': appearance.highlightCurrent ? '1' : '0',
+    'journal_show_work_types': appearance.showWorkTypes ? '1' : '0',
   };
 
   Future<void> saveJournalAppearance(JournalAppearance appearance) =>
@@ -345,10 +357,20 @@ class JournalRepository {
     );
   }
 
+  Future<void> saveTermRules(int roundAt, int minimum) =>
+      _database.transaction((db) async {
+        await _writeSetting(db, 'term_round_at', '$roundAt');
+        await _writeSetting(db, 'term_minimum', '$minimum');
+      });
+
   Future<void> setSetting(String key, String value) =>
       _writeSetting(_database, key, value);
 
-  Future<void> addDemo() => _database.transaction((db) async {
+  Future<void> addDemo({
+    List<String>? subjects,
+    String groupName = '10 «А»',
+    List<(String, String)>? names,
+  }) => _database.transaction((db) async {
     final existing = await db.query(
       'settings',
       where: 'key = ?',
@@ -356,21 +378,20 @@ class JournalRepository {
     );
     if (existing.isNotEmpty) return;
 
-    final group = await db.insert('groups', {'name': '10 «А»', 'is_demo': 1});
-    for (final name in [
-      'Математика',
-      'Физика',
-      'Информатика',
-      'Забони тоҷикӣ',
-    ]) {
+    final group = await db.insert('groups', {'name': groupName, 'is_demo': 1});
+    for (final name
+        in subjects ??
+            ['Математика', 'Физика', 'Информатика', 'Забони тоҷикӣ']) {
       final subject = await db.insert('subjects', {'name': name, 'is_demo': 1});
       await _attach(db, group, subject);
     }
-    for (final (last, first) in [
-      ('Раҳимзода', 'Меҳрона'),
-      ('Каримов', 'Ҷамшед'),
-      ('Алексеева', 'Анна'),
-    ]) {
+    for (final (last, first)
+        in names ??
+            [
+              ('Раҳимзода', 'Меҳрона'),
+              ('Каримов', 'Ҷамшед'),
+              ('Алексеева', 'Анна'),
+            ]) {
       final student = await db.insert('students', {
         'last_name': last,
         'first_name': first,

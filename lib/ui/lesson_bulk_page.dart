@@ -76,6 +76,9 @@ class _LessonBulkPageState extends State<LessonBulkPage> {
               grade,
               widget.group.scale,
               comment: entry.grades.firstOrNull?.comment ?? '',
+              workType: entry.grades.isEmpty
+                  ? 'current'
+                  : entry.grades.first.workType,
             ),
             ...entry.grades.skip(1),
           ],

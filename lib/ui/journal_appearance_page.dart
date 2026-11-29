@@ -135,6 +135,13 @@ class _JournalAppearancePageState extends State<JournalAppearancePage> {
               key: const ValueKey('journal-grade-size'),
             ),
             SwitchListTile(
+              title: Text(s.showWorkTypes),
+              value: _draft.showWorkTypes,
+              onChanged: (value) => setState(
+                () => _draft = _draft.copyWith(showWorkTypes: value),
+              ),
+            ),
+            SwitchListTile(
               title: Text(s.gridLines),
               value: _draft.gridLines,
               onChanged: (v) => _set(_draft.copyWith(gridLines: v)),

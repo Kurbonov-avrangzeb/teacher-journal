@@ -17,6 +17,7 @@ import 'data/teaching_models.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/components.dart';
 import 'ui/groups.dart';
+import 'ui/global_search_page.dart';
 import 'ui/journal_view_model.dart';
 import 'ui/journal_page.dart';
 import 'ui/overview.dart';
@@ -263,6 +264,18 @@ class _JournalHomeState extends State<_JournalHome> {
         );
         return Scaffold(
           appBar: AppBar(
+            actions: [
+              IconButton(
+                tooltip: s.globalSearch,
+                icon: const Icon(Icons.search),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => GlobalSearchPage(model),
+                  ),
+                ),
+              ),
+            ],
             title: Text(
               _section == 0
                   ? data.settings.personalization.title

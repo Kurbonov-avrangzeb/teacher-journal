@@ -15,6 +15,7 @@ import 'record_actions.dart';
 import 'schedule_management.dart';
 import 'student_photo_card.dart';
 import 'student_contacts_page.dart';
+import 'student_attention_page.dart';
 
 class GroupsPage extends StatefulWidget {
   const GroupsPage(this.model, {super.key});
@@ -350,6 +351,17 @@ class GroupPage extends StatelessWidget {
                           group: groupId,
                           name: group.name,
                         ),
+                      ),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.flag_outlined),
+                    label: Text(s.attention),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            StudentAttentionPage(model, groupId, group.name),
                       ),
                     ),
                   ),

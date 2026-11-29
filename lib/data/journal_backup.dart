@@ -57,6 +57,7 @@ class JournalBackup {
     'lessons',
     'lesson_groups',
     'journal_entries',
+    'work_types',
     'grades',
     'journal_preferences',
     'skipped_occurrences',
@@ -124,8 +125,9 @@ class JournalBackup {
       columns,
       journalSchemaVersion,
       {
-        3: [..._schemaFourTables, ..._schemaFiveTables],
-        4: _schemaFiveTables,
+        3: [..._schemaFourTables, ..._schemaFiveTables, 'work_types'],
+        4: [..._schemaFiveTables, 'work_types'],
+        5: ['work_types'],
       },
     );
     return BackupContents._(date, rows);
@@ -156,6 +158,12 @@ class JournalBackup {
       for (final row in contents._rows[table]!) {
         batch.insert(table, row);
       }
+    }
+    for (final id in defaultWorkTypes) {
+      batch.insert('work_types', {
+        'id': id,
+        'weight': 1,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
     await batch.commit(noResult: true);
     if ((await db.rawQuery('PRAGMA foreign_key_check')).isNotEmpty ||

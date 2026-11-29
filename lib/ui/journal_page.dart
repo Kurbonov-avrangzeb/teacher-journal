@@ -17,6 +17,7 @@ import 'journal_view_model.dart';
 import 'overview.dart';
 import 'student_photo_card.dart';
 import 'student_contacts_page.dart';
+import 'student_report_page.dart';
 import 'teaching_content.dart';
 
 class JournalPage extends StatefulWidget {
@@ -644,9 +645,82 @@ class _JournalGridState extends State<_JournalGrid> {
         bounds.maxWidth * .49,
       );
       final columnWidth = appearance.cellWidth * scale;
-      final headerHeight = (appearance.dateSize * 4.3 + 30) * scale;
-      final rowHeight = appearance.rowHeight * scale;
       final sheet = widget.sheet;
+      final scaler = MediaQuery.textScalerOf(context);
+      final largeText = scale >= 1.5;
+      final nameStyle = theme.textTheme.labelLarge?.copyWith(
+        fontFamily: appearance.fontFamily,
+        fontSize: appearance.nameSize.toDouble(),
+      );
+      final dateStyle = theme.textTheme.labelSmall?.copyWith(
+        fontFamily: appearance.fontFamily,
+        fontSize: appearance.dateSize.toDouble(),
+      );
+      final gradeStyle = TextStyle(
+        fontFamily: appearance.fontFamily,
+        fontSize: appearance.gradeSize.toDouble(),
+        fontWeight: FontWeight.w600,
+      );
+      String headerLabel(Lesson lesson) => [
+        '${shortDate(lesson.date)} · №${lesson.time.number}',
+        lesson.subjects,
+        if (lesson.details.topic.isNotEmpty) lesson.details.topic,
+        statusLabel(context, lesson),
+      ].join('\n');
+      double height(String text, TextStyle? style, double width) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+        )..layout(maxWidth: (width - 20).clamp(1.0, double.infinity));
+        final result = painter.height + 12;
+        painter.dispose();
+        return result;
+      }
+
+      final rowHeight = (appearance.rowHeight * scale).clamp(
+        52.0,
+        double.infinity,
+      );
+      final rowHeights = [
+        for (final member in sheet.members)
+          largeText
+              ? height(
+                  member.name,
+                  nameStyle,
+                  nameWidth,
+                ).clamp(rowHeight, double.infinity)
+              : rowHeight,
+      ];
+      if (largeText) {
+        final indexes = {
+          for (final (index, member) in sheet.members.indexed) member.id: index,
+        };
+        for (final item in sheet.entries.entries) {
+          final index = indexes[item.key.$2];
+          if (index == null) continue;
+          final required = height(
+            item.value.label(s.absence),
+            gradeStyle,
+            columnWidth - 34,
+          );
+          if (required > rowHeights[index]) rowHeights[index] = required;
+        }
+      }
+      var headerHeight = ((appearance.dateSize * 4.3 + 30) * scale).clamp(
+        52.0,
+        double.infinity,
+      );
+      if (largeText) {
+        for (final lesson in sheet.lessons) {
+          final required = height(headerLabel(lesson), dateStyle, columnWidth);
+          if (required > headerHeight) headerHeight = required;
+        }
+        headerHeight = headerHeight.clamp(
+          52.0,
+          (bounds.maxHeight * .55).clamp(52.0, double.infinity),
+        );
+      }
       var focusIndex = sheet.lessons.indexWhere(
         (lesson) => lesson.id == widget.focus,
       );
@@ -671,10 +745,10 @@ class _JournalGridState extends State<_JournalGrid> {
           );
           if (memberIndex >= 0 && _vertical.hasClients) {
             _vertical.jumpTo(
-              (memberIndex * rowHeight).clamp(
-                0.0,
-                _vertical.position.maxScrollExtent,
-              ),
+              rowHeights
+                  .take(memberIndex)
+                  .fold(0.0, (sum, value) => sum + value)
+                  .clamp(0.0, _vertical.position.maxScrollExtent),
             );
           }
         });
@@ -723,7 +797,7 @@ class _JournalGridState extends State<_JournalGrid> {
                   columnBuilder: (index) =>
                       span(index == 0 ? nameWidth : columnWidth),
                   rowBuilder: (index) =>
-                      span(index == 0 ? headerHeight : rowHeight),
+                      span(index == 0 ? headerHeight : rowHeights[index - 1]),
                   cellBuilder: (context, cell) {
                     final row = cell.row;
                     final col = cell.column;
@@ -761,29 +835,20 @@ class _JournalGridState extends State<_JournalGrid> {
                         overflow: TextOverflow.ellipsis,
                       );
                     } else if (member == null) {
-                      final label =
-                          '${shortDate(lesson!.date)} · №${lesson.time.number}';
-                      final status = statusLabel(context, lesson);
+                      final label = headerLabel(lesson!);
                       if (lesson.id == widget.focus)
                         background = colors.primaryContainer;
+                      final text = Text(
+                        label,
+                        style: dateStyle,
+                        maxLines: largeText ? null : 4,
+                        overflow: largeText ? null : TextOverflow.ellipsis,
+                      );
                       child = Tooltip(
-                        message:
-                            '${lesson.subjects} · ${lesson.time.label} · $status',
-                        child: Text(
-                          [
-                            label,
-                            lesson.subjects,
-                            if (lesson.details.topic.isNotEmpty)
-                              lesson.details.topic,
-                            status,
-                          ].join('\n'),
-                          maxLines: 4,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            fontFamily: appearance.fontFamily,
-                            fontSize: appearance.dateSize.toDouble(),
-                          ),
-                        ),
+                        message: '$label · ${lesson.time.label}',
+                        child: largeText
+                            ? SingleChildScrollView(child: text)
+                            : text,
                       );
                       action = () => widget.openLesson(lesson);
                     } else if (lesson == null) {
@@ -791,12 +856,9 @@ class _JournalGridState extends State<_JournalGrid> {
                         message: member.name,
                         child: Text(
                           member.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            fontFamily: appearance.fontFamily,
-                            fontSize: appearance.nameSize.toDouble(),
-                          ),
+                          maxLines: largeText ? null : 2,
+                          overflow: largeText ? null : TextOverflow.ellipsis,
+                          style: nameStyle,
                         ),
                       );
                       action = () => widget.openStudent(member);
@@ -819,6 +881,7 @@ class _JournalGridState extends State<_JournalGrid> {
                         appearance: appearance,
                         surface: background,
                         placeholder: eligible ? '' : '—',
+                        wrapFully: largeText,
                       );
                       child = Semantics(
                         label:
@@ -959,6 +1022,17 @@ class _StudentCardPageState extends State<StudentCardPage> {
                 const SizedBox(height: 12),
                 StudentPhotoCard(model, member.studentId),
                 StudentContactsButton(model, member.studentId),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  label: Text(s.studentReport),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          StudentReportPage(model, widget.groupId, member),
+                    ),
+                  ),
+                ),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton.icon(

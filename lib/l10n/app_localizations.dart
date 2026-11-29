@@ -2486,6 +2486,270 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Приложение для этого действия недоступно.'**
   String get contactAppUnavailable;
+
+  /// No description provided for @workTypes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Типы работ и веса'**
+  String get workTypes;
+
+  /// No description provided for @workCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая'**
+  String get workCurrent;
+
+  /// No description provided for @workOral.
+  ///
+  /// In ru, this message translates to:
+  /// **'Устный ответ'**
+  String get workOral;
+
+  /// No description provided for @workIndependent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Самостоятельная'**
+  String get workIndependent;
+
+  /// No description provided for @workTest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контрольная'**
+  String get workTest;
+
+  /// No description provided for @workDictation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диктант'**
+  String get workDictation;
+
+  /// No description provided for @workReport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реферат'**
+  String get workReport;
+
+  /// No description provided for @workType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип работы'**
+  String get workType;
+
+  /// No description provided for @workWeight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вес оценки'**
+  String get workWeight;
+
+  /// No description provided for @showWorkTypes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показывать значки типов работ'**
+  String get showWorkTypes;
+
+  /// No description provided for @suggestTerm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предложить из среднего'**
+  String get suggestTerm;
+
+  /// No description provided for @annualGrade.
+  ///
+  /// In ru, this message translates to:
+  /// **'Годовая оценка'**
+  String get annualGrade;
+
+  /// No description provided for @roundingThreshold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Порог округления вверх'**
+  String get roundingThreshold;
+
+  /// No description provided for @minimumGrades.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимум оценок'**
+  String get minimumGrades;
+
+  /// No description provided for @fewGrades.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мало оценок'**
+  String get fewGrades;
+
+  /// No description provided for @keepManualGrade.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ручная оценка сохранится'**
+  String get keepManualGrade;
+
+  /// No description provided for @selectProposals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить выбранные оценки'**
+  String get selectProposals;
+
+  /// No description provided for @importAddDuplicate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить как другого ученика'**
+  String get importAddDuplicate;
+
+  /// No description provided for @importSkipRow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропустить строку'**
+  String get importSkipRow;
+
+  /// No description provided for @importLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строка'**
+  String get importLine;
+
+  /// No description provided for @importAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено'**
+  String get importAdded;
+
+  /// No description provided for @importSkipped.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропущено'**
+  String get importSkipped;
+
+  /// No description provided for @importEditRow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исправить строку'**
+  String get importEditRow;
+
+  /// No description provided for @globalSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по журналу'**
+  String get globalSearch;
+
+  /// No description provided for @studentReport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёт ученика в PDF'**
+  String get studentReport;
+
+  /// No description provided for @shareReport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться PDF'**
+  String get shareReport;
+
+  /// No description provided for @reportLanguage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык отчёта'**
+  String get reportLanguage;
+
+  /// No description provided for @attention.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуют внимания'**
+  String get attention;
+
+  /// No description provided for @attentionDrop.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снижение средней оценки'**
+  String get attentionDrop;
+
+  /// No description provided for @attentionAbsences.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропуски подряд'**
+  String get attentionAbsences;
+
+  /// No description provided for @attentionQuestions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Давно не спрашивали'**
+  String get attentionQuestions;
+
+  /// No description provided for @attentionNoGrades.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет оценок за период'**
+  String get attentionNoGrades;
+
+  /// No description provided for @attentionClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'По выбранным правилам совпадений нет'**
+  String get attentionClear;
+
+  /// No description provided for @demoMath.
+  ///
+  /// In ru, this message translates to:
+  /// **'Математика'**
+  String get demoMath;
+
+  /// No description provided for @demoPhysics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Физика'**
+  String get demoPhysics;
+
+  /// No description provided for @demoComputing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Информатика'**
+  String get demoComputing;
+
+  /// No description provided for @demoTajik.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забони тоҷикӣ'**
+  String get demoTajik;
+
+  /// No description provided for @demoGroupName.
+  ///
+  /// In ru, this message translates to:
+  /// **'10 «А»'**
+  String get demoGroupName;
+
+  /// No description provided for @demoLastOne.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раҳимзода'**
+  String get demoLastOne;
+
+  /// No description provided for @demoFirstOne.
+  ///
+  /// In ru, this message translates to:
+  /// **'Меҳрона'**
+  String get demoFirstOne;
+
+  /// No description provided for @demoLastTwo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каримов'**
+  String get demoLastTwo;
+
+  /// No description provided for @demoFirstTwo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ҷамшед'**
+  String get demoFirstTwo;
+
+  /// No description provided for @demoLastThree.
+  ///
+  /// In ru, this message translates to:
+  /// **'Алексеева'**
+  String get demoLastThree;
+
+  /// No description provided for @demoFirstThree.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анна'**
+  String get demoFirstThree;
 }
 
 class _AppLocalizationsDelegate

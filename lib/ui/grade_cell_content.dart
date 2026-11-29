@@ -5,6 +5,7 @@ import '../data/models.dart';
 import '../data/personalization.dart';
 import '../data/teaching_models.dart';
 import 'components.dart';
+import 'work_types_page.dart';
 
 Color preferenceColor(int rgb) => Color(0xff000000 | rgb);
 
@@ -36,6 +37,7 @@ class GradeCellContent extends StatelessWidget {
     required this.appearance,
     required this.surface,
     this.placeholder = '',
+    this.wrapFully = false,
   });
 
   final JournalEntry entry;
@@ -43,6 +45,7 @@ class GradeCellContent extends StatelessWidget {
   final JournalAppearance appearance;
   final Color surface;
   final String placeholder;
+  final bool wrapFully;
 
   @override
   Widget build(BuildContext context) {
@@ -102,8 +105,8 @@ class GradeCellContent extends StatelessWidget {
         Flexible(
           child: Text.rich(
             TextSpan(text: spans.isEmpty ? placeholder : null, children: spans),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            maxLines: wrapFully ? null : 2,
+            overflow: wrapFully ? null : TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: appearance.gradeSize.toDouble(),
               fontFamily: appearance.fontFamily,
@@ -112,6 +115,26 @@ class GradeCellContent extends StatelessWidget {
             ),
           ),
         ),
+        if (appearance.showWorkTypes &&
+            entry.grades.any((grade) => grade.workType != null))
+          Tooltip(
+            message: entry.grades
+                .where((grade) => grade.workType != null)
+                .map(
+                  (grade) =>
+                      '${grade.value} · ${workTypeLabel(context, grade.workType!)}',
+                )
+                .join(' / '),
+            child: Icon(
+              workTypeIcon(
+                entry.grades
+                    .firstWhere((grade) => grade.workType != null)
+                    .workType!,
+              ),
+              size: 14,
+              color: neutral,
+            ),
+          ),
         if (palette.comments && entry.hasComment)
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 4),

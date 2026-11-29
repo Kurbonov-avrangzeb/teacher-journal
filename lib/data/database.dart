@@ -17,7 +17,7 @@ Future<Database> openJournalDatabase({
         await db.execute('PRAGMA foreign_keys = ON');
         final oldVersion = await db.getVersion();
         if (oldVersion > 0 &&
-            oldVersion < 5 &&
+            oldVersion < schemaVersion &&
             schemaVersion >= 5 &&
             db.path != inMemoryDatabasePath) {
           final checkpoint = (await db.rawQuery(
@@ -26,8 +26,9 @@ Future<Database> openJournalDatabase({
           if (checkpoint.values.first != 0)
             throw StateError('Database checkpoint is busy');
           final original = File(db.path);
-          final temporary = await original.copy('${db.path}.before-v5.tmp');
-          await temporary.rename('${db.path}.before-v5');
+          final target = '${db.path}.before-v${oldVersion < 5 ? 5 : 6}';
+          final temporary = await original.copy('$target.tmp');
+          await temporary.rename(target);
         }
       },
       onCreate: (db, version) async {
@@ -36,18 +37,20 @@ Future<Database> openJournalDatabase({
         if (version >= 3) await _executeSchema(db, _managementSchema);
         if (version >= 4) await _executeSchema(db, _journalExtrasSchema);
         if (version >= 5) await _executeSchema(db, _learningSchema);
+        if (version >= 6) await _executeSchema(db, _weightedSchema);
       },
       onUpgrade: (db, from, to) async {
         if (from < 2 && to >= 2) await _executeSchema(db, _teachingSchema);
         if (from < 3 && to >= 3) await _executeSchema(db, _managementSchema);
         if (from < 4 && to >= 4) await _executeSchema(db, _journalExtrasSchema);
         if (from < 5 && to >= 5) await _executeSchema(db, _learningSchema);
+        if (from < 6 && to >= 6) await _executeSchema(db, _weightedSchema);
       },
     ),
   );
 }
 
-const journalSchemaVersion = 5;
+const journalSchemaVersion = 6;
 
 Future<void> _executeSchema(Database db, List<String> statements) async {
   final batch = db.batch();
@@ -248,4 +251,18 @@ const _learningSchema = [
     phone TEXT NOT NULL,
     PRIMARY KEY(student_id, slot)
   )''',
+];
+
+const defaultWorkTypes = [
+  'current',
+  'oral',
+  'independent',
+  'test',
+  'dictation',
+  'report',
+];
+final _weightedSchema = [
+  'CREATE TABLE work_types (id TEXT PRIMARY KEY NOT NULL, weight INTEGER NOT NULL CHECK(weight BETWEEN 1 AND 5))',
+  'ALTER TABLE grades ADD COLUMN work_type_id TEXT REFERENCES work_types(id)',
+  for (final id in defaultWorkTypes) "INSERT INTO work_types VALUES ('$id', 1)",
 ];

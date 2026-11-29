@@ -18,6 +18,88 @@ class JournalExtras {
   JournalExtras(this._db);
   final Database _db;
 
+  Future<Map<String, int>> workWeights() async => {
+    for (final row in await _db.query('work_types'))
+      row['id'] as String: row['weight'] as int,
+  };
+
+  Future<void> saveWorkWeights(Map<String, int> weights) =>
+      _db.transaction((db) async {
+        final batch = db.batch();
+        for (final entry in weights.entries) {
+          batch.update(
+            'work_types',
+            {'weight': entry.value},
+            where: 'id = ?',
+            whereArgs: [entry.key],
+          );
+        }
+        await batch.commit(noResult: true);
+      });
+
+  Future<void> saveTermSuggestions(
+    int period,
+    int subject,
+    Map<int, Grade> grades,
+  ) => _db.transaction((db) async {
+    for (final entry in grades.entries) {
+      await db.insert('term_grades', {
+        'period_id': period,
+        'group_subject_id': subject,
+        'membership_id': entry.key,
+        'scale': entry.value.scale,
+        'value': entry.value.value,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
+  });
+
+  Future<Map<int, List<Grade>>> quarterGrades(
+    AcademicPeriod year,
+    int groupSubject,
+  ) async {
+    final rows = await _db.rawQuery(
+      """
+      SELECT g.membership_id, g.value, g.scale FROM term_grades g
+      JOIN academic_periods p ON p.id = g.period_id
+      WHERE g.group_subject_id = ? AND p.id <> ? AND p.starts_on >= ? AND p.ends_on <= ?
+        AND (p.starts_on <> ? OR p.ends_on <> ?)
+    """,
+      [
+        groupSubject,
+        year.id,
+        dateKey(year.range.start),
+        dateKey(year.range.end),
+        dateKey(year.range.start),
+        dateKey(year.range.end),
+      ],
+    );
+    final result = <int, List<Grade>>{};
+    for (final row in rows) {
+      (result[row['membership_id'] as int] ??= []).add(
+        Grade(row['value'] as int, row['scale'] as int),
+      );
+    }
+    return result;
+  }
+
+  Future<List<(String, Grade)>> studentTermGrades(
+    int member,
+    int groupSubject,
+    DateRange range,
+  ) async => [
+    for (final row in await _db.rawQuery(
+      """
+      SELECT p.title, g.value, g.scale FROM term_grades g
+      JOIN academic_periods p ON p.id = g.period_id
+      WHERE g.membership_id = ? AND g.group_subject_id = ?
+        AND p.ends_on <= ? AND p.ends_on >= ?
+      ORDER BY p.ends_on, p.id
+    """,
+      [member, groupSubject, dateKey(range.end), dateKey(range.start)],
+    ))
+      (row['title'] as String, Grade(row['value'] as int, row['scale'] as int)),
+  ];
+
   Future<List<TermGradeRow>> termRoster(int period, int groupSubject) async {
     final rows = await _db.rawQuery(
       '''

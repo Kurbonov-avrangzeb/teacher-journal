@@ -16,7 +16,7 @@ class StudentSummary {
   ) {
     var attended = 0;
     var held = 0;
-    final totals = <int, (int, int)>{};
+    final totals = <int, (int, int, int)>{};
     for (final lesson in sheet.lessons) {
       if (lesson.status != LessonStatus.held ||
           lesson.canceled ||
@@ -29,13 +29,18 @@ class StudentSummary {
       if (entry?.absent == true) continue;
       attended++;
       for (final grade in entry?.grades ?? <Grade>[]) {
-        final (sum, count) = totals[grade.scale] ?? (0, 0);
-        totals[grade.scale] = (sum + grade.value, count + 1);
+        final (sum, count, weights) = totals[grade.scale] ?? (0, 0, 0);
+        totals[grade.scale] = (
+          sum + grade.value * grade.weight,
+          count + 1,
+          weights + grade.weight,
+        );
       }
     }
     return StudentSummary(attended, held, {
-      for (final MapEntry(key: scale, value: (sum, count)) in totals.entries)
-        scale: sum / count,
+      for (final MapEntry(key: scale, value: (sum, _, weights))
+          in totals.entries)
+        scale: sum / weights,
     });
   }
 }

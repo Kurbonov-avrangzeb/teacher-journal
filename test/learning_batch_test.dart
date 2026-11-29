@@ -63,7 +63,7 @@ void main() {
       ];
       await db.close();
       db = await open();
-      expect(await db.getVersion(), 5);
+      expect(await db.getVersion(), journalSchemaVersion);
       final oldPath = '${db.path}.before-v5';
       final copy = await databaseFactoryFfiNoIsolate.openDatabase(
         oldPath,
@@ -134,6 +134,7 @@ void main() {
       };
       rows.remove('lesson_topics');
       rows.remove('student_contacts');
+      rows.remove('work_types');
       final legacy = await BackupFormat.encode(rows, 4, null);
       await repo.backup.restore(await repo.backup.inspect(legacy));
       expect(await repo.contacts.read(students.first), isEmpty);

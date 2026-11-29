@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/group_summary.dart';
+import '../data/grade_proposals.dart';
 import '../data/journal_extras.dart';
 import '../data/teaching_models.dart';
 import 'components.dart';
@@ -132,6 +133,36 @@ class _GroupInsightsPageState extends State<GroupInsightsPage> {
                     ],
                     onChanged: (value) => setState(() => _period = value),
                   ),
+                if (widget.termGrades &&
+                    !calendar.periods.any(
+                      (item) => _sameRange(item.range, calendar.year),
+                    ))
+                  OutlinedButton(
+                    onPressed: () async {
+                      if (!await confirmAction(context, s.annualGrade) ||
+                          !context.mounted)
+                        return;
+                      final saved = await model.updateTeaching(
+                        (db) => db.savePeriod(calendar.year, s.annualGrade),
+                      );
+                      if (!context.mounted) return;
+                      if (!saved) {
+                        showSaveError(context);
+                      } else {
+                        final updated = await model.teaching.calendar(_anchor);
+                        if (mounted)
+                          setState(
+                            () => _period = updated.periods
+                                .firstWhere(
+                                  (item) =>
+                                      _sameRange(item.range, calendar.year),
+                                )
+                                .id,
+                          );
+                      }
+                    },
+                    child: Text(s.annualGrade),
+                  ),
                 const SizedBox(height: 16),
                 if (!widget.termGrades)
                   _Statistics(
@@ -155,6 +186,7 @@ class _GroupInsightsPageState extends State<GroupInsightsPage> {
                     model: model,
                     subject: subject,
                     period: period,
+                    annual: _sameRange(period.range, calendar.year),
                     member: widget.member,
                   ),
               ],
@@ -244,18 +276,24 @@ class _Statistics extends StatelessWidget {
   }
 }
 
+bool _sameRange(DateRange first, DateRange second) =>
+    dateKey(first.start) == dateKey(second.start) &&
+    dateKey(first.end) == dateKey(second.end);
+
 class _TermRoster extends StatelessWidget {
   const _TermRoster({
     super.key,
     required this.model,
     required this.subject,
     required this.period,
+    required this.annual,
     this.member,
   });
 
   final JournalViewModel model;
   final TeachingGroup subject;
   final AcademicPeriod period;
+  final bool annual;
   final int? member;
 
   @override
@@ -271,6 +309,12 @@ class _TermRoster extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (rows.isNotEmpty)
+            OutlinedButton.icon(
+              onPressed: model.busy ? null : () => _suggest(context, rows),
+              icon: const Icon(Icons.calculate_outlined),
+              label: Text(s.suggestTerm),
+            ),
           if (rows.isEmpty)
             EmptyCard(icon: Icons.people_outline, title: s.noStudents),
           for (final row in rows)
@@ -293,6 +337,136 @@ class _TermRoster extends StatelessWidget {
       );
     },
   );
+
+  Future<void> _suggest(BuildContext context, List<TermGradeRow> rows) async {
+    final s = context.strings;
+    final data = <int, List<Grade>>{};
+    try {
+      if (annual) {
+        data.addAll(await model.extras.quarterGrades(period, subject.id));
+      } else {
+        final sheet = await model.teaching.journal(
+          groupId: subject.groupId,
+          subjectId: subject.subjectId,
+          anchor: period.range.end,
+          dates: period.range,
+        );
+        final held = sheet.lessons
+            .where(
+              (lesson) =>
+                  lesson.status == LessonStatus.held &&
+                  !lesson.canceled &&
+                  !lesson.date.isAfter(dayOnly(schoolNow())),
+            )
+            .map((lesson) => lesson.id)
+            .toSet();
+        for (final entry in sheet.entries.entries) {
+          if (held.contains(entry.key.$1))
+            (data[entry.key.$2] ??= []).addAll(entry.value.grades);
+        }
+      }
+    } catch (_) {
+      if (context.mounted) showSaveError(context);
+      return;
+    }
+    if (!context.mounted) return;
+    final settings = model.data!.settings;
+    var roundAt = settings.termRoundAt;
+    var minimum = settings.termMinimum;
+    final unchecked = <int>{};
+    final selected = await showDialog<Map<int, Grade>>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) {
+          final proposals = {
+            for (final row in rows)
+              row.member: gradeProposal(
+                data[row.member] ?? [],
+                subject.scale,
+                roundAt,
+              ),
+          };
+          return AlertDialog(
+            title: Text(annual ? s.annualGrade : s.suggestTerm),
+            scrollable: true,
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('${s.roundingThreshold} · ${roundAt / 100}'),
+                Slider(
+                  value: roundAt.toDouble(),
+                  min: 5,
+                  max: 95,
+                  divisions: 18,
+                  onChanged: (value) => update(() => roundAt = value.round()),
+                ),
+                Text('${s.minimumGrades} · $minimum'),
+                Slider(
+                  value: minimum.toDouble(),
+                  min: 1,
+                  max: 30,
+                  divisions: 29,
+                  onChanged: (value) => update(() => minimum = value.round()),
+                ),
+                for (final row in rows)
+                  CheckboxListTile(
+                    title: Text(row.name),
+                    subtitle: Text(
+                      [
+                        if (proposals[row.member] case final proposal?)
+                          '${proposal.mean.toStringAsFixed(2)} → ${proposal.grade.value}',
+                        if (row.grade != null) s.keepManualGrade,
+                        if ((proposals[row.member]?.count ?? 0) < minimum)
+                          s.fewGrades,
+                      ].join(' · '),
+                    ),
+                    value:
+                        row.grade == null &&
+                        proposals[row.member] != null &&
+                        !unchecked.contains(row.member),
+                    onChanged:
+                        row.grade != null || proposals[row.member] == null
+                        ? null
+                        : (checked) => update(() {
+                            if (checked == true) {
+                              unchecked.remove(row.member);
+                            } else {
+                              unchecked.add(row.member);
+                            }
+                          }),
+                  ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(s.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, {
+                  for (final row in rows)
+                    if (row.grade == null &&
+                        !unchecked.contains(row.member) &&
+                        proposals[row.member] != null)
+                      row.member: proposals[row.member]!.grade,
+                }),
+                child: Text(s.selectProposals),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (selected == null || !context.mounted) return;
+    final rulesSaved = await model.saveTermRules(roundAt, minimum);
+    final gradesSaved =
+        selected.isEmpty ||
+        await model.updateExtras(
+          (db) => db.saveTermSuggestions(period.id, subject.id, selected),
+        );
+    if ((!rulesSaved || !gradesSaved) && context.mounted)
+      showSaveError(context);
+  }
 
   Future<void> _edit(BuildContext context, TermGradeRow row) async {
     final changed = await showDialog<({Grade? grade})>(

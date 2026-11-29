@@ -2,6 +2,10 @@ package io.github.kurbonovavrangzeb.teacherjournal;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.ClipData;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.content.ComponentName;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -27,6 +31,50 @@ public class MainActivity extends FlutterActivity {
     @Override
     public void configureFlutterEngine(FlutterEngine engine) {
         super.configureFlutterEngine(engine);
+        new MethodChannel(engine.getDartExecutor().getBinaryMessenger(),
+                "teacher_journal/reports").setMethodCallHandler((call, result) -> {
+            if (!"share".equals(call.method)) {
+                result.notImplemented();
+                return;
+            }
+            byte[] pdf = call.arguments();
+            if (pdf == null || pdf.length == 0) {
+                result.error("empty_pdf", null, null);
+                return;
+            }
+            new Thread(() -> {
+                try {
+                    File folder = new File(getCacheDir(), "reports");
+                    if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("Report cache");
+                    File[] expired = folder.listFiles();
+                    if (expired != null) {
+                        for (File file : expired) {
+                            if (file.lastModified() < System.currentTimeMillis() - 3600000) file.delete();
+                        }
+                    }
+                    File report = File.createTempFile("student-report-", ".pdf", folder);
+                    try (FileOutputStream stream = new FileOutputStream(report)) {
+                        stream.write(pdf);
+                    }
+                    Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".reports", report);
+                    runOnUiThread(() -> {
+                        Intent send = new Intent(Intent.ACTION_SEND);
+                        send.setType("application/pdf");
+                        send.putExtra(Intent.EXTRA_STREAM, uri);
+                        send.setClipData(ClipData.newRawUri("PDF", uri));
+                        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        try {
+                            startActivity(Intent.createChooser(send, null));
+                            result.success(null);
+                        } catch (RuntimeException error) {
+                            result.error("share_unavailable", null, null);
+                        }
+                    });
+                } catch (IOException | RuntimeException error) {
+                    runOnUiThread(() -> result.error("share_failed", null, null));
+                }
+            }, "student-report").start();
+        });
         new MethodChannel(engine.getDartExecutor().getBinaryMessenger(),
                 "teacher_journal/contacts").setMethodCallHandler((call, result) -> {
             String number = call.arguments instanceof String ? (String) call.arguments : "";

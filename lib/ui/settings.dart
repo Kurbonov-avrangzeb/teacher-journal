@@ -10,6 +10,7 @@ import 'components.dart';
 import 'personalization_page.dart';
 import 'journal_view_model.dart';
 import 'reminder_settings.dart';
+import 'work_types_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage(this.model, {super.key});
@@ -24,6 +25,18 @@ class SettingsPage extends StatelessWidget {
     return PageList(
       children: [
         SectionTitle(s.schoolSettings),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.fact_check_outlined),
+            title: Text(s.workTypes),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => WorkTypesPage(model)),
+            ),
+          ),
+        ),
+
         Card(
           child: ListTile(
             leading: const Icon(Icons.calendar_month_outlined),
@@ -153,7 +166,21 @@ class SettingsPage extends StatelessWidget {
                   onPressed: model.busy
                       ? null
                       : () async {
-                          if (!await model.addDemo() && context.mounted)
+                          if (!await model.addDemo(
+                                groupName: s.demoGroupName,
+                                names: [
+                                  (s.demoLastOne, s.demoFirstOne),
+                                  (s.demoLastTwo, s.demoFirstTwo),
+                                  (s.demoLastThree, s.demoFirstThree),
+                                ],
+                                subjects: [
+                                  s.demoMath,
+                                  s.demoPhysics,
+                                  s.demoComputing,
+                                  s.demoTajik,
+                                ],
+                              ) &&
+                              context.mounted)
                             showSaveError(context);
                         },
                   child: Text(s.demo),

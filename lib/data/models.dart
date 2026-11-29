@@ -11,6 +11,8 @@ class JournalSettings {
     this.personalization = const Personalization(),
     this.favoriteGroups = const {},
     this.commentTemplates,
+    this.termRoundAt = 50,
+    this.termMinimum = 3,
   });
 
   final String language;
@@ -20,6 +22,7 @@ class JournalSettings {
   final Personalization personalization;
   final Set<int> favoriteGroups;
   final List<String>? commentTemplates;
+  final int termRoundAt, termMinimum;
 }
 
 enum JournalDensity { compact, normal, spacious }
@@ -38,6 +41,7 @@ class JournalAppearance {
     this.lineStrength = 36,
     this.highlightSelection = true,
     this.highlightCurrent = true,
+    this.showWorkTypes = true,
   });
 
   final int cellWidth,
@@ -49,6 +53,8 @@ class JournalAppearance {
       lineStrength;
   final bool serif, gridLines, highlightSelection, highlightCurrent;
   final JournalDensity density;
+
+  final bool showWorkTypes;
 
   String? get fontFamily => serif ? 'Journal Serif' : null;
 
@@ -64,6 +70,7 @@ class JournalAppearance {
     bool? gridLines,
     bool? highlightSelection,
     bool? highlightCurrent,
+    bool? showWorkTypes,
     JournalDensity? density,
   }) => JournalAppearance(
     cellWidth: cellWidth ?? this.cellWidth,
@@ -78,6 +85,7 @@ class JournalAppearance {
     lineStrength: lineStrength ?? this.lineStrength,
     highlightSelection: highlightSelection ?? this.highlightSelection,
     highlightCurrent: highlightCurrent ?? this.highlightCurrent,
+    showWorkTypes: showWorkTypes ?? this.showWorkTypes,
   );
 
   JournalAppearance withDensity(JournalDensity value) => switch (value) {
