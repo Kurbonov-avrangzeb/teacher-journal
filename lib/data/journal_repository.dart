@@ -120,8 +120,18 @@ class JournalRepository {
         },
         personalization: Personalization.decode(values['personalization']),
         journal: JournalAppearance(
-          cellWidth: preference('journal_cell_width', 112, 88, 168),
-          rowHeight: preference('journal_row_height', 56, 48, 80),
+          cellWidth: preference(
+            'journal_cell_width',
+            const JournalAppearance().cellWidth,
+            88,
+            168,
+          ),
+          rowHeight: preference(
+            'journal_row_height',
+            const JournalAppearance().rowHeight,
+            44,
+            80,
+          ),
           gradeSize: preference('journal_grade_size', 16, 14, 24),
           serif: values['journal_serif'] == '1',
           nameWidth: preference('journal_name_width', 136, 96, 220),
@@ -132,7 +142,7 @@ class JournalRepository {
                   .where((item) => item.name == values['journal_density'])
                   .firstOrNull ??
               JournalDensity.normal,
-          gridLines: values['journal_grid_lines'] == '1',
+          gridLines: values['journal_grid_lines'] != '0',
           lineStrength: preference('journal_line_strength', 36, 10, 100),
           highlightSelection: values['journal_highlight_selection'] != '0',
           highlightCurrent: values['journal_highlight_current'] != '0',

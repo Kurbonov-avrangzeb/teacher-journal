@@ -50,10 +50,10 @@ void main() {
 
     await tap(tester, find.widgetWithText(Tab, 'Неделя'));
     await tap(tester, find.byTooltip('Следующая неделя'));
-    expect(find.text('Текущая неделя'), findsOneWidget);
+    await tap(tester, find.widgetWithText(OutlinedButton, 'Сегодня'));
     await tap(tester, find.widgetWithText(NavigationDestination, 'Группы'));
     expect(find.text('Групп пока нет'), findsOneWidget);
-    await tap(tester, find.text('Новая группа'));
+    await tap(tester, find.byTooltip('Новая группа'));
     await tap(tester, find.text('Сохранить'));
     expect(find.text('Заполните это поле'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '11 «Б»');
@@ -114,6 +114,13 @@ void main() {
         tester,
         find.widgetWithText(NavigationDestination, 'Настройки'),
       );
+      final settingsList = find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(Scrollable),
+      );
+      await tester.drag(settingsList, const Offset(0, -390));
+      await tester.pumpAndSettle();
+      expect(find.text('Персонализация').hitTestable(), findsOneWidget);
       await tap(tester, find.text('Персонализация'));
       await tap(tester, find.widgetWithText(ChoiceChip, 'Тёмная'));
       await tap(tester, find.byType(BackButton));

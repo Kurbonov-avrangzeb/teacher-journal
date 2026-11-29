@@ -73,6 +73,7 @@ ThemeData journalTheme(
   final theme = ThemeData(
     useMaterial3: true,
     colorScheme: colors,
+    fontFamily: 'Roboto',
     scaffoldBackgroundColor: colors.surface,
     appBarTheme: AppBarTheme(
       backgroundColor: colors.surface,
@@ -80,6 +81,7 @@ ThemeData journalTheme(
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
+        fontFamily: 'Roboto',
         fontSize: 22,
         fontWeight: FontWeight.w700,
         color: colors.onSurface,
@@ -107,11 +109,13 @@ ThemeData journalTheme(
       minTileHeight: 52,
       contentPadding: const EdgeInsets.symmetric(horizontal: 13),
       titleTextStyle: TextStyle(
+        fontFamily: 'Roboto',
         fontWeight: FontWeight.w600,
         fontSize: 15,
         color: colors.onSurface,
       ),
       subtitleTextStyle: TextStyle(
+        fontFamily: 'Roboto',
         fontSize: 13,
         color: colors.onSurfaceVariant,
       ),
@@ -121,6 +125,21 @@ ThemeData journalTheme(
         shape: shape,
         minimumSize: const Size(48, 48),
       ),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(shape: shape),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: colors.surfaceContainer,
+      surfaceTintColor: Colors.transparent,
+      shape: shape.copyWith(side: outline),
+    ),
+    chipTheme: ChipThemeData(
+      showCheckmark: false,
+      backgroundColor: colors.surfaceContainerLow,
+      selectedColor: colors.primaryContainer,
+      side: outline,
+      shape: shape,
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
@@ -141,8 +160,8 @@ ThemeData journalTheme(
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: colors.surfaceContainerLow,
-      indicatorColor: colors.primaryContainer,
-      height: 66,
+      indicatorColor: Colors.transparent,
+      height: 60,
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           color: states.contains(WidgetState.selected)
@@ -150,8 +169,17 @@ ThemeData journalTheme(
               : colors.onSurfaceVariant,
         ),
       ),
-      labelTextStyle: WidgetStateProperty.all(
-        const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 12,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
+          color: states.contains(WidgetState.selected)
+              ? colors.primary
+              : colors.onSurfaceVariant,
+        ),
       ),
     ),
   );
@@ -169,4 +197,33 @@ ThemeData journalTheme(
       ),
     ),
   );
+}
+
+Color journalScheduleGreen(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? const Color(0xff75D88C)
+    : const Color(0xff237A42);
+
+LinearGradient journalActionGradient(BuildContext context) {
+  final colors = Theme.of(context).colorScheme;
+  final blue = colors.primary == const Color(0xff86B6FF);
+  final top = blue ? const Color(0xff4395EF) : colors.primary;
+  final bottom = blue
+      ? const Color(0xff3382D7)
+      : Color.alphaBlend(
+          colors.onPrimary.withValues(alpha: .11),
+          colors.primary,
+        );
+  return LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [top, bottom],
+  );
+}
+
+Color journalActionForeground(BuildContext context) {
+  final colors = Theme.of(context).colorScheme;
+  return colors.primary == const Color(0xff86B6FF)
+      ? const Color(0xff061528)
+      : colors.onPrimary;
 }

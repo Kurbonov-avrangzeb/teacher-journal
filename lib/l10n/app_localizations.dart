@@ -2870,6 +2870,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Контакты'**
   String get studentContactsTab;
+
+  /// No description provided for @scheduleWeekdaysShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пн;Вт;Ср;Чт;Пт;Сб;Вс'**
+  String get scheduleWeekdaysShort;
+
+  /// No description provided for @lessonTimeHeader.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время'**
+  String get lessonTimeHeader;
+
+  /// No description provided for @settingsCalendarHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Периоды, каникулы и выходные'**
+  String get settingsCalendarHint;
+
+  /// No description provided for @settingsBellsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время начала и окончания уроков'**
+  String get settingsBellsHint;
+
+  /// No description provided for @settingsWorkTypesHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Типы оценок и их вклад в средний балл'**
+  String get settingsWorkTypesHint;
+
+  /// No description provided for @settingsPersonalizationHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Темы, цвета, оформление журнала и значок'**
+  String get settingsPersonalizationHint;
 }
 
 class _AppLocalizationsDelegate

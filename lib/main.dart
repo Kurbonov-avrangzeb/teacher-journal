@@ -17,6 +17,7 @@ import 'data/teaching_models.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/components.dart';
 import 'ui/groups.dart';
+import 'ui/editors.dart';
 import 'ui/global_search_page.dart';
 import 'ui/journal_view_model.dart';
 import 'ui/journal_page.dart';
@@ -245,9 +246,13 @@ class _JournalHomeState extends State<_JournalHome> {
       );
     }
     final sections = [
-      (s.schedule, Icons.calendar_month_outlined, Icons.calendar_month),
-      (s.groups, Icons.groups_outlined, Icons.groups),
-      (s.settings, Icons.settings_outlined, Icons.settings),
+      (
+        s.schedule,
+        Icons.calendar_month_outlined,
+        Icons.calendar_month_outlined,
+      ),
+      (s.groups, Icons.people_outline, Icons.people_outline),
+      (s.settings, Icons.settings_outlined, Icons.settings_outlined),
     ];
     final now = schoolNow();
     return LayoutBuilder(
@@ -265,16 +270,25 @@ class _JournalHomeState extends State<_JournalHome> {
         return Scaffold(
           appBar: AppBar(
             actions: [
-              IconButton(
-                tooltip: s.globalSearch,
-                icon: const Icon(Icons.search),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => GlobalSearchPage(model),
+              if (_section == 1)
+                IconButton(
+                  tooltip: s.newGroup,
+                  icon: const Icon(Icons.add),
+                  onPressed: model.busy
+                      ? null
+                      : () => editGroup(context, model),
+                )
+              else
+                IconButton(
+                  tooltip: s.globalSearch,
+                  icon: const Icon(Icons.search),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => GlobalSearchPage(model),
+                    ),
                   ),
                 ),
-              ),
             ],
             title: Text(
               _section == 0
@@ -312,17 +326,27 @@ class _JournalHomeState extends State<_JournalHome> {
           ),
           bottomNavigationBar: wide
               ? null
-              : NavigationBar(
-                  selectedIndex: _section,
-                  onDestinationSelected: _select,
-                  destinations: [
-                    for (final (label, icon, selected) in sections)
-                      NavigationDestination(
-                        icon: Icon(icon),
-                        selectedIcon: Icon(selected),
-                        label: label,
+              : DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant,
                       ),
-                  ],
+                    ),
+                  ),
+                  position: DecorationPosition.foreground,
+                  child: NavigationBar(
+                    selectedIndex: _section,
+                    onDestinationSelected: _select,
+                    destinations: [
+                      for (final (label, icon, selected) in sections)
+                        NavigationDestination(
+                          icon: Icon(icon),
+                          selectedIcon: Icon(selected),
+                          label: label,
+                        ),
+                    ],
+                  ),
                 ),
         );
       },

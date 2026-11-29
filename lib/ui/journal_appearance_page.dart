@@ -108,7 +108,7 @@ class _JournalAppearancePageState extends State<JournalAppearancePage> {
             _slider(
               s.rowHeight,
               _draft.rowHeight,
-              48,
+              44,
               80,
               (v) => _set(_draft.copyWith(rowHeight: v)),
             ),

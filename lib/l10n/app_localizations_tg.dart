@@ -1442,4 +1442,24 @@ class AppLocalizationsTg extends AppLocalizations {
 
   @override
   String get studentContactsTab => 'Тамосҳо';
+
+  @override
+  String get scheduleWeekdaysShort => 'Дш;Сш;Чш;Пш;Ҷм;Шб;Як';
+
+  @override
+  String get lessonTimeHeader => 'Вақт';
+
+  @override
+  String get settingsCalendarHint => 'Давраҳо, таътил ва рӯзҳои истироҳат';
+
+  @override
+  String get settingsBellsHint => 'Вақти оғоз ва анҷоми дарсҳо';
+
+  @override
+  String get settingsWorkTypesHint =>
+      'Навъҳои баҳо ва таъсири онҳо ба холи миёна';
+
+  @override
+  String get settingsPersonalizationHint =>
+      'Мавзӯъҳо, рангҳо, намуди журнал ва нишона';
 }

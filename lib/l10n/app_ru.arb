@@ -482,5 +482,11 @@
   "groupOverview": "Обзор",
   "findStudent": "Найти ученика",
   "studentHistoryTab": "История",
-  "studentContactsTab": "Контакты"
+  "studentContactsTab": "Контакты",
+  "scheduleWeekdaysShort": "Пн;Вт;Ср;Чт;Пт;Сб;Вс",
+  "lessonTimeHeader": "Время",
+  "settingsCalendarHint": "Периоды, каникулы и выходные",
+  "settingsBellsHint": "Время начала и окончания уроков",
+  "settingsWorkTypesHint": "Типы оценок и их вклад в средний балл",
+  "settingsPersonalizationHint": "Темы, цвета, оформление журнала и значок"
 }

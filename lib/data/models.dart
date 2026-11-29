@@ -29,15 +29,15 @@ enum JournalDensity { compact, normal, spacious }
 
 class JournalAppearance {
   const JournalAppearance({
-    this.cellWidth = 112,
+    this.cellWidth = 92,
     this.nameWidth = 136,
-    this.rowHeight = 56,
+    this.rowHeight = 48,
     this.gradeSize = 16,
     this.nameSize = 14,
     this.dateSize = 12,
     this.serif = false,
     this.density = JournalDensity.normal,
-    this.gridLines = false,
+    this.gridLines = true,
     this.lineStrength = 36,
     this.highlightSelection = true,
     this.highlightCurrent = true,
@@ -91,15 +91,15 @@ class JournalAppearance {
   JournalAppearance withDensity(JournalDensity value) => switch (value) {
     JournalDensity.compact => copyWith(
       density: value,
-      cellWidth: 92,
+      cellWidth: 88,
       nameWidth: 110,
-      rowHeight: 48,
+      rowHeight: 44,
     ),
     JournalDensity.normal => copyWith(
       density: value,
-      cellWidth: 112,
-      nameWidth: 136,
-      rowHeight: 56,
+      cellWidth: const JournalAppearance().cellWidth,
+      nameWidth: const JournalAppearance().nameWidth,
+      rowHeight: const JournalAppearance().rowHeight,
     ),
     JournalDensity.spacious => copyWith(
       density: value,

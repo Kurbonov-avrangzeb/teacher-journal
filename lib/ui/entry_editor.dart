@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 
 import '../data/teaching_models.dart';
 import '../data/database.dart';
+import '../data/personalization.dart';
+import 'grade_cell_content.dart';
 import 'work_types_page.dart';
 import 'components.dart';
 import 'comment_templates_page.dart';
@@ -16,6 +18,7 @@ class EntryEditor extends StatefulWidget {
     this.subtitle,
     required this.entry,
     required this.defaultScale,
+    this.palette = const ScorePalette(),
     this.readOnly = false,
     this.templates = const [],
   });
@@ -24,6 +27,7 @@ class EntryEditor extends StatefulWidget {
   final String? subtitle;
   final JournalEntry entry;
   final int defaultScale;
+  final ScorePalette palette;
   final bool readOnly;
   final List<String> templates;
 
@@ -331,41 +335,87 @@ class _EntryEditorState extends State<EntryEditor> {
                                 backgroundColor: colors.surfaceContainerHigh,
                               ),
                               onPressed: () => _quickGrade(number),
-                              child: Text('$number'),
+                              child: Text(
+                                '$number',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  color:
+                                      widget.palette.mode ==
+                                              HighlightMode.text ||
+                                          widget.palette.mode ==
+                                              HighlightMode.both
+                                      ? readableColor(
+                                          preferenceColor(
+                                            widget.palette.grade(
+                                                  number,
+                                                  widget.defaultScale,
+                                                ) ??
+                                                colors.onSurface.toARGB32(),
+                                          ),
+                                          colors.surfaceContainerHigh,
+                                        )
+                                      : colors.onSurface,
+                                ),
+                              ),
                             ),
                           ),
                         ),
                     ],
                   ),
-                  Wrap(
-                    spacing: 5,
-                    runSpacing: 2,
+                  const SizedBox(height: 4),
+                  Row(
                     children: [
-                      OutlinedButton(
-                        onPressed: () => Navigator.pop(
-                          context,
-                          entry.copyWith(question: QuestionStatus.open),
+                      for (final (symbol, hint, action)
+                          in <(String, String, VoidCallback)>[
+                            (
+                              '•',
+                              s.questionOpen,
+                              () => Navigator.pop(
+                                context,
+                                entry.copyWith(question: QuestionStatus.open),
+                              ),
+                            ),
+                            (s.absence, s.absent, _quickAbsent),
+                            (
+                              '+',
+                              s.plusColor,
+                              () => Navigator.pop(
+                                context,
+                                entry.copyWith(mark: LessonMark.plus, text: ''),
+                              ),
+                            ),
+                            (
+                              '−',
+                              s.minusColor,
+                              () => Navigator.pop(
+                                context,
+                                entry.copyWith(
+                                  mark: LessonMark.minus,
+                                  text: '',
+                                ),
+                              ),
+                            ),
+                          ])
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: Tooltip(
+                              message: hint,
+                              child: OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  backgroundColor: colors.surfaceContainerHigh,
+                                ),
+                                onPressed: action,
+                                child: Text(
+                                  symbol,
+                                  style: const TextStyle(fontSize: 18),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
-                        child: Text('• ${s.questionOpen}'),
-                      ),
-                      OutlinedButton(
-                        onPressed: _quickAbsent,
-                        child: Text('${s.absence} · ${s.absent}'),
-                      ),
-                      OutlinedButton(
-                        onPressed: () => Navigator.pop(
-                          context,
-                          entry.copyWith(mark: LessonMark.plus, text: ''),
-                        ),
-                        child: const Text('+'),
-                      ),
-                      OutlinedButton(
-                        onPressed: () => Navigator.pop(
-                          context,
-                          entry.copyWith(mark: LessonMark.minus, text: ''),
-                        ),
-                        child: const Text('−'),
-                      ),
                     ],
                   ),
                   Wrap(

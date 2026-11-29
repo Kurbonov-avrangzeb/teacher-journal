@@ -1466,4 +1466,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get studentContactsTab => 'Контакты';
+
+  @override
+  String get scheduleWeekdaysShort => 'Пн;Вт;Ср;Чт;Пт;Сб;Вс';
+
+  @override
+  String get lessonTimeHeader => 'Время';
+
+  @override
+  String get settingsCalendarHint => 'Периоды, каникулы и выходные';
+
+  @override
+  String get settingsBellsHint => 'Время начала и окончания уроков';
+
+  @override
+  String get settingsWorkTypesHint => 'Типы оценок и их вклад в средний балл';
+
+  @override
+  String get settingsPersonalizationHint =>
+      'Темы, цвета, оформление журнала и значок';
 }

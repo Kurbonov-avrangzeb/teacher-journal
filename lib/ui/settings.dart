@@ -55,8 +55,24 @@ class SettingsPage extends StatelessWidget {
     return PageList(
       children: [
         section(s.schoolSettings, [
-          link(Icons.calendar_month_outlined, s.calendar, CalendarPage(model)),
-          link(Icons.fact_check_outlined, s.workTypes, WorkTypesPage(model)),
+          link(
+            Icons.calendar_month_outlined,
+            s.calendar,
+            CalendarPage(model),
+            subtitle: s.settingsCalendarHint,
+          ),
+          link(
+            Icons.notifications_none_outlined,
+            s.bells,
+            CalendarPage(model, initialSection: CalendarSection.bells),
+            subtitle: s.settingsBellsHint,
+          ),
+          link(
+            Icons.fact_check_outlined,
+            s.workTypes,
+            WorkTypesPage(model),
+            subtitle: s.settingsWorkTypesHint,
+          ),
           link(
             Icons.notes_outlined,
             s.commentTemplates,
@@ -68,6 +84,7 @@ class SettingsPage extends StatelessWidget {
             Icons.palette_outlined,
             s.personalization,
             PersonalizationPage(model),
+            subtitle: s.settingsPersonalizationHint,
           ),
           ListTile(
             leading: const Icon(Icons.language),

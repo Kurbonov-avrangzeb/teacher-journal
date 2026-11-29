@@ -455,6 +455,7 @@ class _JournalPageState extends State<JournalPage> {
         subtitle: '${shortDate(lesson.date)} · ${lesson.subjects}',
         entry: previous,
         defaultScale: group.scale,
+        palette: widget.model.data!.settings.personalization.palette,
         readOnly: readOnly,
         templates: commentTemplates(context, widget.model),
       ),
@@ -669,7 +670,6 @@ class _JournalGridState extends State<_JournalGrid> {
       String headerLabel(Lesson lesson) => [
         '${shortDate(lesson.date)} · №${lesson.time.number}',
         if (!widget.singleSubject) lesson.subjects,
-        if (lesson.details.topic.isNotEmpty) lesson.details.topic,
         if (lesson.canceled || lesson.archived) statusLabel(context, lesson),
       ].join('\n');
       double height(String text, TextStyle? style, double width) {
@@ -684,7 +684,7 @@ class _JournalGridState extends State<_JournalGrid> {
       }
 
       final rowHeight = (appearance.rowHeight * scale).clamp(
-        52.0,
+        38.0,
         double.infinity,
       );
       final rowHeights = [
@@ -712,10 +712,10 @@ class _JournalGridState extends State<_JournalGrid> {
           if (required > rowHeights[index]) rowHeights[index] = required;
         }
       }
-      var headerHeight =
-          ((appearance.dateSize * (widget.singleSubject ? 2.7 : 3.6) + 20) *
-                  scale)
-              .clamp(52.0, double.infinity);
+      var headerHeight = ((appearance.dateSize * 1.7 + 12) * scale).clamp(
+        42.0,
+        double.infinity,
+      );
       if (largeText) {
         for (final lesson in sheet.lessons) {
           final required = height(headerLabel(lesson), dateStyle, columnWidth);
@@ -776,8 +776,12 @@ class _JournalGridState extends State<_JournalGrid> {
       );
       return Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(11),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
           child: ColoredBox(
             color: colors.surface,
             child: DefaultTextStyle.merge(
@@ -825,8 +829,12 @@ class _JournalGridState extends State<_JournalGrid> {
                         appearance.highlightSelection &&
                         ((lesson != null && lesson.id == _selectedLesson) ||
                             (member != null && member.id == _selectedMember));
-                    if (current) background = colors.tertiaryContainer;
-                    if (selected) background = colors.secondaryContainer;
+                    if (current || selected) {
+                      background = Color.alphaBlend(
+                        colors.primary.withValues(alpha: selected ? .21 : .13),
+                        background,
+                      );
+                    }
                     Widget child;
                     VoidCallback? action;
                     if (lesson == null && member == null) {
@@ -850,8 +858,14 @@ class _JournalGridState extends State<_JournalGrid> {
                         overflow: largeText ? null : TextOverflow.ellipsis,
                       );
                       child = Tooltip(
-                        message:
-                            '$label · ${lesson.subjects} · ${lesson.time.label} · ${statusLabel(context, lesson)}',
+                        message: [
+                          label,
+                          lesson.subjects,
+                          lesson.time.label,
+                          if (lesson.details.topic.isNotEmpty)
+                            lesson.details.topic,
+                          statusLabel(context, lesson),
+                        ].join(' · '),
                         child: largeText
                             ? SingleChildScrollView(child: text)
                             : text,

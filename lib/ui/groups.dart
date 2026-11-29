@@ -93,38 +93,6 @@ class _GroupsPageState extends State<GroupsPage> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: model.busy
-                              ? null
-                              : () => editGroup(context, model),
-                          icon: const Icon(Icons.add),
-                          label: Text(s.newGroup),
-                        ),
-                        TextButton.icon(
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => SubjectsPage(model),
-                            ),
-                          ),
-                          icon: const Icon(Icons.menu_book_outlined),
-                          label: Text(s.subjectCatalog),
-                        ),
-                        TextButton.icon(
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => StudentsPage(model),
-                            ),
-                          ),
-                          icon: const Icon(Icons.person_outline),
-                          label: Text(s.studentDirectory),
-                        ),
-                      ],
-                    ),
                     const SizedBox(height: 8),
                     if (groups.isEmpty)
                       EmptyCard(
@@ -156,17 +124,32 @@ class _GroupsPageState extends State<GroupsPage> {
                 itemBuilder: (context, index) {
                   final group = groups[index];
                   final roster = data.rosters[group.id]!;
+                  final favorite = favorites.contains(group.id);
                   final subjects = data.subjects.where(
                     (item) => roster.subjectIds.contains(item.id),
                   );
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.only(bottom: 7),
                     child: Card(
+                      color: favorite
+                          ? Color.alphaBlend(
+                              colors.primary.withValues(alpha: .10),
+                              colors.surfaceContainerLowest,
+                            )
+                          : null,
+                      shape: favorite
+                          ? RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: BorderSide(
+                                color: colors.primary.withValues(alpha: .45),
+                              ),
+                            )
+                          : null,
                       clipBehavior: Clip.antiAlias,
                       child: ListTile(
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
+                          horizontal: 11,
+                          vertical: 4,
                         ),
                         leading: DecoratedBox(
                           decoration: BoxDecoration(
@@ -187,17 +170,49 @@ class _GroupsPageState extends State<GroupsPage> {
                               : group.name,
                         ),
                         subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 5),
-                          child: Text(
-                            [
-                              '${s.studentCount(roster.students.where((student) => !student.left && !student.archived).length)} · ${s.subjectCount(roster.subjectIds.length)}',
-                              if (group.archived) s.archivedRecord,
-                              if (subjects.isNotEmpty)
-                                subjects
-                                    .take(2)
-                                    .map((item) => item.name)
-                                    .join(', '),
-                            ].join('\n'),
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${s.studentCount(roster.students.where((student) => !student.left && !student.archived).length)} · ${s.subjectCount(roster.subjectIds.length)}',
+                              ),
+                              if (group.archived) Text(s.archivedRecord),
+                              if (favorite && subjects.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 5),
+                                  child: Wrap(
+                                    spacing: 5,
+                                    runSpacing: 3,
+                                    children: [
+                                      for (final item in subjects.take(2))
+                                        DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            color:
+                                                colors.surfaceContainerHighest,
+                                            borderRadius: BorderRadius.circular(
+                                              7,
+                                            ),
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 2,
+                                            ),
+                                            child: Text(
+                                              item.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.labelSmall,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                         trailing: Row(
@@ -214,7 +229,9 @@ class _GroupsPageState extends State<GroupsPage> {
                                       : Icons.star_outline,
                                 ),
                                 color: favorites.contains(group.id)
-                                    ? colors.tertiary
+                                    ? (colors.brightness == Brightness.dark
+                                          ? const Color(0xffFFCC63)
+                                          : const Color(0xff8A5800))
                                     : colors.onSurfaceVariant,
                                 onPressed: model.busy
                                     ? null
@@ -240,6 +257,35 @@ class _GroupsPageState extends State<GroupsPage> {
                     ),
                   );
                 },
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 16),
+              sliver: SliverToBoxAdapter(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 6,
+                  children: [
+                    TextButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => StudentsPage(model),
+                        ),
+                      ),
+                      icon: const Icon(Icons.people_outline, size: 19),
+                      label: Text(s.students),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => SubjectsPage(model),
+                        ),
+                      ),
+                      icon: const Icon(Icons.menu_book_outlined, size: 19),
+                      label: Text(s.subjects),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -328,8 +374,8 @@ class _GroupPageState extends State<GroupPage> {
                 '${s.studentCount(roster.students.where((item) => !item.archived && !item.left).length)} · ${s.subjectCount(subjects.length)}',
               ),
               const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
+              SizedBox(
+                width: double.infinity,
                 child: FilledButton.icon(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -344,10 +390,10 @@ class _GroupPageState extends State<GroupPage> {
                   label: Text(s.openJournal),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
               if (group.archived) Text(s.archivedRecord),
-              Align(
-                alignment: Alignment.centerLeft,
+              SizedBox(
+                width: double.infinity,
                 child: OutlinedButton.icon(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(

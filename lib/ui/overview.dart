@@ -14,6 +14,7 @@ import 'schedule_editor.dart';
 import 'schedule_management.dart';
 import 'schedule_photo_page.dart';
 import 'teaching_content.dart';
+import 'theme.dart';
 
 class SchedulePage extends StatefulWidget {
   const SchedulePage({super.key, required this.model, required this.now});
@@ -92,20 +93,20 @@ class _SchedulePageState extends State<SchedulePage>
             child: TabBar(
               controller: _tabs,
               indicator: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.circular(11),
+                gradient: journalActionGradient(context),
+                borderRadius: BorderRadius.circular(10),
               ),
               indicatorSize: TabBarIndicatorSize.tab,
               dividerColor: Colors.transparent,
-              labelColor: Theme.of(context).colorScheme.onPrimary,
+              labelColor: journalActionForeground(context),
               unselectedLabelColor: Theme.of(
                 context,
               ).colorScheme.onSurfaceVariant,
               labelPadding: const EdgeInsets.symmetric(horizontal: 3),
               tabs: [
-                Tab(text: s.today),
-                Tab(text: s.week),
-                Tab(text: s.month),
+                Tab(height: 44, text: s.today),
+                Tab(height: 44, text: s.week),
+                Tab(height: 44, text: s.month),
               ],
               onTap: _select,
             ),
@@ -164,41 +165,50 @@ class TodayPage extends StatelessWidget {
         final colors = theme.colorScheme;
         return PageList(
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.calendar_today_outlined,
-                  color: colors.primary,
-                  size: 19,
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text(
-                    '${dayNames(context)[today.weekday - 1]}, ${fullDate(today)}',
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                Text(
-                  s.todayLessonCount(todayLessons.length),
-                  style: theme.textTheme.titleMedium,
-                ),
-                IconButton(
-                  tooltip: s.topicSearch,
-                  icon: const Icon(Icons.search),
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => LessonTopicSearchPage(
-                        model,
-                        (context, lesson) => showLesson(context, model, lesson),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      color: colors.primary,
+                      size: 19,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        '${dayNames(context)[today.weekday - 1]}, ${fullDate(today)}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
+                    Text(
+                      s.todayLessonCount(todayLessons.length),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    IconButton(
+                      tooltip: s.topicSearch,
+                      icon: const Icon(Icons.search),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => LessonTopicSearchPage(
+                            model,
+                            (context, lesson) =>
+                                showLesson(context, model, lesson),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
             const SizedBox(height: 14),
             if (upcoming != null) ...[
+              SectionTitle(s.nextLesson),
               _NextLessonCard(lesson: upcoming, model: model),
               const SizedBox(height: 18),
             ],
@@ -252,68 +262,70 @@ class _WeekPageState extends State<WeekPage> {
     final range = DateRange(start, end);
     return PageList(
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: s.previousWeek,
-                      onPressed: () =>
-                          setState(() => _selectedWeek = shiftDay(start, -7)),
-                      icon: const Icon(Icons.chevron_left),
-                    ),
-                    Expanded(
-                      child: Tooltip(
-                        message: s.chooseScheduleDate,
-                        child: TextButton(
-                          onPressed: () async {
-                            final date = await pickDay(context, start);
-                            if (date != null && mounted) {
-                              setState(() => _selectedWeek = _monday(date));
-                            }
-                          },
-                          child: Text(
-                            '${shortDate(start)} — ${fullDate(end)}',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: s.nextWeek,
-                      onPressed: () =>
-                          setState(() => _selectedWeek = shiftDay(start, 7)),
-                      icon: const Icon(Icons.chevron_right),
-                    ),
-                  ],
-                ),
-                if (start != current)
-                  TextButton(
-                    onPressed: () => setState(() => _selectedWeek = null),
-                    child: Text(s.currentWeek),
-                  ),
-              ],
+        Row(
+          children: [
+            _PeriodArrow(
+              tooltip: s.previousWeek,
+              icon: Icons.chevron_left,
+              onPressed: () =>
+                  setState(() => _selectedWeek = shiftDay(start, -7)),
             ),
-          ),
+            Expanded(
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.onSurface,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+                onPressed: () async {
+                  final date = await pickDay(context, start);
+                  if (date != null && mounted) {
+                    setState(() => _selectedWeek = _monday(date));
+                  }
+                },
+                child: Text(
+                  '${shortDate(start)} — ${shortDate(end)}',
+                  textAlign: TextAlign.center,
+                  semanticsLabel:
+                      '${s.chooseScheduleDate}: ${fullDate(start)} — ${fullDate(end)}',
+                ),
+              ),
+            ),
+            _PeriodArrow(
+              tooltip: s.nextWeek,
+              icon: Icons.chevron_right,
+              onPressed: () =>
+                  setState(() => _selectedWeek = shiftDay(start, 7)),
+            ),
+            const SizedBox(width: 6),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 9),
+                foregroundColor: Theme.of(context).colorScheme.onSurface,
+              ),
+              onPressed: () => setState(() => _selectedWeek = null),
+              icon: const Icon(Icons.calendar_today_outlined, size: 16),
+              label: Text(s.today),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
+        Row(
           children: [
-            ChoiceChip(
-              label: Text(s.scheduleGrid),
-              selected: _grid,
-              onSelected: (_) => setState(() => _grid = true),
+            Expanded(
+              child: _WeekViewSwitch(
+                grid: _grid,
+                onChanged: (value) => setState(() => _grid = value),
+              ),
             ),
-            ChoiceChip(
-              label: Text(s.scheduleList),
-              selected: !_grid,
-              onSelected: (_) => setState(() => _grid = false),
+            const SizedBox(width: 4),
+            IconButton.outlined(
+              tooltip: s.schedulePhoto,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SchedulePhotoPage(model),
+                ),
+              ),
+              icon: const Icon(Icons.image_outlined, size: 20),
             ),
             PopupMenuButton<bool>(
               tooltip: s.addScheduleLesson,
@@ -390,14 +402,22 @@ class _WeekPageState extends State<WeekPage> {
                   _WeekGrid(
                     model: model,
                     start: start,
+                    today: dayOnly(now),
+                    now: now,
                     config: config,
                     lessons: lessons,
                   )
                 else if (lessons.isEmpty)
                   Text(s.noSchedule)
                 else
-                  for (final lesson in lessons) ...[
-                    Text(fullDate(lesson.date)),
+                  for (final (index, lesson) in lessons.indexed) ...[
+                    if (index == 0 || lessons[index - 1].date != lesson.date)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8, bottom: 6),
+                        child: SectionTitle(
+                          '${dayNames(context)[lesson.date.weekday - 1]} · ${shortDate(lesson.date)}',
+                        ),
+                      ),
                     _LessonTile(lesson: lesson, model: model),
                   ],
               ],
@@ -645,7 +665,7 @@ class _MonthGrid extends StatelessWidget {
         label: '${fullDate(date)} · ${context.strings.lessonRecords}: $count',
         selected: active,
         child: Material(
-          color: active ? colors.primaryContainer : Colors.transparent,
+          color: active ? colors.primary : Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
             side: date == today
@@ -667,9 +687,7 @@ class _MonthGrid extends StatelessWidget {
                       '${date.day}',
                       maxLines: 1,
                       style: TextStyle(
-                        color: active
-                            ? colors.onPrimaryContainer
-                            : colors.onSurface,
+                        color: active ? colors.onPrimary : colors.onSurface,
                       ),
                     ),
                   ),
@@ -680,8 +698,8 @@ class _MonthGrid extends StatelessWidget {
                         Icons.circle,
                         size: 5,
                         color: active
-                            ? colors.onPrimaryContainer
-                            : colors.primary,
+                            ? colors.onPrimary
+                            : journalScheduleGreen(context),
                       ),
                     ),
                 ],
@@ -705,53 +723,238 @@ class _NextLessonCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final s = context.strings;
     return Card(
-      color: colors.primaryContainer,
+      color: colors.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: colors.primary.withValues(alpha: .6)),
+      ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => openLessonJournal(context, model, lesson),
-        onLongPress: () => showLesson(context, model, lesson),
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: DefaultTextStyle.merge(
-            style: TextStyle(color: colors.onPrimaryContainer),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.schedule,
-                      size: 18,
-                      color: colors.onPrimaryContainer,
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.alphaBlend(
+                colors.primary.withValues(alpha: .20),
+                colors.surfaceContainerLowest,
+              ),
+              colors.surfaceContainerLowest,
+            ],
+          ),
+        ),
+        child: InkWell(
+          onTap: () => openLessonJournal(context, model, lesson),
+          onLongPress: () => showLesson(context, model, lesson),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: colors.onSurface),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.schedule, size: 18, color: colors.onSurface),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(shortDate(lesson.date))),
+                    ],
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    lesson.groupNames,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: colors.onSurface,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${s.nextLesson} · ${shortDate(lesson.date)}',
+                  ),
+                  Text(lesson.subjects),
+                  const SizedBox(height: 6),
+                  Text(
+                    [
+                      lesson.time.label,
+                      if (lesson.room.isNotEmpty) '${s.room} ${lesson.room}',
+                    ].join(' · '),
+                  ),
+                  const SizedBox(height: 11),
+                  FilledButton.icon(
+                    onPressed: () => openLessonJournal(context, model, lesson),
+                    icon: const Icon(Icons.menu_book_outlined),
+                    label: Text(s.openJournal),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PeriodArrow extends StatelessWidget {
+  const _PeriodArrow({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton.outlined(
+    tooltip: tooltip,
+    icon: Icon(icon, size: 21),
+    onPressed: onPressed,
+  );
+}
+
+class _WeekViewSwitch extends StatelessWidget {
+  const _WeekViewSwitch({required this.grid, required this.onChanged});
+
+  final bool grid;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final s = context.strings;
+    return Material(
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      clipBehavior: Clip.antiAlias,
+      color: colors.surfaceContainerLow,
+      child: Row(
+        children: [
+          for (final (value, icon, label) in [
+            (true, Icons.grid_view_rounded, s.scheduleGrid),
+            (false, Icons.format_list_bulleted_rounded, s.scheduleList),
+          ])
+            Expanded(
+              child: Semantics(
+                selected: grid == value,
+                child: Ink(
+                  decoration: grid == value
+                      ? BoxDecoration(
+                          gradient: journalActionGradient(context),
+                          borderRadius: BorderRadius.circular(9),
+                        )
+                      : null,
+                  child: InkWell(
+                    onTap: () => onChanged(value),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (MediaQuery.sizeOf(context).width >= 365) ...[
+                            Icon(
+                              icon,
+                              size: 16,
+                              color: grid == value
+                                  ? journalActionForeground(context)
+                                  : colors.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                          Flexible(
+                            child: Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: grid == value
+                                    ? journalActionForeground(context)
+                                    : colors.onSurface,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 9),
-                Text(
-                  lesson.groupNames,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: colors.onPrimaryContainer,
                   ),
                 ),
-                Text(lesson.subjects),
-                const SizedBox(height: 6),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LessonTile extends StatelessWidget {
+  const _LessonTile({required this.lesson, required this.model});
+
+  final Lesson lesson;
+  final JournalViewModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final accent = _lessonAccent(context, lesson);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => openLessonJournal(context, model, lesson),
+          onLongPress: () => showLesson(context, model, lesson),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 11),
+            child: Row(
+              children: [
                 Text(
-                  [
-                    lesson.time.label,
-                    if (lesson.room.isNotEmpty) '${s.room} ${lesson.room}',
-                  ].join(' · '),
+                  '${minuteLabel(lesson.time.start)}\n${minuteLabel(lesson.time.end)}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.32,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
-                const SizedBox(height: 11),
-                FilledButton.icon(
-                  onPressed: () => openLessonJournal(context, model, lesson),
-                  icon: const Icon(Icons.menu_book_outlined),
-                  label: Text(s.openJournal),
+                const SizedBox(width: 9),
+                _LessonStripe(accent),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          lesson.groupNames,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          lesson.subjects,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                        if (lesson.room.isNotEmpty || lesson.canceled)
+                          Text(
+                            [
+                              if (lesson.room.isNotEmpty)
+                                '${context.strings.room} ${lesson.room}',
+                              if (lesson.canceled) statusLabel(context, lesson),
+                            ].join(' · '),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: context.strings.lessonActions,
+                  onPressed: () => showLesson(context, model, lesson),
+                  icon: const Icon(Icons.chevron_right),
                 ),
               ],
             ),
@@ -762,44 +965,30 @@ class _NextLessonCard extends StatelessWidget {
   }
 }
 
-class _LessonTile extends StatelessWidget {
-  const _LessonTile({required this.lesson, required this.model});
-  final Lesson lesson;
-  final JournalViewModel model;
+Color _lessonAccent(BuildContext context, Lesson lesson) {
+  final colors = Theme.of(context).colorScheme;
+  if (lesson.canceled) return colors.error;
+  final tones = [
+    journalScheduleGreen(context),
+    colors.primary,
+    colors.tertiary,
+  ];
+  final subject = lesson.groups.firstOrNull?.subjectId ?? 1;
+  return tones[((subject - 1) % tones.length)];
+}
+
+class _LessonStripe extends StatelessWidget {
+  const _LessonStripe(this.color);
+
+  final Color color;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Card(
-      child: ListTile(
-        leading: Icon(
-          lesson.canceled
-              ? Icons.event_busy_outlined
-              : Icons.event_note_outlined,
-        ),
-        title: Text(lesson.groupNames),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(lesson.subjects),
-            Text(
-              [
-                lesson.time.label,
-                if (lesson.room.isNotEmpty)
-                  '${context.strings.room}: ${lesson.room}',
-                statusLabel(context, lesson),
-              ].join(' · '),
-            ),
-          ],
-        ),
-        trailing: IconButton(
-          tooltip: context.strings.lessonActions,
-          onPressed: () => showLesson(context, model, lesson),
-          icon: const Icon(Icons.more_vert),
-        ),
-        onTap: () => openLessonJournal(context, model, lesson),
-        onLongPress: () => showLesson(context, model, lesson),
-      ),
+  Widget build(BuildContext context) => Container(
+    width: 4,
+    height: 32,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(3),
     ),
   );
 }
@@ -808,12 +997,16 @@ class _WeekGrid extends StatelessWidget {
   const _WeekGrid({
     required this.model,
     required this.start,
+    required this.today,
+    required this.now,
     required this.config,
     required this.lessons,
   });
 
   final JournalViewModel model;
   final DateTime start;
+  final DateTime today;
+  final DateTime now;
   final CalendarConfig config;
   final List<Lesson> lessons;
 
@@ -821,121 +1014,216 @@ class _WeekGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final bySlot = <(int, int, int, int), List<Lesson>>{};
+    for (final lesson in lessons) {
+      final time = lesson.time;
+      bySlot
+          .putIfAbsent((
+            lesson.date.weekday,
+            time.number,
+            time.start,
+            time.end,
+          ), () => [])
+          .add(lesson);
+    }
     final slots =
         {
           for (final bell in config.bells) (bell.number, bell.start, bell.end),
-          for (final lesson in lessons)
-            (lesson.time.number, lesson.time.start, lesson.time.end),
-        }.toList()..sort(
-          (a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2),
-        );
+          for (final (_, number, from, to) in bySlot.keys) (number, from, to),
+        }.toList()..sort((a, b) {
+          final number = a.$1.compareTo(b.$1);
+          return number == 0 ? a.$2.compareTo(b.$2) : number;
+        });
     final days = {
       ...config.days,
       for (final lesson in lessons) lesson.date.weekday,
+      if (!today.isBefore(start) && !today.isAfter(shiftDay(start, 6)))
+        today.weekday,
     }.toList()..sort();
-    final header = 52 * scale;
-    final rowHeight = 86 * scale;
+    final mondayToSunday = context.strings.scheduleWeekdaysShort.split(';');
+    final header = 42 * scale;
+    final rowHeight = 61 * scale;
+    final timeWidth = 63 * scale;
     final grid = BorderSide(color: colors.outlineVariant);
-    TableSpan span(double size) => TableSpan(
-      extent: FixedTableSpanExtent(size),
-      foregroundDecoration: TableSpanDecoration(
-        border: TableSpanBorder(trailing: grid),
-      ),
-    );
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        height: (header + rowHeight * slots.length).clamp(
-          header,
-          (MediaQuery.sizeOf(context).height * .64).clamp(
-            header,
-            double.infinity,
-          ),
-        ),
-        child: TableView.builder(
-          columnCount: days.length + 1,
-          rowCount: slots.length + 1,
-          pinnedColumnCount: 1,
-          pinnedRowCount: 1,
-          columnBuilder: (index) => span(index == 0 ? 78 * scale : 118 * scale),
-          rowBuilder: (index) => span(index == 0 ? header : rowHeight),
-          cellBuilder: (context, cell) {
-            final column = cell.column;
-            final row = cell.row;
-            Widget child;
-            VoidCallback? openJournal;
-            VoidCallback? openActions;
-            if (row == 0 && column == 0) {
-              child = Text(
-                context.strings.lessonRecords,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              );
-            } else if (row == 0) {
-              final day = days[column - 1];
-              child = Text(
-                '${dayNames(context)[day - 1]}\n${shortDate(shiftDay(start, day - 1))}',
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              );
-            } else if (column == 0) {
-              final (number, from, to) = slots[row - 1];
-              child = Text(
-                '№$number\n${minuteLabel(from)}–${minuteLabel(to)}',
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              );
-            } else {
-              final day = days[column - 1];
-              final (number, start, end) = slots[row - 1];
-              final items = lessons
-                  .where(
-                    (lesson) =>
-                        lesson.date.weekday == day &&
-                        lesson.time.number == number &&
-                        lesson.time.start == start &&
-                        lesson.time.end == end,
-                  )
-                  .toList();
-              if (items.isEmpty) {
-                child = const SizedBox.shrink();
-              } else {
-                openJournal = () => _choose(context, items, false);
-                openActions = () => _choose(context, items, true);
-                child = Text(
-                  [
-                    items.first.subjects,
-                    items.first.groupNames,
-                    if (items.length > 1)
-                      '+${items.length - 1}'
-                    else
-                      statusLabel(context, items.first),
-                  ].join('\n'),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                );
-              }
-            }
-            return TableViewCell(
-              child: Material(
-                color: row == 0 || column == 0
-                    ? colors.surfaceContainerHigh
-                    : colors.surfaceContainerLowest,
-                child: InkWell(
-                  onTap: openJournal,
-                  onLongPress: openActions,
-                  onSecondaryTap: openActions,
-                  child: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: Center(child: child),
-                  ),
-                ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = ((constraints.maxWidth - timeWidth) / 3).clamp(
+            80 * scale,
+            112 * scale,
+          );
+          return SizedBox(
+            height: (header + rowHeight * slots.length).clamp(
+              header,
+              (MediaQuery.sizeOf(context).height * .64).clamp(
+                header,
+                double.infinity,
               ),
-            );
-          },
-        ),
+            ),
+            child: TableView.builder(
+              key: ValueKey(dateKey(start)),
+              columnCount: days.length + 1,
+              rowCount: slots.length + 1,
+              pinnedColumnCount: 1,
+              pinnedRowCount: 1,
+              columnBuilder: (index) => TableSpan(
+                extent: FixedTableSpanExtent(index == 0 ? timeWidth : width),
+              ),
+              rowBuilder: (index) => TableSpan(
+                extent: FixedTableSpanExtent(index == 0 ? header : rowHeight),
+              ),
+              cellBuilder: (context, cell) {
+                final column = cell.column;
+                final row = cell.row;
+                final date = column == 0
+                    ? null
+                    : shiftDay(start, days[column - 1] - 1);
+                final isToday = date == today;
+                final dark = colors.brightness == Brightness.dark;
+                final background = isToday
+                    ? Color.alphaBlend(
+                        colors.primary.withValues(alpha: row == 0 ? .22 : .12),
+                        colors.surface,
+                      )
+                    : row == 0 || column == 0
+                    ? colors.surfaceContainerLow
+                    : colors.surface;
+                Widget content;
+                if (row == 0) {
+                  content = Center(
+                    child: Text(
+                      date == null
+                          ? context.strings.lessonTimeHeader
+                          : '${mondayToSunday[date.weekday - 1]} ${date.day}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: isToday && dark
+                            ? colors.primary
+                            : colors.onSurface,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  );
+                } else {
+                  final (number, from, to) = slots[row - 1];
+                  final items = date == null
+                      ? null
+                      : bySlot[(date.weekday, number, from, to)];
+                  if (date == null) {
+                    content = Center(
+                      child: Text(
+                        '${minuteLabel(from)}\n${minuteLabel(to)}',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1.32,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    );
+                  } else if (items == null) {
+                    content = Center(
+                      child: Text(
+                        '—',
+                        style: TextStyle(color: colors.onSurfaceVariant),
+                      ),
+                    );
+                  } else {
+                    final lesson = items.first;
+                    final accent = _lessonAccent(context, lesson);
+                    final active =
+                        isToday &&
+                        !lesson.canceled &&
+                        now.hour * 60 + now.minute >= from &&
+                        now.hour * 60 + now.minute < to;
+                    final shape = RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(
+                        color: active ? colors.primary : colors.outlineVariant,
+                        width: active ? 1.5 : 1,
+                      ),
+                    );
+                    content = Padding(
+                      padding: const EdgeInsets.all(2.5),
+                      child: Tooltip(
+                        message:
+                            '${lesson.groupNames} · ${lesson.subjects} · ${statusLabel(context, lesson)}',
+                        child: Material(
+                          shape: shape,
+                          clipBehavior: Clip.antiAlias,
+                          color: Color.alphaBlend(
+                            accent.withValues(alpha: active ? .22 : .045),
+                            colors.surfaceContainerLowest,
+                          ),
+                          child: InkWell(
+                            onTap: () => _choose(context, items, false),
+                            onLongPress: () => _choose(context, items, true),
+                            onSecondaryTap: () => _choose(context, items, true),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                              ),
+                              child: Row(
+                                children: [
+                                  _LessonStripe(accent),
+                                  const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${lesson.groupNames.replaceAll(RegExp(r"(?:Группа|Гурӯҳи?) (?=\d)", caseSensitive: false), "")}${items.length > 1 ? " +${items.length - 1}" : ""}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w800,
+                                            height: 1.15,
+                                          ),
+                                        ),
+                                        Text(
+                                          lesson.subjects,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            height: 1.2,
+                                            color: colors.onSurfaceVariant,
+                                            decoration: lesson.canceled
+                                                ? TextDecoration.lineThrough
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                }
+                return TableViewCell(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: background,
+                      border: Border(right: grid, bottom: grid),
+                    ),
+                    child: content,
+                  ),
+                );
+              },
+            ),
+          );
+        },
       ),
     );
   }

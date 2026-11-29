@@ -7,10 +7,17 @@ import 'journal_view_model.dart';
 import 'schedule_editor.dart';
 import 'teaching_content.dart';
 
+enum CalendarSection { periods, bells, holidays }
+
 class CalendarPage extends StatefulWidget {
-  const CalendarPage(this.model, {super.key});
+  const CalendarPage(
+    this.model, {
+    super.key,
+    this.initialSection = CalendarSection.periods,
+  });
 
   final JournalViewModel model;
+  final CalendarSection initialSection;
 
   @override
   State<CalendarPage> createState() => _CalendarPageState();
@@ -18,7 +25,7 @@ class CalendarPage extends StatefulWidget {
 
 class _CalendarPageState extends State<CalendarPage> {
   JournalViewModel get model => widget.model;
-  int _section = 0;
+  late int _section = widget.initialSection.index;
 
   @override
   Widget build(BuildContext context) {

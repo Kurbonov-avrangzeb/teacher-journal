@@ -129,7 +129,19 @@ void main() {
       final grade = tester.widget<Text>(find.text('4'));
       expect(grade.style?.fontSize, 24);
       expect(grade.style?.fontFamily, 'Journal Serif');
-      expect(find.byType(ClipRRect), findsWidgets);
+      expect(
+        find.ancestor(
+          of: find.text('4'),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Container &&
+                widget.clipBehavior == Clip.antiAlias &&
+                widget.decoration is BoxDecoration &&
+                (widget.decoration! as BoxDecoration).borderRadius != null,
+          ),
+        ),
+        findsOneWidget,
+      );
       const studentName = 'Ҳакимова-Назарзода Меҳринисо Бахтиёровна';
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

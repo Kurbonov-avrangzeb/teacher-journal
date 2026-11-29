@@ -93,6 +93,58 @@ void main() {
     matching: find.byTooltip('Действия с записью'),
   );
 
+  testWidgets('week shows compact lesson cards and complete times on a phone', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final group = await repository.saveGroup(name: 'Группа 118');
+      await repository.saveSubject(groupId: group, name: 'Информатика');
+      final pairing = (await repository.teaching.availableGroups()).single;
+      final monday = shiftDay(today, 1 - today.weekday);
+      final time = LessonTime(1, 540, 585);
+      await repository.teaching.saveBell(time);
+      await repository.teaching.addLesson(monday, time, '', {pairing.id});
+      await model.load();
+    });
+    await launch(tester);
+    tester.view.physicalSize = const Size(360, 800);
+    await tester.pumpAndSettle();
+    await tab(tester, 'Неделя');
+
+    final grid = find.byType(TableView);
+    expect(grid, findsOneWidget);
+    expect(
+      find.descendant(of: grid, matching: find.text('09:00\n09:45')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: grid, matching: find.text('118')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(
+      find
+          .descendant(of: grid, matching: find.text('Информатика'))
+          .hitTestable(),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: grid, matching: find.text('—')), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tap(tester, find.text('Список'));
+    expect(find.byType(TableView), findsNothing);
+    expect(find.text('Группа 118'), findsOneWidget);
+    await tap(tester, find.text('Сетка'));
+
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: grid, matching: find.text('09:00\n09:45')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'create group, assign Monday and Thursday, edit time, cancel and reopen the same database',
     (tester) async {
@@ -102,7 +154,7 @@ void main() {
       });
       await launch(tester);
       await tab(tester, 'Группы');
-      await tap(tester, find.text('Новая группа'));
+      await tap(tester, find.byTooltip('Новая группа'));
       await tester.enterText(find.byType(TextFormField), 'Проверка');
       await tap(tester, find.text('Сохранить'));
       await tap(tester, find.text('Проверка'));
@@ -141,16 +193,18 @@ void main() {
       await back(tester);
       await tab(tester, 'Неделя');
       await tap(tester, find.byTooltip('Следующая неделя'));
-      final weekTile = find.text('Физика\nПроверка\nЗапланировано');
+      final weekTile = find.byTooltip(
+        RegExp(r'Проверка · Физика · Запланировано'),
+      );
       final table = find.byType(TableView);
-      final mondayHeader = find.textContaining('Понедельник\n').first;
-      final tuesdayHeader = find.textContaining('Вторник\n').first;
+      final mondayHeader = find.textContaining('Пн ').first;
+      final tuesdayHeader = find.textContaining('Вт ').first;
       expect(
         tester.getCenter(mondayHeader).dy,
         closeTo(tester.getCenter(tuesdayHeader).dy, 1),
       );
-      final firstSlot = find.text('№1\n08:00–08:45');
-      final secondSlot = find.text('№2\n09:00–09:45');
+      final firstSlot = find.text('08:00\n08:45');
+      final secondSlot = find.text('09:00\n09:45');
       expect(
         tester.getCenter(firstSlot).dx,
         closeTo(tester.getCenter(secondSlot).dx, 1),
@@ -174,7 +228,10 @@ void main() {
       await hold(tester, weekTile.hitTestable().first);
       await tap(tester, find.text('Отменить занятие'));
       await tap(tester, find.text('Подтвердить'));
-      expect(find.text('Физика\nПроверка\nОтменено'), findsOneWidget);
+      expect(
+        find.byTooltip(RegExp(r'Проверка · Физика · Отменено')),
+        findsOneWidget,
+      );
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
@@ -187,8 +244,11 @@ void main() {
       await tester.pumpAndSettle();
       await tab(tester, 'Неделя');
       await tap(tester, find.byTooltip('Следующая неделя'));
-      expect(find.textContaining('09:00–09:45'), findsWidgets);
-      await tap(tester, find.text('Физика\nПроверка\nОтменено'));
+      expect(find.text('09:00\n09:45'), findsWidgets);
+      await tap(
+        tester,
+        find.byTooltip(RegExp(r'Проверка · Физика · Отменено')),
+      );
       expect(find.text('Холиқов Камол'), findsOneWidget);
       expect(find.byTooltip(RegExp(r'Физика.*Отменено')), findsOneWidget);
       await back(tester);

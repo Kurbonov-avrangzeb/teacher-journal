@@ -468,5 +468,11 @@
   "groupOverview": "Шарҳи гурӯҳ",
   "findStudent": "Ёфтани хонанда",
   "studentHistoryTab": "Таърих",
-  "studentContactsTab": "Тамосҳо"
+  "studentContactsTab": "Тамосҳо",
+  "scheduleWeekdaysShort": "Дш;Сш;Чш;Пш;Ҷм;Шб;Як",
+  "lessonTimeHeader": "Вақт",
+  "settingsCalendarHint": "Давраҳо, таътил ва рӯзҳои истироҳат",
+  "settingsBellsHint": "Вақти оғоз ва анҷоми дарсҳо",
+  "settingsWorkTypesHint": "Навъҳои баҳо ва таъсири онҳо ба холи миёна",
+  "settingsPersonalizationHint": "Мавзӯъҳо, рангҳо, намуди журнал ва нишона"
 }
